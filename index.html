@@ -222,6 +222,23 @@
     .modal { background: #fff; border-radius: 12px; padding: 20px; width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto; }
     .arrange-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; font-size: 13px; gap: 8px; }
     .arrange-slot-title { font-size: 12px; font-weight: 800; color: var(--blue-btn); margin: 8px 0 4px; text-transform: uppercase; }
+
+    /* Special Program Popup Notification */
+    .sp-modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.62); align-items: center; justify-content: center; z-index: 150; padding: 16px; }
+    .sp-modal-bg.open { display: flex; }
+    .sp-modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 410px;
+      overflow: hidden; border-top: 5px solid var(--gold);
+      box-shadow: 0 18px 40px rgba(15,23,42,0.28);
+    }
+    .sp-head { background: var(--navy); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .sp-head strong { font-size: 13.5px; letter-spacing: 0.4px; }
+    .sp-x { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; line-height: 1; }
+    .sp-body { padding: 16px; font-size: 13.5px; color: var(--text); line-height: 1.55; }
+    .sp-date { font-size: 12px; font-weight: 800; color: var(--blue-btn); text-transform: uppercase; margin-bottom: 4px; }
+    .sp-title { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .sp-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 16px 14px; flex-wrap: wrap; }
+
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; display: none; z-index: 120; }
   </style>
 </head>
@@ -350,7 +367,7 @@
             <select id="rosterMonthSelect" onchange="renderRosterEditor()"></select>
           </div>
           <div class="field-group" style="justify-content:flex-end;">
-            <button type="button" class="btn btn-primary" onclick="saveRoster()">Save Monthly Duty</button>
+            <button type="button" class="btn btn-primary" onclick="saveRoster()">Save Master Roster</button>
           </div>
         </div>
         <div class="roster-toolbar">
@@ -519,10 +536,24 @@
     </div>
   </div>
 
+  <!-- Special Program Popup -->
+  <div class="sp-modal-bg" id="specialPopup">
+    <div class="sp-modal">
+      <div class="sp-head">
+        <strong>🔔 KTP LAWIPU VENG — UPCOMING</strong>
+        <button type="button" class="sp-x" onclick="dismissSpecialPopup(false)">×</button>
+      </div>
+      <div class="sp-body" id="specialPopupBody"></div>
+      <div class="sp-actions">
+        <button type="button" class="btn" onclick="dismissSpecialPopup(true)">Don't show again</button>
+        <button type="button" class="btn btn-primary" onclick="dismissSpecialPopup(false)">Got It</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
 <script>
-  // PASTE YOUR APPS SCRIPT WEB APP URL (ENDING IN /exec) BETWEEN THE QUOTES BELOW:
   const API_URL = "https://script.google.com/macros/s/AKfycbzOGz4-Kf2iDFg02_OX_o2xjmkCHTUZJUR1i9rP_pSHbuR-P3ZIwXsfsJhar8PwLAHdnA/exec";
 
   const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
@@ -542,6 +573,7 @@
   let pendingDeleteDate = "";
   let lastSlotCount = 1;
   let deferredInstallPrompt = null;
+  let currentPopupKey = "";
 
   /* ---------- PWA SERVICE WORKER & INSTALL BUTTON ---------- */
   if ("serviceWorker" in navigator) {
@@ -585,7 +617,7 @@
     }
   }
 
-  /* ---------- API BRIDGE (REPLACES google.script.run) ---------- */
+  /* ---------- API BRIDGE ---------- */
   async function callApi(action, payload) {
     if (!API_URL || API_URL.includes("PASTE_YOUR_APPS_SCRIPT")) {
       throw new Error("Paste your Apps Script /exec URL into API_URL in index.html.");
@@ -641,6 +673,34 @@
       return appData.rosterData.activeRoles;
     }
     return DEFAULT_DUTY_ROLES.slice();
+  }
+
+  function ensureRosterStructure_(full) {
+    if (!full || typeof full !== "object") full = {};
+    if (!Array.isArray(full.activeRoles)) full.activeRoles = getActiveDutyRoles().slice();
+    if (!full.master || typeof full.master !== "object") {
+      full.master = {
+        thawhlawmGroups: [
+          { name: "Group 1", members: ["", "", "", ""] },
+          { name: "Group 2", members: ["", "", "", ""] },
+          { name: "Group 3", members: ["", "", "", ""] },
+          { name: "Group 4", members: ["", "", "", ""] }
+        ],
+        rolePools: {}
+      };
+    }
+    if (!Array.isArray(full.master.thawhlawmGroups)) full.master.thawhlawmGroups = [];
+    if (!full.master.rolePools || typeof full.master.rolePools !== "object") full.master.rolePools = {};
+    if (!full.months || typeof full.months !== "object") full.months = {};
+    return full;
+  }
+
+  function getPoolForRole_(full, role) {
+    const specific = (full.master.rolePools[role] || []).filter(Boolean);
+    if (specific.length > 0) return specific;
+    const all = new Set();
+    Object.values(full.master.rolePools).forEach(arr => (arr || []).forEach(n => { if (n) all.add(n); }));
+    return Array.from(all);
   }
 
   /* ---------- DEVICE TOKEN & SAVED ACCOUNT CHIPS ---------- */
@@ -722,6 +782,7 @@
         : `PROGRAM CALENDAR — KUM ${appData.year}`;
       document.getElementById("sepModeCheck").checked = !!appData.sepMode;
       renderCalendar();
+      checkSpecialProgramPopup();
       if (isAdmin && currentAdminTab === "entry") {
         const curDate = document.getElementById("entryDatePicker").value;
         const stillExists = curDate && (appData.programList || []).some(p => p.date === curDate);
@@ -747,6 +808,58 @@
     if (mode === "phone") g.classList.add("phone-mode");
     ["vAuto", "vPhone", "vPC"].forEach(id => document.getElementById(id).classList.remove("active"));
     document.getElementById(mode === "auto" ? "vAuto" : mode === "phone" ? "vPhone" : "vPC").classList.add("active");
+  }
+
+  /* ---------- SPECIAL PROGRAM POPUP NOTIFICATION ---------- */
+  function checkSpecialProgramPopup() {
+    if (!appData || !appData.programList || !appData.programList.length) return;
+    if (isAdmin && currentAdminTab !== "calendar") return;
+
+    const now = new Date();
+    const todayISO = now.getFullYear() + "-" +
+      String(now.getMonth() + 1).padStart(2, "0") + "-" +
+      String(now.getDate()).padStart(2, "0");
+
+    const limitDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
+    const limitISO = limitDate.getFullYear() + "-" +
+      String(limitDate.getMonth() + 1).padStart(2, "0") + "-" +
+      String(limitDate.getDate()).padStart(2, "0");
+
+    const upcoming = appData.programList.find(p => {
+      if (p.date < todayISO || p.date > limitISO) return false;
+      if (/^cancelled$/i.test((p.program || "").trim())) return false;
+      return /special|sport|ktp day|conference/i.test((p.program || "") + " " + (p.programHming || ""));
+    });
+
+    if (!upcoming) return;
+
+    currentPopupKey = "ktp_sp_dismiss_" + upcoming.date + "_" + (upcoming.programHming || upcoming.program);
+    try {
+      if (localStorage.getItem(currentPopupKey) === "1") return;
+    } catch (e) {}
+
+    const recs = (appData.records || []).filter(r => r.date === upcoming.date);
+    const first = recs[0] || null;
+    const isToday = upcoming.date === todayISO;
+
+    let detailLines = "";
+    if (first && first.aHun) detailLines += `<div><strong>A Hun:</strong> ${esc(first.aHun)}</div>`;
+    if (first && first.aHmun) detailLines += `<div><strong>A Hmun:</strong> ${esc(first.aHmun)}</div>`;
+
+    document.getElementById("specialPopupBody").innerHTML = `
+      <div class="sp-date">${isToday ? "TODAY • " : ""}${formatNiceDate(upcoming.date)} (${esc(upcoming.dayName)})</div>
+      <div class="sp-title">${esc(upcoming.programHming || upcoming.program)}</div>
+      ${upcoming.program && upcoming.programHming ? `<div style="margin-bottom:6px;color:var(--muted);font-weight:600;">${esc(upcoming.program)}</div>` : ""}
+      ${detailLines}
+    `;
+    document.getElementById("specialPopup").classList.add("open");
+  }
+
+  function dismissSpecialPopup(dontShowAgain) {
+    if (dontShowAgain && currentPopupKey) {
+      try { localStorage.setItem(currentPopupKey, "1"); } catch (e) {}
+    }
+    document.getElementById("specialPopup").classList.remove("open");
   }
 
   /* ---------- RENDER FULL 12-MONTH CALENDAR ---------- */
@@ -867,13 +980,15 @@
         if (names) out += `<div style="padding-left:8px;">• Group ${i + 1}: ${esc(names)}</div>`;
       });
     }
-    getActiveDutyRoles().forEach(role => {
-      const rObj = mDuty.roles && mDuty.roles[role];
-      if (rObj && rObj.enabled) {
-        const names = (rObj.names || []).filter(Boolean).join(", ");
-        if (names) out += `<div><strong>${esc(role)}:</strong> ${esc(names)}</div>`;
-      }
-    });
+    getActiveDutyRoles()
+      .filter(r => r.trim().toLowerCase() !== "musician")
+      .forEach(role => {
+        const rObj = mDuty.roles && mDuty.roles[role];
+        if (rObj && rObj.enabled) {
+          const names = (rObj.names || []).filter(Boolean).join(", ");
+          if (names) out += `<div><strong>${esc(role)}:</strong> ${esc(names)}</div>`;
+        }
+      });
     return out;
   }
 
@@ -1064,36 +1179,141 @@
     }).join("");
   }
 
+  function buildDutyMemberRowHtml_(pool, selectedName) {
+    const opts = `<option value="">-- Select --</option>` +
+      pool.map(n => `<option value="${esc(n)}" ${n === selectedName ? "selected" : ""}>${esc(n)}</option>`).join("") +
+      (selectedName && !pool.includes(selectedName) ? `<option value="${esc(selectedName)}" selected>${esc(selectedName)}</option>` : "");
+    return `
+      <div class="name-row" style="margin-top:4px;">
+        <select class="sd-role-select" style="flex:1;padding:5px 8px;font-size:12.5px;">${opts}</select>
+        <button type="button" class="wb-clear-btn" onclick="removeSidebarMember(this)">×</button>
+      </div>
+    `;
+  }
+
   function renderDutySidebar(mKey) {
     const mIdx = Number(mKey.slice(5, 7)) - 1;
     document.getElementById("dutySideHeading").textContent = `Monthly Rotating Duty — ${MONTHS[mIdx]} ${appData.year}`;
-    const mDuty = appData.rosterData && appData.rosterData.months && appData.rosterData.months[mKey];
-    const body = document.getElementById("dutySideBody");
-    if (!mDuty) {
-      body.innerHTML = `<div class="duty-card-title">📅 THLA TIN DUTY (${MONTHS[mIdx]} ${appData.year})</div><em style="color:var(--muted);">Not assigned yet.</em>`;
-      return;
-    }
+    const full = ensureRosterStructure_(appData.rosterData ? JSON.parse(JSON.stringify(appData.rosterData)) : {});
+    appData.rosterData = full;
 
-    let html = `<div class="duty-card-title">📅 THLA TIN DUTY (${MONTHS[mIdx]} ${appData.year})</div>`;
-    if (mDuty.thawhlawmEnabled && (mDuty.thawhlawmGroups || []).length) {
-      html += `<div style="margin-bottom:8px;"><strong>Thawhlawm Khawntu te:</strong>`;
-      mDuty.thawhlawmGroups.forEach((g, gi) => {
-        const list = (g || []).filter(Boolean);
-        if (list.length) {
-          if (mDuty.thawhlawmGroups.length > 1) html += `<div style="font-size:12px;color:var(--muted);margin-top:4px;">Group ${gi + 1}:</div>`;
-          list.forEach((n, ni) => { html += `<div>${ni + 1}. ${esc(n)}</div>`; });
-        }
-      });
-      html += `</div>`;
-    }
-    getActiveDutyRoles().forEach(role => {
-      const rObj = mDuty.roles && mDuty.roles[role];
-      if (rObj && rObj.enabled) {
-        const names = (rObj.names || []).filter(Boolean).join(", ");
-        if (names) html += `<div class="duty-row"><strong>${esc(role)}:</strong><span>${esc(names)}</span></div>`;
-      }
+    const mDuty = full.months[mKey] || { thawhlawmEnabled: true, thawhlawmGroupIndex: 0, thawhlawmGroups: [], roles: {} };
+    const body = document.getElementById("dutySideBody");
+
+    const gOpts = full.master.thawhlawmGroups.map((g, i) => {
+      const mems = (g.members || []).filter(Boolean).join(", ");
+      return `<option value="${i}" ${Number(mDuty.thawhlawmGroupIndex) === i ? "selected" : ""}>${esc(g.name || ("Group " + (i + 1)))}${mems ? " (" + esc(mems) + ")" : ""}</option>`;
+    }).join("");
+
+    const zaiRoles = full.activeRoles.filter(r => r.trim().toLowerCase() !== "musician");
+
+    let rolesHtml = "";
+    zaiRoles.forEach(role => {
+      const rState = (mDuty.roles && mDuty.roles[role]) || { enabled: false, names: [""] };
+      const pool = getPoolForRole_(full, role);
+      const namesList = (rState.names && rState.names.length) ? rState.names : [""];
+      const rowsHtml = namesList.map(n => buildDutyMemberRowHtml_(pool, n)).join("");
+
+      rolesHtml += `
+        <div class="sd-role-box" data-role="${esc(role)}" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+          <label style="font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" class="sd-role-enable" ${rState.enabled ? "checked" : ""} onchange="this.closest('.sd-role-box').querySelector('.sd-role-body').style.display=this.checked?'block':'none'" />
+            ${esc(role)}
+          </label>
+          <div class="sd-role-body" style="display:${rState.enabled ? "block" : "none"};padding-left:18px;margin-top:4px;">
+            <div class="sd-member-list">${rowsHtml}</div>
+            <button type="button" class="link-btn" style="font-size:11.5px;margin-top:4px;" onclick="addSidebarMember(this, '${esc(role)}')">+ Add Member</button>
+          </div>
+        </div>
+      `;
     });
-    body.innerHTML = html;
+
+    body.innerHTML = `
+      <div class="duty-card-title">📅 ${MONTHS[mIdx]} ${appData.year} DUTY</div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="sdTkCheck" ${mDuty.thawhlawmEnabled ? "checked" : ""} />
+          Thawhlawm Khawntu Te
+        </label>
+        <select id="sdTkGroupSelect" style="margin-top:5px;padding:6px 8px;font-size:12.5px;">
+          ${gOpts || '<option value="">Add groups in Roster tab first</option>'}
+        </select>
+      </div>
+      <div style="margin-top:10px;padding-top:8px;border-top:2px solid var(--navy);">
+        <div style="font-size:12.5px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:0.4px;">🎵 Zai Hruaitu Turte</div>
+        <div id="sdRolesWrap">${rolesHtml}</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" onclick="addSidebarRole('${esc(mKey)}')">+ Add Role</button>
+        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="saveDutyFromSidebar('${esc(mKey)}')">Save Monthly Duty</button>
+      </div>
+    `;
+  }
+
+  function addSidebarMember(btn, role) {
+    const full = ensureRosterStructure_(appData.rosterData);
+    const pool = getPoolForRole_(full, role);
+    const list = btn.closest(".sd-role-body").querySelector(".sd-member-list");
+    const temp = document.createElement("div");
+    temp.innerHTML = buildDutyMemberRowHtml_(pool, "");
+    list.appendChild(temp.firstElementChild);
+  }
+
+  function removeSidebarMember(btn) {
+    const list = btn.closest(".sd-member-list");
+    const row = btn.closest(".name-row");
+    if (list.querySelectorAll(".name-row").length <= 1) row.querySelector("select").value = "";
+    else row.remove();
+  }
+
+  function addSidebarRole(mKey) {
+    const name = prompt("Enter new role name (e.g. Guitar, Bass, Video):");
+    if (!name || !name.trim()) return;
+    const role = name.trim();
+    const full = ensureRosterStructure_(appData.rosterData);
+    if (full.activeRoles.some(r => r.toLowerCase() === role.toLowerCase())) {
+      return showToast(`"${role}" already exists`);
+    }
+    full.activeRoles.push(role);
+    full.master.rolePools[role] = [];
+    callApi("saveRosterConfig", { rosterObj: full })
+      .then(data => { appData = data; renderDutySidebar(mKey); showToast(`Added role "${role}"`); })
+      .catch(err => showToast("Error: " + err.message));
+  }
+
+  function saveDutyFromSidebar(mKey) {
+    const full = ensureRosterStructure_(appData.rosterData);
+    const tkEnabled = document.getElementById("sdTkCheck").checked;
+    const gIdx = Number(document.getElementById("sdTkGroupSelect").value);
+    const chosenGroup = (!isNaN(gIdx) && full.master.thawhlawmGroups[gIdx])
+      ? [full.master.thawhlawmGroups[gIdx].members.filter(Boolean)]
+      : [];
+
+    const roles = {};
+    document.querySelectorAll("#sdRolesWrap .sd-role-box").forEach(box => {
+      const role = box.dataset.role;
+      const enabled = box.querySelector(".sd-role-enable").checked;
+      const names = Array.from(box.querySelectorAll(".sd-role-select"))
+        .map(s => s.value.trim())
+        .filter(Boolean);
+      roles[role] = { enabled: enabled, names: names };
+    });
+
+    full.months[mKey] = {
+      thawhlawmEnabled: tkEnabled,
+      thawhlawmGroupIndex: isNaN(gIdx) ? 0 : gIdx,
+      thawhlawmGroups: chosenGroup,
+      roles: roles
+    };
+
+    callApi("saveRosterConfig", { rosterObj: full })
+      .then(data => {
+        appData = data;
+        renderCalendar();
+        renderDutySidebar(mKey);
+        showToast("Monthly Duty saved!");
+      })
+      .catch(err => showToast("Error: " + err.message));
   }
 
   function openRosterForActiveMonth() {
@@ -1505,7 +1725,7 @@
       .catch(err => showToast("Error: " + err.message));
   }
 
-  /* ---------- ROSTER MANAGER ---------- */
+  /* ---------- ROSTER MANAGER (MASTER POOL + MONTHLY SUPPORT) ---------- */
   function initRosterMonths() {
     if (!appData) return;
     const sel = document.getElementById("rosterMonthSelect");
@@ -1523,103 +1743,86 @@
   }
 
   function renderRosterEditor() {
-    const mKey = document.getElementById("rosterMonthSelect").value;
-    const store = (appData.rosterData && appData.rosterData.months && appData.rosterData.months[mKey]) || {
-      thawhlawmEnabled: true, thawhlawmGroups: [["", "", "", ""]], roles: {}
-    };
+    const full = ensureRosterStructure_(appData.rosterData ? JSON.parse(JSON.stringify(appData.rosterData)) : {});
+    appData.rosterData = full;
     const ed = document.getElementById("rosterEditor");
     ed.innerHTML = "";
 
-    const tDiv = document.createElement("div");
-    tDiv.className = "roster-role";
-    const groupsArr = (store.thawhlawmGroups && store.thawhlawmGroups.length) ? store.thawhlawmGroups : [["", "", "", ""]];
-    const groupsHtml = groupsArr.map((g, gi) => `
+    const masterGroupsHtml = full.master.thawhlawmGroups.map((g, gi) => `
       <div class="tk-group-box">
-        <div class="tk-group-head"><span class="tk-group-title">Group ${gi + 1}</span><button type="button" class="wb-clear-btn" onclick="removeTKGroup(this)">× Remove Group</button></div>
-        <div class="form-grid">${[0, 1, 2, 3].map(ni => `<input type="text" class="tk-name" value="${esc((g && g[ni]) || '')}" placeholder="Member ${ni + 1}" />`).join("")}</div>
+        <div class="tk-group-head">
+          <input type="text" class="mg-name" value="${esc(g.name || ("Group " + (gi + 1)))}" style="width:160px;padding:4px 8px;font-weight:700;" />
+          <button type="button" class="wb-clear-btn" onclick="removeMasterTKGroup(${gi})">× Remove Group</button>
+        </div>
+        <div class="form-grid">
+          ${[0, 1, 2, 3].map(ni => `<input type="text" class="mg-member" data-gi="${gi}" value="${esc((g.members && g.members[ni]) || "")}" placeholder="Member ${ni + 1}" />`).join("")}
+        </div>
       </div>
     `).join("");
-    tDiv.innerHTML = `
-      <label><input type="checkbox" id="tkCheck" ${store.thawhlawmEnabled ? "checked" : ""} onchange="document.getElementById('tkSub').style.display=this.checked?'block':'none'" /> Thawhlawm Khawntu Te</label>
-      <div class="roster-sub" id="tkSub" style="display:${store.thawhlawmEnabled ? 'block' : 'none'};">
-        <div id="tkGroupsWrap">${groupsHtml}</div>
-        <button type="button" class="btn" style="margin-top:8px;align-self:flex-start;" onclick="addTKGroup()">+ Add New Group</button>
+
+    const masterRolesHtml = full.activeRoles
+      .filter(role => role.trim().toLowerCase() !== "musician")
+      .map(role => {
+        const poolText = (full.master.rolePools[role] || []).join(", ");
+        return `
+          <div style="margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <label style="font-size:12.5px;font-weight:700;">${esc(role)} <span style="font-weight:400;color:var(--muted);">(comma-separated names)</span></label>
+              <button type="button" class="wb-clear-btn" data-role="${esc(role)}" onclick="removeRosterRole(this.dataset.role)">× Remove Role</button>
+            </div>
+            <input type="text" class="mr-pool" data-role="${esc(role)}" value="${esc(poolText)}" placeholder="e.g. Lalmuana, Remruata, Sawmtea, Zama" />
+          </div>
+        `;
+      }).join("");
+
+    ed.innerHTML = `
+      <div class="roster-role">
+        <div style="font-size:13.5px;font-weight:800;color:var(--navy);margin-bottom:4px;">Thawhlawm Khawntu Groups (Master List)</div>
+        <div id="masterTKWrap">${masterGroupsHtml}</div>
+        <button type="button" class="btn btn-sm" style="margin-top:8px;" onclick="addMasterTKGroup()">+ Add New Group</button>
+      </div>
+      <div class="roster-role">
+        <div style="font-size:13.5px;font-weight:800;color:var(--navy);margin-bottom:4px;">🎵 Zai Hruaitu Turte (Master Names)</div>
+        ${masterRolesHtml}
       </div>
     `;
-    ed.appendChild(tDiv);
+  }
 
-    getActiveDutyRoles().forEach((role, rIdx) => {
-      const rState = (store.roles && store.roles[role]) || { enabled: false, names: [""] };
-      const rDiv = document.createElement("div");
-      rDiv.className = "roster-role";
-      const safeId = "role_sub_" + rIdx;
-      const namesHtml = ((rState.names && rState.names.length) ? rState.names : [""]).map((n, idx) => `
-        <div class="name-row"><input type="text" class="role-name-input" value="${esc(n)}" placeholder="${idx + 1}. Name" /><button type="button" class="wb-clear-btn" onclick="removeRoleName(this)">×</button></div>
-      `).join("");
-      rDiv.innerHTML = `
-        <div class="roster-role-head">
-          <label><input type="checkbox" class="role-check" data-role="${esc(role)}" ${rState.enabled ? "checked" : ""} onchange="document.getElementById('${safeId}').style.display=this.checked?'flex':'none'" /> ${esc(role)}</label>
-          <button type="button" class="wb-clear-btn" data-role="${esc(role)}" onclick="removeRosterRole(this.dataset.role)">× Remove Role</button>
-        </div>
-        <div class="roster-sub" id="${safeId}" style="display:${rState.enabled ? 'flex' : 'none'};">
-          <div class="role-names-list" style="display:flex;flex-direction:column;gap:6px;">${namesHtml}</div>
-          <button type="button" class="btn" style="align-self:flex-start;" onclick="addRoleName(this)">+ Add New Name</button>
-        </div>
-      `;
-      ed.appendChild(rDiv);
+  function collectMasterInto_(full) {
+    const groups = [];
+    document.querySelectorAll("#masterTKWrap .tk-group-box").forEach((box, gi) => {
+      const gName = box.querySelector(".mg-name").value.trim() || ("Group " + (gi + 1));
+      const members = Array.from(box.querySelectorAll(".mg-member")).map(i => i.value.trim());
+      groups.push({ name: gName, members: members });
+    });
+    full.master.thawhlawmGroups = groups;
+
+    document.querySelectorAll(".mr-pool").forEach(inp => {
+      const role = inp.dataset.role;
+      full.master.rolePools[role] = inp.value.split(",").map(s => s.trim()).filter(Boolean);
     });
   }
 
-  function addTKGroup() {
-    const wrap = document.getElementById("tkGroupsWrap");
-    const div = document.createElement("div");
-    div.className = "tk-group-box";
-    div.innerHTML = `<div class="tk-group-head"><span class="tk-group-title">Group ${wrap.querySelectorAll(".tk-group-box").length + 1}</span><button type="button" class="wb-clear-btn" onclick="removeTKGroup(this)">× Remove Group</button></div><div class="form-grid">${[0, 1, 2, 3].map(ni => `<input type="text" class="tk-name" placeholder="Member ${ni + 1}" />`).join("")}</div>`;
-    wrap.appendChild(div);
+  function addMasterTKGroup() {
+    const full = ensureRosterStructure_(appData.rosterData);
+    collectMasterInto_(full);
+    full.master.thawhlawmGroups.push({ name: "Group " + (full.master.thawhlawmGroups.length + 1), members: ["", "", "", ""] });
+    appData.rosterData = full;
+    renderRosterEditor();
   }
 
-  function removeTKGroup(btn) {
-    const wrap = document.getElementById("tkGroupsWrap");
-    const box = btn.closest(".tk-group-box");
-    if (wrap.querySelectorAll(".tk-group-box").length <= 1) box.querySelectorAll(".tk-name").forEach(i => { i.value = ""; });
-    else { box.remove(); wrap.querySelectorAll(".tk-group-box").forEach((b, i) => { b.querySelector(".tk-group-title").textContent = "Group " + (i + 1); }); }
-  }
-
-  function addRoleName(btn) {
-    const list = btn.closest(".roster-sub").querySelector(".role-names-list");
-    const row = document.createElement("div");
-    row.className = "name-row";
-    row.innerHTML = `<input type="text" class="role-name-input" placeholder="${list.querySelectorAll(".role-name-input").length + 1}. Name" /><button type="button" class="wb-clear-btn" onclick="removeRoleName(this)">×</button>`;
-    list.appendChild(row);
-    row.querySelector("input").focus();
-  }
-
-  function removeRoleName(btn) {
-    const list = btn.closest(".role-names-list");
-    const row = btn.closest(".name-row");
-    if (list.querySelectorAll(".name-row").length <= 1) row.querySelector("input").value = "";
-    else row.remove();
-  }
-
-  function collectCurrentMonthRosterInto_(full) {
-    const mKey = document.getElementById("rosterMonthSelect").value;
-    if (!mKey) return;
-    const groups = Array.from(document.querySelectorAll("#tkGroupsWrap .tk-group-box")).map(box =>
-      Array.from(box.querySelectorAll(".tk-name")).map(i => i.value.trim())
-    );
-    const roles = {};
-    document.querySelectorAll("#rosterEditor .role-check").forEach(chk => {
-      roles[chk.dataset.role] = {
-        enabled: chk.checked,
-        names: Array.from(chk.closest(".roster-role").querySelectorAll(".role-name-input")).map(i => i.value.trim()).filter(Boolean)
-      };
-    });
-    full.months[mKey] = { thawhlawmEnabled: document.getElementById("tkCheck").checked, thawhlawmGroups: groups, roles: roles };
+  function removeMasterTKGroup(idx) {
+    const full = ensureRosterStructure_(appData.rosterData);
+    collectMasterInto_(full);
+    if (full.master.thawhlawmGroups.length <= 1) return showToast("Keep at least 1 group");
+    full.master.thawhlawmGroups.splice(idx, 1);
+    appData.rosterData = full;
+    renderRosterEditor();
   }
 
   function persistRoster_(full, toastMsg) {
     callApi("saveRosterConfig", { rosterObj: full })
-      .then(data => { appData = data; renderCalendar(); renderRosterEditor(); showToast(toastMsg || "Monthly Duty saved!"); })
+      .then(data => { appData = data; renderCalendar(); renderRosterEditor(); showToast(toastMsg || "Master Roster saved!"); })
       .catch(err => showToast("Error: " + err.message));
   }
 
@@ -1627,45 +1830,38 @@
     const inp = document.getElementById("newRoleInput");
     const name = inp.value.trim();
     if (!name) return showToast("Type a role name first");
-    const active = getActiveDutyRoles();
-    if (active.some(r => r.toLowerCase() === name.toLowerCase())) return showToast(`"${name}" already exists`);
-    const full = appData.rosterData || { months: {} };
-    if (!full.months) full.months = {};
-    collectCurrentMonthRosterInto_(full);
-    full.activeRoles = active.concat([name]);
-    const mKey = document.getElementById("rosterMonthSelect").value;
-    if (full.months[mKey]) full.months[mKey].roles[name] = { enabled: true, names: [""] };
+    const full = ensureRosterStructure_(appData.rosterData);
+    if (full.activeRoles.some(r => r.toLowerCase() === name.toLowerCase())) return showToast(`"${name}" already exists`);
+    collectMasterInto_(full);
+    full.activeRoles.push(name);
+    full.master.rolePools[name] = [];
     inp.value = "";
     persistRoster_(full, `Added role "${name}"`);
   }
 
   function removeRosterRole(roleName) {
     if (!confirm(`Remove "${roleName}" from all months?`)) return;
-    const full = appData.rosterData || { months: {} };
-    if (!full.months) full.months = {};
-    collectCurrentMonthRosterInto_(full);
-    full.activeRoles = getActiveDutyRoles().filter(r => r !== roleName);
+    const full = ensureRosterStructure_(appData.rosterData);
+    collectMasterInto_(full);
+    full.activeRoles = full.activeRoles.filter(r => r !== roleName);
+    delete full.master.rolePools[roleName];
     Object.keys(full.months).forEach(mk => { if (full.months[mk] && full.months[mk].roles) delete full.months[mk].roles[roleName]; });
     persistRoster_(full, `Removed role "${roleName}"`);
   }
 
   function restoreDefaultRoles() {
-    const active = getActiveDutyRoles();
-    const missing = DEFAULT_DUTY_ROLES.filter(dr => !active.some(r => r.toLowerCase() === dr.toLowerCase()));
+    const full = ensureRosterStructure_(appData.rosterData);
+    const missing = DEFAULT_DUTY_ROLES.filter(dr => !full.activeRoles.some(r => r.toLowerCase() === dr.toLowerCase()));
     if (!missing.length) return showToast("All default roles are already shown");
-    const full = appData.rosterData || { months: {} };
-    if (!full.months) full.months = {};
-    collectCurrentMonthRosterInto_(full);
-    full.activeRoles = active.concat(missing);
+    collectMasterInto_(full);
+    full.activeRoles = full.activeRoles.concat(missing);
     persistRoster_(full, `Restored ${missing.length} default role(s)`);
   }
 
   function saveRoster() {
-    const full = appData.rosterData || { months: {} };
-    if (!full.months) full.months = {};
-    if (!Array.isArray(full.activeRoles)) full.activeRoles = getActiveDutyRoles();
-    collectCurrentMonthRosterInto_(full);
-    persistRoster_(full, "Monthly Duty saved!");
+    const full = ensureRosterStructure_(appData.rosterData);
+    collectMasterInto_(full);
+    persistRoster_(full, "Master Roster saved!");
   }
 
   /* ---------- SHARE & DOWNLOAD ---------- */
