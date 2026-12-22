@@ -4,1734 +4,995 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KTP Lawipu Veng Branch — Program Calendar</title>
+  <meta name="theme-color" content="#0f2537" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#102a54" />
   <link rel="apple-touch-icon" href="icon-180.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="KTP Calendar" />
   <style>
     :root {
-      --navy: #102a54;
-      --navy-dark: #0a1d3d;
-      --gold: #d4af37;
-      --bg: #eef2f6;
+      --navy: #0f2537;
+      --navy-2: #1d4ed8;
+      --blue-btn: #2563eb;
+      --gold: #eab308;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --border: #dce3ec;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
-      --blue-btn: #1d4ed8;
-      --green: #15803d;
-      --red: #b91c1c;
-      --gold-bg: #fef9e7;
+      --border: #cbd5e1;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 48px; }
-
-    .topbar {
-      background: linear-gradient(90deg, var(--navy-dark) 0%, var(--navy) 100%);
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--navy);
       color: #fff;
-      border-bottom: 3px solid var(--gold);
       padding: 14px 20px;
-    }
-    .topbar-inner {
-      max-width: 1260px; margin: 0 auto;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 4px solid var(--gold);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-logo {
-      height: 48px; width: auto; background: #fff; border-radius: 10px;
-      padding: 2px; border: 2px solid var(--gold); object-fit: contain; flex-shrink: 0;
+    .brand-badge {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--gold); color: var(--navy);
+      display: grid; place-items: center; font-weight: 900; font-size: 15px;
     }
-    .brand-logo-fallback {
-      width: 48px; display: flex; align-items: center; justify-content: center;
-      color: var(--navy); font-weight: 900; font-size: 13px;
+    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; }
+    header p { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
-    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
-    .brand p { font-size: 11.5px; color: #cbd5e1; letter-spacing: 0.6px; margin-top: 2px; }
-    .auth-pill {
-      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25);
-      padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    .btn:hover { background: #f8fafc; }
+    .btn-primary { background: var(--blue-btn); color: #fff; border-color: var(--blue-btn); }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-gold { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+    .btn-danger { background: #fff; color: var(--danger); border-color: #fca5a5; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .link-btn {
+      background: none; border: none; color: var(--blue-btn);
+      font-weight: 700; cursor: pointer; padding: 0;
     }
-    .auth-pill:hover { background: rgba(255,255,255,0.22); }
 
-    .admin-nav {
-      display: none; justify-content: center; gap: 8px; padding: 10px 16px;
-      background: #e2e8f0; border-bottom: 1px solid #cbd5e1;
+    .container { max-width: 1280px; margin: 18px auto; padding: 0 16px 40px; }
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
     }
-    .admin-nav.show { display: flex; }
-    .nav-btn {
-      background: #fff; color: var(--navy); border: 1px solid #cbd5e1;
-      padding: 7px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px; margin-bottom: 14px;
     }
-    .nav-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .status-msg { padding: 14px; border-radius: 8px; font-weight: 600; }
+    .status-err { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
 
-    .wrap { max-width: 1260px; margin: 18px auto; padding: 0 16px; }
-    .cal-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
-    .pill-btn {
-      background: #fff; color: var(--text); border: 1px solid var(--border);
-      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
     }
-    .pill-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .pill-install { background: var(--navy); color: #fff; border-color: var(--navy); }
-
-    .calendar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .calendar-grid.phone-mode { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
-    @media (max-width: 980px) { .calendar-grid.auto-mode { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 640px) { .calendar-grid.auto-mode { grid-template-columns: 1fr; } }
-
-    .month-card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
-    .month-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; background: #f8fafc; border-bottom: 1px solid var(--border); }
-    .month-title { font-size: 14px; font-weight: 800; color: var(--navy); }
-    .day-badge { background: var(--navy); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
-
-    .duty-bar { background: #eff6ff; border-bottom: 1px solid #dbeafe; }
-    .duty-toggle {
-      width: 100%; background: none; border: none; padding: 9px 15px; text-align: left;
-      font-size: 12.5px; font-weight: 700; color: var(--navy); display: flex; justify-content: space-between; cursor: pointer;
+    body.view-phone .months-grid { grid-template-columns: 1fr; }
+    .month-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
     }
-    .duty-body { display: none; padding: 0 15px 12px; font-size: 12.5px; line-height: 1.55; color: #334155; }
-    .duty-body.open { display: block; }
-
-    .prog-row { border-bottom: 1px solid var(--border); }
+    .month-head {
+      background: var(--navy); color: #fff; padding: 10px 14px;
+      font-weight: 800; font-size: 14px; display: flex; justify-content: space-between;
+    }
+    .prog-row {
+      border-bottom: 1px solid #e2e8f0; padding: 10px 14px;
+    }
     .prog-row:last-child { border-bottom: none; }
-    .prog-row.special { background: var(--gold-bg); border-left: 4px solid var(--gold); }
-    .prog-row.cancelled { background: #fef2f2; border-left: 4px solid #dc2626; }
-    .prog-head {
-      width: 100%; background: none; border: none; padding: 11px 15px; text-align: left;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
-    }
-    .prog-date { font-size: 12px; color: var(--muted); }
-    .prog-name { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .cancel-badge {
-      background: #dc2626; color: #fff; font-size: 10px; font-weight: 800;
-      padding: 2px 6px; border-radius: 4px; letter-spacing: 0.4px; text-transform: uppercase;
-    }
-    .prog-detail { display: none; padding: 0 15px 13px; font-size: 13px; color: #334155; }
-    .prog-detail.open { display: block; }
-    .slot-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
-    .field-line { margin-bottom: 4px; }
-    .field-line strong { color: var(--navy); }
-    .wa-btn {
-      margin-top: 8px; background: #16a34a; color: #fff; border: none; padding: 6px 12px;
-      border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+    .prog-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .prog-date { font-weight: 800; color: var(--navy); font-size: 13px; }
+    .prog-title { font-weight: 700; font-size: 13.5px; }
+    .prog-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .duty-banner {
+      background: var(--accent-soft); border-top: 1px solid #bfdbfe;
+      padding: 10px 14px; font-size: 12.5px; line-height: 1.5;
     }
 
-    .admin-row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; padding-top: 8px; border-top: 1px dashed #cbd5e1; }
-    .btn-sm { padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: var(--navy); }
-    .btn-edit { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
-    .btn-del { background: #fef2f2; border-color: #fca5a5; color: var(--red); }
-
-    .view-section { display: none; }
-    .view-section.show { display: block; }
-
-    .queue-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
-    .queue-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .queue-title { font-size: 14px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.4px; }
-    .queue-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .sep-toggle { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #475569; cursor: pointer; }
-    .queue-body { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
-    .progress-box { min-width: 210px; flex: 1; }
-    .progress-label { font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 6px; }
-    .progress-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--navy); border-radius: 999px; transition: width 0.3s; }
-    .stepper { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 2; }
-    .step-item { padding: 6px 12px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; text-align: center; }
-    .step-item.active { background: #eff6ff; border-color: #93c5fd; }
-    .step-date { font-size: 13px; font-weight: 800; color: var(--navy); }
-    .step-item.filled .step-date { color: var(--green); }
-    .step-item.cancelled .step-date { color: var(--red); }
-    .step-sub { font-size: 11px; color: var(--muted); }
-    .step-item.active .step-sub { color: var(--blue-btn); font-weight: 700; }
-
-    .entry-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
+    .entry-layout { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; }
     @media (max-width: 900px) { .entry-layout { grid-template-columns: 1fr; } }
-
-    .section-heading { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
-    .white-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
-
-    .date-banner { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; margin: 12px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .edit-status { font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; margin-left: 6px; }
-    .edit-status.cancelled { background: #fee2e2; color: var(--red); }
-
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
-    .field-group { display: flex; flex-direction: column; gap: 4px; }
-    .field-group label { font-size: 12.5px; font-weight: 700; color: #334155; }
-    .wb-label-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .wb-clear-btn { background: none; border: none; color: #64748b; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
-    .wb-clear-btn:hover { background: #fee2e2; color: var(--red); }
-    .wb-tag-extra { font-size: 10.5px; font-weight: 600; color: var(--blue-btn); }
-
-    input[type="text"], input[type="email"], input[type="password"], input[type="date"], select, textarea {
-      width: 100%; padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13.5px; background: #fff;
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    input[type="text"], input[type="password"], input[type="date"], select {
+      width: 100%; padding: 7px 10px; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 13px; background: #fff;
     }
+    .slot-box {
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin-bottom: 10px; background: #f8fafc;
+    }
+    .name-row { display: flex; gap: 6px; align-items: center; }
+    .wb-clear-btn {
+      border: 1px solid #cbd5e1; background: #fff; color: var(--danger);
+      border-radius: 6px; padding: 4px 8px; cursor: pointer; font-weight: 700;
+    }
+    .duty-card-title { font-weight: 800; color: var(--navy); margin-bottom: 8px; font-size: 13.5px; }
 
-    .word-box { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 14px; background: #fafcff; }
-    .word-box-title { font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+    .roster-role {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px;
+    }
+    .tk-group-box {
+      border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px;
+      margin-top: 8px; background: #f8fafc;
+    }
+    .tk-group-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 
-    .slot-card { border-top: 2px solid #e2e8f0; padding-top: 14px; margin-top: 14px; }
-    .slot-card:first-child { border-top: none; padding-top: 0; margin-top: 0; }
-    .slot-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-
-    .action-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
-    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--text); }
-    .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 2px 0 var(--gold); }
-    .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
-    .btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
-    .btn-amber { background: #d97706; color: #fff; border-color: #d97706; }
-    .btn-outline-red { border-color: #fca5a5; color: var(--red); background: #fff; }
-    .btn-dashed { border: 1.5px dashed #94a3b8; width: 100%; margin-top: 10px; color: var(--navy); background: #fff; }
-
-    .duty-card-inner { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 13px; line-height: 1.65; }
-    .duty-card-title { font-size: 13.5px; font-weight: 800; color: var(--navy); margin-bottom: 10px; text-transform: uppercase; }
-    .duty-row { display: grid; grid-template-columns: 115px 1fr; gap: 8px; margin-bottom: 5px; }
-    .duty-footer { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12.5px; }
-    .link-btn { background: none; border: none; color: var(--blue-btn); font-weight: 700; cursor: pointer; font-size: 12.5px; }
-
-    .roster-panel { max-width: 820px; margin: 0 auto; }
-    .roster-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; }
-    .roster-role { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff; }
-    .roster-role-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .roster-role label { font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; }
-    .roster-sub { margin-top: 8px; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
-    .tk-group-box { border: 1px dashed #cbd5e1; padding: 8px; border-radius: 8px; margin-top: 6px; }
-    .tk-group-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 12px; font-weight: 700; }
-    .name-row { display: flex; align-items: center; gap: 6px; }
-
-    .date-check-list { max-height: 290px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; }
-    .date-check-row { display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-bottom: 1px solid var(--border); font-size: 13px; cursor: pointer; }
-    .date-check-row:last-child { border-bottom: none; }
-
-    .recent-wrap { margin-bottom: 12px; }
-    .recent-label { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 6px; }
-    .recent-list { display: flex; flex-direction: column; gap: 6px; }
-    .recent-chip { display: flex; align-items: stretch; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; overflow: hidden; }
-    .recent-chip-main { flex: 1; background: none; border: none; text-align: left; padding: 7px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 1px; }
-    .recent-chip-main strong { font-size: 13px; color: var(--navy); }
-    .recent-chip-main span { font-size: 11.5px; color: var(--muted); }
-    .recent-chip-x { background: none; border: none; border-left: 1px solid #e2e8f0; padding: 0 10px; color: var(--muted); font-size: 16px; cursor: pointer; }
-
-    .del-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-    .del-option-note { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .install-steps { padding-left: 18px; font-size: 13.5px; line-height: 1.65; color: #334155; }
-
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); align-items: center; justify-content: center; z-index: 99; padding: 16px; }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+      align-items: center; justify-content: center; z-index: 120; padding: 16px;
+    }
     .modal-bg.open { display: flex; }
-    .modal { background: #fff; border-radius: 12px; padding: 20px; width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto; }
-    .arrange-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; font-size: 13px; gap: 8px; }
-    .arrange-slot-title { font-size: 12px; font-weight: 800; color: var(--blue-btn); margin: 8px 0 4px; text-transform: uppercase; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; display: none; z-index: 120; }
+    .modal {
+      background: #fff; border-radius: 12px; width: 100%; max-width: 420px; padding: 18px;
+    }
+    .modal h3 { margin: 0 0 10px; color: var(--navy); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+
+    /* Special Program Popup Notification */
+    .sp-modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.62);
+      align-items: center; justify-content: center; z-index: 150; padding: 16px;
+    }
+    .sp-modal-bg.open { display: flex; }
+    .sp-modal {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 410px;
+      overflow: hidden; border-top: 5px solid var(--gold);
+      box-shadow: 0 18px 40px rgba(15,23,42,0.28);
+    }
+    .sp-head {
+      background: var(--navy); color: #fff; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sp-head strong { font-size: 13.5px; letter-spacing: 0.4px; }
+    .sp-x { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; line-height: 1; }
+    .sp-body { padding: 16px; font-size: 13.5px; color: var(--text); line-height: 1.55; }
+    .sp-date { font-size: 12px; font-weight: 800; color: var(--blue-btn); text-transform: uppercase; margin-bottom: 4px; }
+    .sp-title { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+    .sp-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 16px 14px; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s; z-index: 200;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <img
-          class="brand-logo"
-          src="icon-192.png"
-          alt="KTP Logo"
-          onerror="this.outerHTML='<div class=&quot;brand-logo brand-logo-fallback&quot;>KTP</div>';"
-        />
-        <div>
-          <h1>KTP LAWIPU VENG BRANCH</h1>
-          <p id="headerSub">PROGRAM CALENDAR — KUM 2027</p>
-        </div>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">KTP</div>
+      <div>
+        <h1 id="mainTitle">KTP Lawipu Veng Branch</h1>
+        <p id="subTitle">Program Calendar</p>
       </div>
-      <button type="button" class="auth-pill" id="authBtn" onclick="openLoginOrLogout()">Admin Login</button>
+    </div>
+    <div class="toolbar">
+      <button type="button" class="btn" onclick="loadData()">↻ Refresh</button>
+      <button type="button" class="btn btn-primary" id="installBtn" onclick="installApp()">📲 Install App</button>
+      <button type="button" class="btn" id="viewAutoBtn" onclick="setViewMode('auto')">Auto View</button>
+      <button type="button" class="btn" id="viewPhoneBtn" onclick="setViewMode('phone')">📱 Phone View</button>
+      <button type="button" class="btn" id="viewPcBtn" onclick="setViewMode('pc')">💻 PC View</button>
+      <button type="button" class="btn btn-gold" id="authBtn" onclick="openLoginModal()">Admin Login</button>
     </div>
   </header>
 
-  <nav class="admin-nav" id="adminNav">
-    <button type="button" class="nav-btn active" id="tabCalendar" onclick="switchAdminView('calendar')">Full Calendar</button>
-    <button type="button" class="nav-btn" id="tabEntry" onclick="switchAdminView('entry')">Entry</button>
-    <button type="button" class="nav-btn" id="tabRoster" onclick="switchAdminView('roster')">Roster</button>
-  </nav>
+  <div class="container">
+    <div class="nav-tabs" id="adminTabs" style="display:none;">
+      <button type="button" class="tab-btn active" data-tab="calendar" onclick="switchAdminTab('calendar')">Calendar</button>
+      <button type="button" class="tab-btn" data-tab="entry" onclick="switchAdminTab('entry')">Entry</button>
+      <button type="button" class="tab-btn" data-tab="roster" onclick="switchAdminTab('roster')">Roster</button>
+    </div>
 
-  <div class="wrap">
-    <section id="viewCalendar" class="view-section show">
-      <div class="cal-controls">
-        <button type="button" class="pill-btn" onclick="loadData()">↻ Refresh</button>
-        <button type="button" class="pill-btn pill-install" id="installBtn" style="display:none;" onclick="handleInstallClick()">📲 Install App</button>
-        <button type="button" class="pill-btn active" id="vAuto" onclick="setViewMode('auto')">Auto View</button>
-        <button type="button" class="pill-btn" id="vPhone" onclick="setViewMode('phone')">📱 Phone View</button>
-        <button type="button" class="pill-btn" id="vPC" onclick="setViewMode('pc')">💻 PC View</button>
-        <button type="button" class="pill-btn" onclick="downloadCSV()">⬇ Download Sheet</button>
-      </div>
-      <div class="calendar-grid auto-mode" id="calendarGrid">
-        <p style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b;">Loading KTP Program Calendar...</p>
-      </div>
+    <div id="statusBox" class="card" style="display:none;"></div>
+
+    <!-- CALENDAR SECTION -->
+    <section id="sectionCalendar">
+      <div class="months-grid" id="monthsGrid"></div>
     </section>
 
-    <section id="viewEntry" class="view-section">
-      <div class="queue-card">
-        <div class="queue-top">
-          <div class="queue-title" id="queueMonthTitle">📅 AUTO-DATE QUEUE</div>
-          <div class="queue-tools">
-            <label class="sep-toggle">
-              <input type="checkbox" id="sepModeCheck" onchange="toggleSepMode()" />
-              September Mode: Fellowship Only
-            </label>
-            <button type="button" class="btn-sm btn-edit" onclick="openAddDateModal()">+ Add Date Between</button>
-            <button type="button" class="btn-sm btn-del" onclick="openBulkDeleteModal()">🗑 Remove Unused Dates</button>
-          </div>
-        </div>
-        <div class="queue-body">
-          <div class="progress-box">
-            <div class="progress-label" id="queueProgressLabel">Dates Processed: 0 / 0</div>
-            <div class="progress-track"><div class="progress-fill" id="queueProgressFill" style="width:0%"></div></div>
-          </div>
-          <div class="stepper" id="queueStepper"></div>
-        </div>
-      </div>
-
+    <!-- ENTRY SECTION -->
+    <section id="sectionEntry" style="display:none;">
       <div class="entry-layout">
-        <div>
-          <div class="section-heading">Program Entry Form</div>
-          <div class="white-card">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <label style="font-size:13px;font-weight:700;">Program Awm Zat:</label>
-              <select id="slotCount" style="width:auto;" onchange="onSlotCountChange()">
-                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
-                <option value="4">4</option><option value="5">5</option><option value="6">6</option>
-                <option value="7">7</option><option value="8">8</option><option value="9">9</option>
-                <option value="10">10</option>
-              </select>
-              <span style="font-size:12px;color:var(--muted);">(1 to 10 stacked programs on this date)</span>
+        <div class="card">
+          <h3 style="margin-top:0;color:var(--navy);">Program Entry</h3>
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="field">
+              <label>Date</label>
+              <input type="date" id="entryDate" onchange="onEntryDateChange()" />
             </div>
-
-            <div class="date-banner">
-              <div>
-                <strong id="activeDateLabel" style="font-size:14px;color:var(--navy);">📅 Select Date</strong>
-                <span id="activeDateStatus"></span>
-              </div>
-              <input type="date" id="entryDatePicker" style="width:auto;" onchange="onDateChange()" />
-            </div>
-
-            <div id="slotsContainer"></div>
-
-            <div class="action-bar">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn" id="skipBtn" onclick="skipCurrentDate()">⇄ Skip This Date</button>
-                <button type="button" class="btn btn-outline-red" onclick="openDeleteModal(document.getElementById('entryDatePicker').value)">🗑 Delete / Cancel Date</button>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn" onclick="openAddDateModal()">+ Add Date Between</button>
-                <button type="button" class="btn btn-primary" onclick="openFinalPopup()">Upload to Sheet ✓</button>
+            <div class="field">
+              <label>Add New Date</label>
+              <div style="display:flex;gap:6px;">
+                <input type="date" id="newDateInput" />
+                <button type="button" class="btn btn-sm" onclick="addNewProgramDate()">Add</button>
               </div>
             </div>
+          </div>
+          <div id="slotsContainer"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="btn btn-sm" onclick="addSlot()">+ Add Slot</button>
+            <button type="button" class="btn btn-primary" onclick="saveEntry()">Save Program</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="cancelSelectedDate()">Cancel Date</button>
           </div>
         </div>
 
-        <div>
-          <div class="section-heading" id="dutySideHeading">Monthly Rotating Duty</div>
-          <div class="white-card">
-            <div class="duty-card-inner" id="dutySideBody">
-              <em style="color:var(--muted);">No monthly duty assigned yet.</em>
-            </div>
-            <div class="duty-footer">
-              <button type="button" class="link-btn" onclick="openRosterForActiveMonth()">✎ Edit Monthly Roster</button>
-              <button type="button" class="link-btn" onclick="loadData()">↻ Sync Sheet</button>
-            </div>
-          </div>
+        <div class="card">
+          <h3 id="dutySideHeading" style="margin-top:0;color:var(--navy);">Monthly Rotating Duty</h3>
+          <div id="dutySideBody"></div>
         </div>
       </div>
     </section>
 
-    <section id="viewRoster" class="view-section">
-      <div class="roster-panel white-card">
-        <div class="section-heading">Monthly Roster &amp; Thla Tin Duty</div>
-        <div class="form-grid" style="margin-bottom:14px;">
-          <div class="field-group">
-            <label for="rosterMonthSelect">Select Month</label>
-            <select id="rosterMonthSelect" onchange="renderRosterEditor()"></select>
+    <!-- ROSTER SECTION -->
+    <section id="sectionRoster" style="display:none;">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <h3 style="margin:0;color:var(--navy);">Master Roster (Enter Once — Reuse in Entry Dropdowns)</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <input type="text" id="newRoleInput" placeholder="New role (e.g. Guitar)" style="width:160px;" />
+            <button type="button" class="btn btn-sm" onclick="addRosterRole()">+ Add Role</button>
+            <button type="button" class="btn btn-sm" onclick="restoreDefaultRoles()">Restore Defaults</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveRoster()">Save Master Roster</button>
           </div>
-          <div class="field-group" style="justify-content:flex-end;">
-            <button type="button" class="btn btn-primary" onclick="saveRoster()">Save Monthly Duty</button>
-          </div>
-        </div>
-        <div class="roster-toolbar">
-          <input type="text" id="newRoleInput" style="flex:1;min-width:180px;" placeholder="Add custom role (e.g. Usher, Video, Piano)" />
-          <button type="button" class="btn btn-sm btn-edit" onclick="addRosterRole()">+ Add Role</button>
-          <button type="button" class="btn btn-sm" onclick="restoreDefaultRoles()">↺ Restore Defaults</button>
         </div>
         <div id="rosterEditor"></div>
       </div>
     </section>
   </div>
 
-  <!-- Admin Login Modal -->
+  <!-- LOGIN MODAL -->
   <div class="modal-bg" id="loginModal">
     <div class="modal">
-      <h3 style="color:var(--navy);margin-bottom:12px;">Admin Login</h3>
-      <div id="recentAccountsWrap" class="recent-wrap" style="display:none;">
-        <div class="recent-label">Saved on this device</div>
-        <div id="recentAccountsList" class="recent-list"></div>
-      </div>
-      <form id="loginForm" onsubmit="submitLogin(event)" novalidate>
-        <div class="field-group" style="margin-bottom:10px;">
-          <label for="loginUser">Username</label>
-          <input type="text" id="loginUser" name="username" autocomplete="username" placeholder="Enter username" />
-        </div>
-        <div class="field-group" style="margin-bottom:10px;">
-          <label for="loginPass">Password</label>
-          <input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="Enter password" />
-        </div>
-        <div class="field-group" style="margin-bottom:10px;">
-          <label for="loginGmail">Gmail <span style="font-weight:400;color:var(--muted);">(Required for individual accounts)</span></label>
-          <input type="email" id="loginGmail" name="email" autocomplete="email" placeholder="Leave blank for basic admin login" />
-        </div>
-        <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:#475569;margin-bottom:10px;cursor:pointer;">
-          <input type="checkbox" id="rememberMe" checked />
-          Keep me logged in on this device
-        </label>
-        <div id="loginError" style="color:var(--red);font-size:12.5px;font-weight:600;min-height:18px;margin-bottom:8px;"></div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;">
-          <button type="button" class="btn" onclick="closeModal('loginModal')">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Login</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- FINAL? Confirmation Popup -->
-  <div class="modal-bg" id="finalModal">
-    <div class="modal">
-      <h3 style="color:var(--navy);margin-bottom:6px;">FINAL?</h3>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Confirm upload to Google Sheet or arrange field order.</p>
-      <div id="arrangeBox" style="display:none;margin-bottom:12px;"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn" onclick="closeModal('finalModal')">Edit</button>
-        <button type="button" class="btn" onclick="toggleArrange()">Arrange</button>
-        <button type="button" class="btn btn-success" id="confirmUploadBtn" onclick="confirmUpload()">Ok to Upload</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Delete / Cancel Date Modal -->
-  <div class="modal-bg" id="deleteModal">
-    <div class="modal">
-      <h3 style="color:var(--red);margin-bottom:6px;">Delete or Cancel Date</h3>
-      <p style="font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:10px;" id="delDateTitle"></p>
-      <div class="field-group" style="margin-bottom:4px;">
-        <label for="delCancelReason">Cancellation Reason <span style="font-weight:400;color:var(--muted);">(Optional)</span></label>
-        <input type="text" id="delCancelReason" placeholder="e.g. Cancelled — Heavy Rain / Holiday" />
-      </div>
-      <div class="del-actions">
-        <div>
-          <button type="button" class="btn btn-amber" style="width:100%;" id="delBtnCancel" onclick="confirmDeleteDate('cancel')">Mark as Cancelled</button>
-          <div class="del-option-note">Removes details from Data; keeps date visible with a CANCELLED badge.</div>
-        </div>
-        <div>
-          <button type="button" class="btn" style="width:100%;" id="delBtnClear" onclick="confirmDeleteDate('clear_only')">Clear Program Only (Keep Date)</button>
-          <div class="del-option-note">Wipes Data and Program details, leaving the date blank to fill later.</div>
-        </div>
-        <div>
-          <button type="button" class="btn btn-danger" style="width:100%;" id="delBtnDelete" onclick="confirmDeleteDate('delete_row')">Delete Date Completely</button>
-          <div class="del-option-note">Deletes this entire row from both Data and Program sheets.</div>
-        </div>
-      </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
-        <button type="button" class="btn" onclick="closeModal('deleteModal')">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Add Date Between Dates Modal -->
-  <div class="modal-bg" id="addDateModal">
-    <div class="modal">
-      <h3 style="color:var(--navy);margin-bottom:6px;">Add Date Between Dates</h3>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
-        Inserts a new row in chronological order inside the <strong>Program</strong> sheet.
-      </p>
-      <div class="field-group" style="margin-bottom:10px;">
-        <label for="addDateInput">Date to Insert</label>
-        <input type="date" id="addDateInput" />
-      </div>
-      <div class="field-group" style="margin-bottom:10px;">
-        <label for="addDateProg">Program <span style="font-weight:400;color:var(--muted);">(Optional)</span></label>
-        <input type="text" id="addDateProg" placeholder="e.g. Special Program / Fellowship" />
-      </div>
-      <div class="field-group" style="margin-bottom:10px;">
-        <label for="addDateDetail">Program Hming / Detail <span style="font-weight:400;color:var(--muted);">(Optional)</span></label>
-        <input type="text" id="addDateDetail" placeholder="e.g. Youth Week Night" />
-      </div>
-      <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:#475569;margin-bottom:10px;cursor:pointer;">
-        <input type="checkbox" id="addDateOpenNow" checked />
-        Open this date in the Entry Form right after adding
+      <h3>Admin Login</h3>
+      <div class="field"><label>Username</label><input type="text" id="loginUser" /></div>
+      <div class="field"><label>Password</label><input type="password" id="loginPass" /></div>
+      <div class="field"><label>Registered Gmail (if required)</label><input type="text" id="loginGmail" /></div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:12px;">
+        <input type="checkbox" id="loginRemember" checked /> Keep me logged in
       </label>
-      <div id="addDateError" style="color:var(--red);font-size:12.5px;font-weight:600;min-height:18px;margin-bottom:8px;"></div>
       <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" class="btn" onclick="closeModal('addDateModal')">Cancel</button>
-        <button type="button" class="btn btn-primary" id="btnInsertDate" onclick="submitAddDate()">Insert Date</button>
+        <button type="button" class="btn" onclick="closeLoginModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="submitLogin()">Log In</button>
       </div>
     </div>
   </div>
 
-  <!-- Remove Unused Dates Modal -->
-  <div class="modal-bg" id="bulkDeleteModal">
-    <div class="modal">
-      <h3 style="color:var(--red);margin-bottom:6px;">Remove Unused Dates</h3>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
-        Deletes the entire row(s) for checked dates from both <strong>Program</strong> and <strong>Data</strong>.
-      </p>
-      <div class="form-grid" style="margin-bottom:8px;">
-        <select id="bulkMonthFilter" onchange="renderBulkDeleteList()">
-          <option value="all">All Months</option>
-        </select>
-        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#334155;cursor:pointer;">
-          <input type="checkbox" id="bulkBlankOnly" checked onchange="renderBulkDeleteList()" />
-          Blank / unused only
-        </label>
+  <!-- SPECIAL PROGRAM POPUP -->
+  <div class="sp-modal-bg" id="specialPopup">
+    <div class="sp-modal">
+      <div class="sp-head">
+        <strong>🔔 KTP LAWIPU VENG — UPCOMING</strong>
+        <button type="button" class="sp-x" onclick="dismissSpecialPopup(false)">×</button>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
-        <span>
-          <button type="button" class="link-btn" onclick="toggleAllBulkDates(true)">Select all</button> ·
-          <button type="button" class="link-btn" onclick="toggleAllBulkDates(false)">Clear</button>
-        </span>
-        <span id="bulkSelectedCount" style="color:var(--muted);font-weight:600;">0 selected</span>
-      </div>
-      <div class="date-check-list" id="bulkDateList"></div>
-      <div id="bulkDeleteError" style="color:var(--red);font-size:12.5px;font-weight:600;min-height:18px;margin:8px 0 4px;"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
-        <button type="button" class="btn" onclick="closeModal('bulkDeleteModal')">Close</button>
-        <button type="button" class="btn btn-danger" id="btnBulkDelete" onclick="submitBulkDelete()">Delete Selected Rows</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- iPhone Install Guide Modal -->
-  <div class="modal-bg" id="iosInstallModal">
-    <div class="modal">
-      <h3 style="color:var(--navy);margin-bottom:10px;">Install on iPhone / iPad</h3>
-      <ol class="install-steps">
-        <li>Open this page in <strong>Safari</strong> (not inside WhatsApp).</li>
-        <li>Tap the <strong>Share</strong> button (square with arrow pointing up).</li>
-        <li>Scroll down and tap <strong>Add to Home Screen</strong> (if missing, tap <strong>Edit Actions</strong> first).</li>
-        <li>Turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</li>
-      </ol>
-      <div style="display:flex;justify-content:flex-end;margin-top:16px;">
-        <button type="button" class="btn btn-primary" onclick="closeModal('iosInstallModal')">Got It</button>
+      <div class="sp-body" id="specialPopupBody"></div>
+      <div class="sp-actions">
+        <button type="button" class="btn" onclick="dismissSpecialPopup(true)">Don't show again</button>
+        <button type="button" class="btn btn-primary" onclick="dismissSpecialPopup(false)">Got It</button>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
-<script>
-  // PASTE YOUR APPS SCRIPT WEB APP URL (ENDING IN /exec) BETWEEN THE QUOTES BELOW:
-  const API_URL = "https://script.google.com/macros/s/AKfycbzOGz4-Kf2iDFg02_OX_o2xjmkCHTUZJUR1i9rP_pSHbuR-P3ZIwXsfsJhar8PwLAHdnA/exec";
+  <script>
+    // PASTE YOUR APPS SCRIPT WEB APP URL (ENDING IN /exec) BETWEEN THE QUOTES BELOW:
+    const API_URL = "https://script.google.com/macros/s/AKfycbzOGz4-Kf2iDFg02_OX_o2xjmkCHTUZJUR1i9rP_pSHbuR-P3ZIwXsfsJhar8PwLAHdnA/exec";
 
-  const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
-  const COMMON_PROGRAMS = ["Thuhril Inkhawm","Bible Study","Rilru Sawi","Thupuan Inkhawm","Fellowship","Sports","Special Program","Zaipawl Hla Zir","KTP Day"];
-  const DEFAULT_DUTY_ROLES = ["Musician","Keyboardist","Khuangpu","Hla Hriltu","Zai Hruaitu","Cajon","Guitar","Drums","Bass Guitar","Sound Duty"];
+    const MONTHS = [
+      "January","February","March","April","May","June",
+      "July","August","September","October","November","December"
+    ];
+    const DEFAULT_DUTY_ROLES = ["Musician", "Khuangpu", "Keyboardist", "Hla Hriltu", "Sound Duty"];
 
-  const TOKEN_KEY = "ktp_admin_token";
-  const RECENT_ACCOUNTS_KEY = "ktp_recent_logins";
-  const MAX_RECENT_ACCOUNTS = 5;
+    let appData = null;
+    let isAdmin = false;
+    let adminToken = "";
+    let currentAdminTab = "calendar";
+    let deferredInstallPrompt = null;
 
-  let appData = null;
-  let isAdmin = false;
-  let activeToken = "";
-  let autoLoginChecked = false;
-  let currentAdminTab = "calendar";
-  let pendingPayload = null;
-  let pendingDeleteDate = "";
-  let lastSlotCount = 1;
-  let deferredInstallPrompt = null;
-
-  /* ---------- PWA SERVICE WORKER & INSTALL BUTTON ---------- */
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    });
-  }
-
-  const isStandalone = () =>
-    window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  const isIOS = () =>
-    /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    if (!isStandalone()) {
-      document.getElementById("installBtn").style.display = "inline-block";
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
-  });
 
-  window.addEventListener("appinstalled", () => {
-    deferredInstallPrompt = null;
-    document.getElementById("installBtn").style.display = "none";
-    showToast("KTP Calendar installed!");
-  });
-
-  if (isIOS() && !isStandalone()) {
-    document.getElementById("installBtn").style.display = "inline-block";
-  }
-
-  function handleInstallClick() {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      deferredInstallPrompt.userChoice.finally(() => {
-        deferredInstallPrompt = null;
-        document.getElementById("installBtn").style.display = "none";
-      });
-    } else {
-      document.getElementById("iosInstallModal").classList.add("open");
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
-  }
 
-  /* ---------- API BRIDGE (REPLACES google.script.run) ---------- */
-  async function callApi(action, payload) {
-    if (!API_URL || API_URL.includes("PASTE_YOUR_APPS_SCRIPT")) {
-      throw new Error("Paste your Apps Script /exec URL into API_URL in index.html.");
+    function setStatus(msg, isErr) {
+      const box = document.getElementById("statusBox");
+      if (!msg) { box.style.display = "none"; box.textContent = ""; return; }
+      box.style.display = "block";
+      box.className = "card status-msg " + (isErr ? "status-err" : "");
+      box.textContent = msg;
     }
-    const res = await fetch(API_URL, {
-      method: "POST",
-      redirect: "follow",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: action,
-        token: activeToken || getToken(),
-        payload: payload || {}
-      })
-    });
-    const text = await res.text();
-    let json;
-    try {
-      json = JSON.parse(text);
-    } catch (e) {
-      throw new Error("Could not read server response. Check your Apps Script deployment settings.");
+
+    function formatNiceDate(iso) {
+      const p = String(iso || "").split("-");
+      if (p.length !== 3) return iso;
+      const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
     }
-    if (!json.ok) {
-      const msg = json.error || "Request failed.";
-      if (/session expired|unauthorized/i.test(msg)) {
-        forceGuestState_("Session expired. Please log in again.");
-      }
-      throw new Error(msg);
-    }
-    return json.result;
-  }
 
-  function forceGuestState_(toastMsg) {
-    activeToken = "";
-    clearToken();
-    isAdmin = false;
-    document.getElementById("authBtn").textContent = "Admin Login";
-    document.getElementById("headerSub").textContent = `PROGRAM CALENDAR — KUM ${appData ? appData.year : 2027}`;
-    document.getElementById("adminNav").classList.remove("show");
-    if (appData) renderCalendar();
-    switchAdminView("calendar");
-    if (toastMsg) showToast(toastMsg);
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.display = "block";
-    setTimeout(() => { t.style.display = "none"; }, 2800);
-  }
-
-  function getActiveDutyRoles() {
-    if (appData && appData.rosterData && Array.isArray(appData.rosterData.activeRoles)) {
-      return appData.rosterData.activeRoles;
-    }
-    return DEFAULT_DUTY_ROLES.slice();
-  }
-
-  /* ---------- DEVICE TOKEN & SAVED ACCOUNT CHIPS ---------- */
-  function saveToken(t) { try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {} }
-  function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
-  function clearToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
-
-  function getRecentAccounts() {
-    try {
-      const arr = JSON.parse(localStorage.getItem(RECENT_ACCOUNTS_KEY) || "[]");
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) { return []; }
-  }
-
-  function saveRecentAccount(username, gmail) {
-    try {
-      const u = String(username || "").trim();
-      const g = String(gmail || "").trim().toLowerCase();
-      if (!u) return;
-      const list = getRecentAccounts().filter(a => String(a.username || "").toLowerCase() !== u.toLowerCase());
-      list.unshift({ username: u, gmail: g });
-      localStorage.setItem(RECENT_ACCOUNTS_KEY, JSON.stringify(list.slice(0, MAX_RECENT_ACCOUNTS)));
-    } catch (e) {}
-  }
-
-  function removeRecentAccount(idx) {
-    try {
-      const list = getRecentAccounts();
-      list.splice(idx, 1);
-      localStorage.setItem(RECENT_ACCOUNTS_KEY, JSON.stringify(list));
-      renderRecentAccounts();
-    } catch (e) {}
-  }
-
-  function renderRecentAccounts() {
-    const wrap = document.getElementById("recentAccountsWrap");
-    const listEl = document.getElementById("recentAccountsList");
-    const list = getRecentAccounts();
-    if (!list.length) {
-      wrap.style.display = "none";
-      listEl.innerHTML = "";
-      return;
-    }
-    wrap.style.display = "block";
-    listEl.innerHTML = list.map((acc, i) => `
-      <div class="recent-chip">
-        <button type="button" class="recent-chip-main" onclick="useRecentAccount(${i})">
-          <strong>${esc(acc.username)}</strong>
-          <span>${acc.gmail ? esc(acc.gmail) : "Basic Admin"}</span>
-        </button>
-        <button type="button" class="recent-chip-x" title="Remove" onclick="removeRecentAccount(${i})">×</button>
-      </div>
-    `).join("");
-  }
-
-  function useRecentAccount(idx) {
-    const acc = getRecentAccounts()[idx];
-    if (!acc) return;
-    document.getElementById("loginUser").value = acc.username || "";
-    document.getElementById("loginGmail").value = acc.gmail || "";
-    document.getElementById("loginError").textContent = "";
-    document.getElementById("loginPass").focus();
-  }
-
-  /* ---------- LOAD DATA ---------- */
-  async function loadData() {
-    try {
+    async function callApi(action, payload) {
       if (!API_URL || API_URL.includes("PASTE_YOUR_APPS_SCRIPT")) {
         throw new Error("Paste your Apps Script /exec URL into API_URL in index.html.");
       }
-      const res = await fetch(API_URL + "?action=getAppData&t=" + Date.now(), { redirect: "follow" });
-      const text = await res.text();
-      const json = JSON.parse(text);
-      if (!json.ok) throw new Error(json.error || "Failed to load calendar.");
-      appData = json.result;
-
-      document.getElementById("headerSub").textContent = isAdmin
-        ? `PROGRAM CALENDAR — ADMIN PORTAL (${appData.year})`
-        : `PROGRAM CALENDAR — KUM ${appData.year}`;
-      document.getElementById("sepModeCheck").checked = !!appData.sepMode;
-      renderCalendar();
-      if (isAdmin && currentAdminTab === "entry") {
-        const curDate = document.getElementById("entryDatePicker").value;
-        const stillExists = curDate && (appData.programList || []).some(p => p.date === curDate);
-        if (stillExists) onDateChange();
-        else initNextQueueDate();
+      if (action === "getAppData") {
+        const res = await fetch(API_URL + "?action=getAppData", { method: "GET" });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "API error");
+        return json.result;
       }
-      if (isAdmin && currentAdminTab === "roster") initRosterMonths();
-      if (!autoLoginChecked) {
-        autoLoginChecked = true;
-        tryAutoLogin();
-      }
-    } catch (err) {
-      document.getElementById("calendarGrid").innerHTML =
-        `<p style="grid-column:1/-1;text-align:center;padding:30px;color:#b91c1c;font-weight:600;">Could not load calendar: ${esc(err.message)}</p>`;
-      showToast("Error: " + err.message);
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: action, payload: payload || {}, token: adminToken || "" })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "API error");
+      return json.result;
     }
-  }
 
-  function setViewMode(mode) {
-    const g = document.getElementById("calendarGrid");
-    g.classList.remove("auto-mode", "phone-mode");
-    if (mode === "auto") g.classList.add("auto-mode");
-    if (mode === "phone") g.classList.add("phone-mode");
-    ["vAuto", "vPhone", "vPC"].forEach(id => document.getElementById(id).classList.remove("active"));
-    document.getElementById(mode === "auto" ? "vAuto" : mode === "phone" ? "vPhone" : "vPC").classList.add("active");
-  }
+    async function loadData() {
+      setStatus("Loading KTP Lawipu Veng calendar...", false);
+      try {
+        appData = await callApi("getAppData");
+        setStatus("", false);
+        document.getElementById("subTitle").textContent = "Program Calendar — " + appData.year;
+        renderCalendar();
+        checkSpecialProgramPopup();
+        if (isAdmin) {
+          initEntryDate();
+          initRosterMonths();
+        }
+      } catch (err) {
+        setStatus("Could not load calendar: " + err.message, true);
+      }
+    }
 
-  /* ---------- RENDER FULL 12-MONTH CALENDAR ---------- */
-  function renderCalendar() {
-    if (!appData) return;
-    const grid = document.getElementById("calendarGrid");
-    grid.innerHTML = "";
-    const rosterAll = (appData.rosterData && appData.rosterData.months) || {};
+    /* ---------- AUTH ---------- */
+    function openLoginModal() { document.getElementById("loginModal").classList.add("open"); }
+    function closeLoginModal() { document.getElementById("loginModal").classList.remove("open"); }
 
-    MONTHS.forEach((mName, mIdx) => {
-      const mKey = appData.year + "-" + String(mIdx + 1).padStart(2, "0");
-      const monthProgs = appData.programList.filter(p => p.date.startsWith(mKey));
+    async function submitLogin() {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value.trim();
+      const g = document.getElementById("loginGmail").value.trim();
+      const rem = document.getElementById("loginRemember").checked;
+      try {
+        const res = await callApi("verifyAdmin", { username: u, password: p, gmail: g, rememberDevice: rem });
+        if (!res || !res.ok) return showToast(res && res.error ? res.error : "Login failed");
+        adminToken = res.token;
+        isAdmin = true;
+        if (rem) localStorage.setItem("ktp_admin_token", adminToken);
+        closeLoginModal();
+        updateAuthUi();
+        initEntryDate();
+        initRosterMonths();
+        showToast("Logged in as " + res.user);
+      } catch (err) {
+        showToast("Error: " + err.message);
+      }
+    }
 
-      const card = document.createElement("div");
-      card.className = "month-card";
-      card.innerHTML = `
-        <div class="month-head">
-          <div class="month-title">${mIdx + 1}. ${mName} ${appData.year}</div>
-          <span class="day-badge">${monthProgs.length} Days</span>
-        </div>
-      `;
+    async function logoutAdmin() {
+      try { await callApi("logoutSessionToken", {}); } catch (e) {}
+      adminToken = "";
+      isAdmin = false;
+      localStorage.removeItem("ktp_admin_token");
+      updateAuthUi();
+      switchAdminTab("calendar");
+      showToast("Logged out");
+    }
 
-      const dutyHtml = buildDutySummaryHtml(rosterAll[mKey]);
-      const dutyBar = document.createElement("div");
-      dutyBar.className = "duty-bar";
-      dutyBar.innerHTML = `
-        <button type="button" class="duty-toggle" onclick="this.nextElementSibling.classList.toggle('open')">
-          <span>♫ Thawhlawm &amp; Zai Hruaiturte (${mName})</span><span>▾</span>
-        </button>
-        <div class="duty-body">${dutyHtml || "<em>Not assigned yet</em>"}</div>
-      `;
-      card.appendChild(dutyBar);
+    function updateAuthUi() {
+      const btn = document.getElementById("authBtn");
+      const tabs = document.getElementById("adminTabs");
+      if (isAdmin) {
+        btn.textContent = "Log Out";
+        btn.onclick = logoutAdmin;
+        tabs.style.display = "flex";
+      } else {
+        btn.textContent = "Admin Login";
+        btn.onclick = openLoginModal;
+        tabs.style.display = "none";
+      }
+    }
 
-      monthProgs.forEach(p => {
-        const recs = appData.records.filter(r => r.date === p.date).sort((a, b) => a.programOrder - b.programOrder);
-        const isCancelled = /^cancelled$/i.test(p.program.trim());
-        const isSpecial = !isCancelled && /special|sport|ktp day|conference/i.test(p.program + " " + p.programHming);
-        const title = isCancelled
-          ? (p.programHming || "Program Cancelled")
-          : (p.programHming || p.program || "(Program not set)");
+    function switchAdminTab(tab) {
+      currentAdminTab = tab;
+      document.querySelectorAll("#adminTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.getElementById("sectionCalendar").style.display = tab === "calendar" ? "block" : "none";
+      document.getElementById("sectionEntry").style.display = tab === "entry" ? "block" : "none";
+      document.getElementById("sectionRoster").style.display = tab === "roster" ? "block" : "none";
+      if (tab === "entry") initEntryDate();
+      if (tab === "roster") initRosterMonths();
+    }
 
-        const row = document.createElement("div");
-        row.className = "prog-row" + (isCancelled ? " cancelled" : isSpecial ? " special" : "");
+    /* ---------- CALENDAR RENDER ---------- */
+    function getActiveDutyRoles() {
+      const rd = appData && appData.rosterData;
+      if (rd && Array.isArray(rd.activeRoles) && rd.activeRoles.length) return rd.activeRoles.slice();
+      return DEFAULT_DUTY_ROLES.slice();
+    }
 
-        let detailsHtml = "";
-        if (isCancelled) {
-          detailsHtml = `<div style="color:var(--red);font-weight:600;font-size:12.5px;">${esc(p.programHming || "This program has been cancelled.")}</div>`;
-        } else if (recs.length === 0) {
-          detailsHtml = `<div style="color:#64748b;font-size:12.5px;">No details uploaded yet.</div>`;
-        } else {
-          recs.forEach((r, idx) => {
-            let lines = "";
-            if (r.aHun) lines += `<div class="field-line"><strong>A Hun:</strong> ${esc(r.aHun)}</div>`;
-            if (r.aHmun) lines += `<div class="field-line"><strong>A Hmun:</strong> ${esc(r.aHmun)}</div>`;
-            if (r.program) lines += `<div class="field-line"><strong>Program:</strong> ${esc(r.program)}</div>`;
-            if (r.programHming) lines += `<div class="field-line"><strong>Program Hming:</strong> ${esc(r.programHming)}</div>`;
-            Object.keys(r.fields || {}).forEach(k => {
-              const val = r.fields[k];
-              if (!val) return;
-              if (k.toLowerCase() === "speaker/thuhriltu") {
-                val.split("|").forEach(part => {
-                  const pt = part.trim();
-                  const colon = pt.indexOf(":");
-                  lines += colon !== -1
-                    ? `<div class="field-line"><strong>${esc(pt.slice(0, colon))}:</strong> ${esc(pt.slice(colon + 1).trim())}</div>`
-                    : `<div class="field-line"><strong>${esc(k)}:</strong> ${esc(pt)}</div>`;
-                });
-              } else {
-                lines += `<div class="field-line"><strong>${esc(k)}:</strong> ${esc(val)}</div>`;
+    function renderCalendar() {
+      const grid = document.getElementById("monthsGrid");
+      if (!appData) return;
+      const year = appData.year;
+      const progByMonth = {};
+      (appData.programList || []).forEach(p => {
+        const mKey = p.date.slice(0, 7);
+        if (!progByMonth[mKey]) progByMonth[mKey] = [];
+        progByMonth[mKey].push(p);
+      });
+
+      const roster = appData.rosterData || {};
+      const monthsRoster = roster.months || {};
+
+      grid.innerHTML = MONTHS.map((mName, idx) => {
+        const mKey = year + "-" + String(idx + 1).padStart(2, "0");
+        const rows = (progByMonth[mKey] || []).map(p => `
+          <div class="prog-row">
+            <div class="prog-top">
+              <span class="prog-date">${esc(formatNiceDate(p.date))} (${esc(p.dayName)})</span>
+              <button type="button" class="link-btn" onclick="shareWhatsApp('${esc(p.date)}')">Share</button>
+            </div>
+            <div class="prog-title">${esc(p.program || "—")}</div>
+            ${p.programHming ? `<div class="prog-sub">${esc(p.programHming)}</div>` : ""}
+          </div>
+        `).join("") || `<div class="prog-row prog-sub">No programs listed.</div>`;
+
+        const md = monthsRoster[mKey];
+        let dutyHtml = `<div class="duty-banner"><span style="color:var(--muted);">Monthly duty not assigned yet.</span></div>`;
+        if (md) {
+          const lines = [];
+          if (md.thawhlawmEnabled && md.thawhlawmGroups && md.thawhlawmGroups.length) {
+            const gNames = md.thawhlawmGroups.flat().filter(Boolean).join(", ");
+            if (gNames) lines.push(`<strong>Thawhlawm Khawntu Te:</strong> ${esc(gNames)}`);
+          }
+          if (md.roles) {
+            Object.keys(md.roles).forEach(r => {
+              const st = md.roles[r];
+              if (st && st.enabled && st.names && st.names.length) {
+                lines.push(`<strong>${esc(r)}:</strong> ${esc(st.names.join(", "))}`);
               }
             });
-            detailsHtml += `
-              <div class="slot-box">
-                ${recs.length > 1 ? `<div style="font-size:11px;font-weight:800;color:#2563eb;margin-bottom:4px;">PROGRAM ${idx + 1}</div>` : ""}
-                ${lines}
-              </div>
-            `;
-          });
-          detailsHtml += `<button type="button" class="wa-btn" onclick="copyForWhatsApp('${esc(p.date)}')">Share / Copy for WhatsApp</button>`;
-        }
-
-        if (isAdmin) {
-          detailsHtml += `
-            <div class="admin-row-actions">
-              <button type="button" class="btn-sm btn-edit" onclick="editProgramDate('${esc(p.date)}')">✎ Edit Program</button>
-              <button type="button" class="btn-sm btn-del" onclick="openDeleteModal('${esc(p.date)}')">🗑 Delete / Cancel</button>
-            </div>
-          `;
-        }
-
-        row.innerHTML = `
-          <button type="button" class="prog-head" onclick="this.nextElementSibling.classList.toggle('open')">
-            <div>
-              <div class="prog-date">${formatNiceDate(p.date)} (${esc(p.dayName)})</div>
-              <div class="prog-name">
-                ${isCancelled ? `<span class="cancel-badge">CANCELLED</span>` : ""}
-                <span>${esc(title)}</span>
-              </div>
-            </div>
-            <span style="color:#64748b;">▾</span>
-          </button>
-          <div class="prog-detail">${detailsHtml}</div>
-        `;
-        card.appendChild(row);
-      });
-
-      grid.appendChild(card);
-    });
-  }
-
-  function buildDutySummaryHtml(mDuty) {
-    if (!mDuty) return "";
-    let out = "";
-    if (mDuty.thawhlawmEnabled && (mDuty.thawhlawmGroups || []).length) {
-      out += "<div><strong>Thawhlawm Khawntu te:</strong></div>";
-      mDuty.thawhlawmGroups.forEach((g, i) => {
-        const names = (g || []).filter(Boolean).join(", ");
-        if (names) out += `<div style="padding-left:8px;">• Group ${i + 1}: ${esc(names)}</div>`;
-      });
-    }
-    getActiveDutyRoles().forEach(role => {
-      const rObj = mDuty.roles && mDuty.roles[role];
-      if (rObj && rObj.enabled) {
-        const names = (rObj.names || []).filter(Boolean).join(", ");
-        if (names) out += `<div><strong>${esc(role)}:</strong> ${esc(names)}</div>`;
-      }
-    });
-    return out;
-  }
-
-  /* ---------- ADMIN LOGIN & SESSION ---------- */
-  function applyAdminUI(label) {
-    isAdmin = true;
-    document.getElementById("authBtn").textContent = "Logged in: " + label + " • Log Out";
-    document.getElementById("headerSub").textContent = `PROGRAM CALENDAR — ADMIN PORTAL (${appData ? appData.year : 2027})`;
-    document.getElementById("adminNav").classList.add("show");
-    if (appData) renderCalendar();
-  }
-
-  function tryAutoLogin() {
-    const tok = getToken();
-    if (!tok || isAdmin) return;
-    callApi("verifySessionToken", { token: tok })
-      .then(res => {
-        if (res && res.ok) {
-          activeToken = tok;
-          applyAdminUI(res.user);
-          switchAdminView("entry");
-        } else {
-          clearToken();
-        }
-      })
-      .catch(() => {});
-  }
-
-  function openLoginOrLogout() {
-    if (isAdmin) {
-      const tok = activeToken || getToken();
-      if (tok) callApi("logoutSessionToken", { token: tok }).catch(() => {});
-      forceGuestState_("Logged out");
-    } else {
-      document.getElementById("loginError").textContent = "";
-      renderRecentAccounts();
-      document.getElementById("loginModal").classList.add("open");
-      if (!getRecentAccounts().length) document.getElementById("loginUser").focus();
-    }
-  }
-
-  function submitLogin(e) {
-    if (e && e.preventDefault) e.preventDefault();
-    const u = document.getElementById("loginUser").value.trim();
-    const p = document.getElementById("loginPass").value;
-    const g = document.getElementById("loginGmail").value.trim();
-    const remember = document.getElementById("rememberMe").checked;
-    const errEl = document.getElementById("loginError");
-    const btn = document.getElementById("loginSubmitBtn");
-
-    errEl.textContent = "";
-    if (!u || !p) {
-      errEl.textContent = "Please enter Username and Password.";
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = "Checking...";
-    callApi("verifyAdmin", { username: u, password: p, gmail: g, rememberDevice: remember })
-      .then(res => {
-        btn.disabled = false;
-        btn.textContent = "Login";
-        if (res && res.ok) {
-          activeToken = res.token || "";
-          if (remember && activeToken) {
-            saveToken(activeToken);
-            saveRecentAccount(res.user, res.gmail !== undefined ? res.gmail : g);
-          } else {
-            clearToken();
           }
-          document.getElementById("loginPass").value = "";
-          document.getElementById("loginGmail").value = "";
-          closeModal("loginModal");
-          applyAdminUI(res.user);
-          switchAdminView("entry");
-          showToast("Welcome, " + res.user);
-        } else {
-          errEl.textContent = (res && res.error) ? res.error : "Invalid login details.";
+          if (lines.length) dutyHtml = `<div class="duty-banner">${lines.join("<br>")}</div>`;
         }
-      })
-      .catch(err => {
-        btn.disabled = false;
-        btn.textContent = "Login";
-        errEl.textContent = "Login error: " + err.message;
-      });
-  }
 
-  function switchAdminView(tab) {
-    currentAdminTab = tab;
-    ["tabCalendar", "tabEntry", "tabRoster"].forEach(id => document.getElementById(id).classList.remove("active"));
-    document.getElementById(tab === "calendar" ? "tabCalendar" : tab === "entry" ? "tabEntry" : "tabRoster").classList.add("active");
-    document.getElementById("viewCalendar").classList.toggle("show", tab === "calendar");
-    document.getElementById("viewEntry").classList.toggle("show", tab === "entry");
-    document.getElementById("viewRoster").classList.toggle("show", tab === "roster");
-    if (tab === "entry") initNextQueueDate();
-    if (tab === "roster") initRosterMonths();
-  }
-
-  function editProgramDate(dateISO) {
-    if (!isAdmin) return;
-    currentAdminTab = "entry";
-    ["tabCalendar", "tabEntry", "tabRoster"].forEach(id => document.getElementById(id).classList.remove("active"));
-    document.getElementById("tabEntry").classList.add("active");
-    document.getElementById("viewCalendar").classList.remove("show");
-    document.getElementById("viewEntry").classList.add("show");
-    document.getElementById("viewRoster").classList.remove("show");
-    document.getElementById("entryDatePicker").value = dateISO;
-    onDateChange();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  /* ---------- ADMIN ENTRY FORM & QUEUE ---------- */
-  function initNextQueueDate() {
-    if (!appData || !appData.programList || !appData.programList.length) {
-      document.getElementById("queueMonthTitle").textContent = `📅 AUTO-DATE QUEUE (${appData ? appData.year : ""})`;
-      document.getElementById("queueProgressLabel").textContent = "Dates Processed: 0 / 0";
-      document.getElementById("queueProgressFill").style.width = "0%";
-      document.getElementById("queueStepper").innerHTML = `<span style="font-size:12.5px;color:var(--muted);">No dates yet. Click "+ Add Date Between" to add one.</span>`;
-      document.getElementById("entryDatePicker").value = "";
-      document.getElementById("activeDateLabel").textContent = "📅 No date selected";
-      document.getElementById("activeDateStatus").innerHTML = "";
-      document.getElementById("skipBtn").textContent = "⇄ Skip This Date";
-      renderSlotForms([], false);
-      return;
+        return `
+          <div class="month-card">
+            <div class="month-head"><span>${mName} ${year}</span><span>KTP</span></div>
+            ${rows}
+            ${dutyHtml}
+          </div>
+        `;
+      }).join("");
     }
 
-    const skipped = new Set(appData.skippedDates || []);
-    const nextItem = appData.programList.find(p => {
-      if (appData.sepMode && p.date.slice(5, 7) === "09") return false;
-      return !p.program && !p.programHming && !skipped.has(p.date);
-    }) || appData.programList[0];
+    function shareWhatsApp(dateISO) {
+      const p = (appData.programList || []).find(x => x.date === dateISO);
+      const recs = (appData.records || []).filter(r => r.date === dateISO);
+      const lines = [
+        `*KTP Lawipu Veng Branch*`,
+        `Date: ${formatNiceDate(dateISO)} (${p ? p.dayName : ""})`,
+        p && p.program ? `Program: ${p.program}` : "",
+        p && p.programHming ? `Detail: ${p.programHming}` : ""
+      ];
+      recs.forEach(r => {
+        if (r.aHun) lines.push(`Hun: ${r.aHun}`);
+        if (r.aHmun) lines.push(`Hmun: ${r.aHmun}`);
+      });
+      const text = lines.filter(Boolean).join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+    }
 
-    document.getElementById("entryDatePicker").value = nextItem.date;
-    onDateChange();
-  }
+    /* ---------- ENTRY TAB & SLOTS ---------- */
+    function initEntryDate() {
+      const inp = document.getElementById("entryDate");
+      if (!inp.value && appData && appData.programList && appData.programList.length) {
+        inp.value = appData.programList[0].date;
+      }
+      onEntryDateChange();
+    }
 
-  function onDateChange() {
-    const dateISO = document.getElementById("entryDatePicker").value;
-    if (!dateISO || !appData) return;
-    document.getElementById("activeDateLabel").textContent = `📅 Date: ${formatNiceDate(dateISO)}`;
-    document.getElementById("skipBtn").textContent = `⇄ Skip This Date (${formatShortDate(dateISO)})`;
+    function onEntryDateChange() {
+      const dateISO = document.getElementById("entryDate").value;
+      const container = document.getElementById("slotsContainer");
+      container.innerHTML = "";
+      const existing = (appData.records || []).filter(r => r.date === dateISO);
+      if (existing.length) {
+        existing.forEach(r => addSlot(r));
+      } else {
+        const p = (appData.programList || []).find(x => x.date === dateISO);
+        addSlot({ program: p ? p.program : "", programHming: p ? p.programHming : "", aHun: "", aHmun: "" });
+      }
+      if (dateISO && dateISO.length >= 7) renderDutySidebar(dateISO.slice(0, 7));
+    }
 
-    const existing = appData.records.filter(r => r.date === dateISO).sort((a, b) => a.programOrder - b.programOrder);
-    const progRow = appData.programList.find(p => p.date === dateISO);
-    const isCancelled = progRow && /^cancelled$/i.test(progRow.program.trim());
+    function addSlot(rec) {
+      const d = rec || {};
+      const wrap = document.getElementById("slotsContainer");
+      const box = document.createElement("div");
+      box.className = "slot-box";
+      box.innerHTML = `
+        <div class="form-grid">
+          <div class="field"><label>Hun</label><input type="text" class="s-hun" value="${esc(d.aHun || "")}" placeholder="e.g. 6:30 PM" /></div>
+          <div class="field"><label>Hmun</label><input type="text" class="s-hmun" value="${esc(d.aHmun || "")}" placeholder="e.g. Biak In" /></div>
+          <div class="field"><label>Program</label><input type="text" class="s-prog" value="${esc(d.program || "")}" placeholder="e.g. Special Program" /></div>
+          <div class="field"><label>Hming / Detail</label><input type="text" class="s-detail" value="${esc(d.programHming || "")}" /></div>
+        </div>
+        <button type="button" class="wb-clear-btn" style="margin-top:6px;" onclick="this.parentElement.remove()">Remove Slot</button>
+      `;
+      wrap.appendChild(box);
+    }
 
-    document.getElementById("activeDateStatus").innerHTML = isCancelled
-      ? `<span class="edit-status cancelled">Cancelled</span>`
-      : existing.length > 0
-      ? `<span class="edit-status">Editing Existing</span>`
-      : !progRow
-      ? `<span class="edit-status">New Extra Date</span>`
-      : "";
+    async function saveEntry() {
+      const dateISO = document.getElementById("entryDate").value;
+      const slots = Array.from(document.querySelectorAll("#slotsContainer .slot-box")).map(box => ({
+        aHun: box.querySelector(".s-hun").value.trim(),
+        aHmun: box.querySelector(".s-hmun").value.trim(),
+        program: box.querySelector(".s-prog").value.trim(),
+        programHming: box.querySelector(".s-detail").value.trim(),
+        orderedFields: []
+      }));
+      try {
+        appData = await callApi("saveProgramEntry", { date: dateISO, slots: slots });
+        renderCalendar();
+        showToast("Program saved!");
+      } catch (err) {
+        showToast("Error: " + err.message);
+      }
+    }
 
-    renderQueueBar(dateISO);
-    renderDutySidebar(dateISO.slice(0, 7));
+    async function addNewProgramDate() {
+      const d = document.getElementById("newDateInput").value;
+      if (!d) return showToast("Pick a date first");
+      try {
+        const res = await callApi("addProgramDate", { dateISO: d, program: "", programHming: "" });
+        if (!res.ok) return showToast(res.error || "Could not add date");
+        appData = res.data;
+        document.getElementById("entryDate").value = d;
+        onEntryDateChange();
+        renderCalendar();
+        showToast("Date added");
+      } catch (err) {
+        showToast("Error: " + err.message);
+      }
+    }
 
-    const newCount = Math.max(existing.length, 1);
-    document.getElementById("slotCount").value = newCount;
-    lastSlotCount = newCount;
-    renderSlotForms(existing, false);
-  }
+    async function cancelSelectedDate() {
+      const d = document.getElementById("entryDate").value;
+      if (!d || !confirm("Cancel program on " + d + "?")) return;
+      try {
+        appData = await callApi("deleteOrCancelDate", { dateISO: d, mode: "cancel", reason: "Program Cancelled" });
+        onEntryDateChange();
+        renderCalendar();
+        showToast("Date cancelled");
+      } catch (err) {
+        showToast("Error: " + err.message);
+      }
+    }
 
-  function renderQueueBar(activeDateISO) {
-    const mKey = activeDateISO.slice(0, 7);
-    const mIdx = Number(mKey.slice(5, 7)) - 1;
-    document.getElementById("queueMonthTitle").textContent = `📅 AUTO-DATE QUEUE: ${MONTHS[mIdx]} ${appData.year}`;
+    /* ---------- MONTHLY ROTATING DUTY SIDEBAR (IN ENTRY TAB) ---------- */
+    function ensureRosterStructure_(full) {
+      if (!full || typeof full !== "object") full = {};
+      if (!Array.isArray(full.activeRoles)) full.activeRoles = getActiveDutyRoles();
+      if (!full.master || typeof full.master !== "object") {
+        full.master = {
+          thawhlawmGroups: [
+            { name: "Group 1", members: ["", "", "", ""] },
+            { name: "Group 2", members: ["", "", "", ""] },
+            { name: "Group 3", members: ["", "", "", ""] },
+            { name: "Group 4", members: ["", "", "", ""] }
+          ],
+          rolePools: {}
+        };
+      }
+      if (!Array.isArray(full.master.thawhlawmGroups)) full.master.thawhlawmGroups = [];
+      if (!full.master.rolePools || typeof full.master.rolePools !== "object") full.master.rolePools = {};
+      if (!full.months || typeof full.months !== "object") full.months = {};
+      return full;
+    }
 
-    const monthItems = appData.programList.filter(p => p.date.startsWith(mKey));
-    const skipped = new Set(appData.skippedDates || []);
-    const filledCount = monthItems.filter(p => p.program || p.programHming).length;
-    document.getElementById("queueProgressLabel").textContent = `Dates Processed: ${filledCount} / ${monthItems.length}`;
-    document.getElementById("queueProgressFill").style.width = (monthItems.length ? Math.round((filledCount / monthItems.length) * 100) : 0) + "%";
+    function getPoolForRole_(full, role) {
+      const specific = (full.master.rolePools[role] || []).filter(Boolean);
+      if (specific.length > 0) return specific;
+      const all = new Set();
+      Object.values(full.master.rolePools).forEach(arr => (arr || []).forEach(n => { if (n) all.add(n); }));
+      return Array.from(all);
+    }
 
-    document.getElementById("queueStepper").innerHTML = monthItems.map((p, idx) => {
-      const isCancelled = /^cancelled$/i.test(p.program.trim());
-      const isFilled = !isCancelled && !!(p.program || p.programHming);
-      const isActive = p.date === activeDateISO;
-      const isSkip = skipped.has(p.date);
-      const statusTxt = isActive ? "ACTIVE" : isCancelled ? "Cancelled" : isFilled ? "✓ Filled" : isSkip ? "Skipped" : "Pending";
+    function buildDutyMemberRowHtml_(pool, selectedName) {
+      const opts = `<option value="">-- Select --</option>` +
+        pool.map(n => `<option value="${esc(n)}" ${n === selectedName ? "selected" : ""}>${esc(n)}</option>`).join("") +
+        (selectedName && !pool.includes(selectedName) ? `<option value="${esc(selectedName)}" selected>${esc(selectedName)}</option>` : "");
       return `
-        ${idx > 0 ? '<span style="color:#94a3b8;">→</span>' : ''}
-        <div class="step-item ${isActive ? 'active' : ''} ${isFilled ? 'filled' : ''} ${isCancelled ? 'cancelled' : ''}" onclick="document.getElementById('entryDatePicker').value='${esc(p.date)}';onDateChange();">
-          <div class="step-date">${formatShortDate(p.date)}</div>
-          <div class="step-sub">${statusTxt}</div>
+        <div class="name-row" style="margin-top:4px;">
+          <select class="sd-role-select" style="flex:1;padding:5px 8px;font-size:12.5px;">${opts}</select>
+          <button type="button" class="wb-clear-btn" onclick="removeSidebarMember(this)">×</button>
         </div>
       `;
-    }).join("");
-  }
-
-  function renderDutySidebar(mKey) {
-    const mIdx = Number(mKey.slice(5, 7)) - 1;
-    document.getElementById("dutySideHeading").textContent = `Monthly Rotating Duty — ${MONTHS[mIdx]} ${appData.year}`;
-    const mDuty = appData.rosterData && appData.rosterData.months && appData.rosterData.months[mKey];
-    const body = document.getElementById("dutySideBody");
-    if (!mDuty) {
-      body.innerHTML = `<div class="duty-card-title">📅 THLA TIN DUTY (${MONTHS[mIdx]} ${appData.year})</div><em style="color:var(--muted);">Not assigned yet.</em>`;
-      return;
     }
 
-    let html = `<div class="duty-card-title">📅 THLA TIN DUTY (${MONTHS[mIdx]} ${appData.year})</div>`;
-    if (mDuty.thawhlawmEnabled && (mDuty.thawhlawmGroups || []).length) {
-      html += `<div style="margin-bottom:8px;"><strong>Thawhlawm Khawntu te:</strong>`;
-      mDuty.thawhlawmGroups.forEach((g, gi) => {
-        const list = (g || []).filter(Boolean);
-        if (list.length) {
-          if (mDuty.thawhlawmGroups.length > 1) html += `<div style="font-size:12px;color:var(--muted);margin-top:4px;">Group ${gi + 1}:</div>`;
-          list.forEach((n, ni) => { html += `<div>${ni + 1}. ${esc(n)}</div>`; });
-        }
+    function renderDutySidebar(mKey) {
+      const mIdx = Number(mKey.slice(5, 7)) - 1;
+      document.getElementById("dutySideHeading").textContent = `Monthly Rotating Duty — ${MONTHS[mIdx]} ${appData.year}`;
+      const full = ensureRosterStructure_(appData.rosterData ? JSON.parse(JSON.stringify(appData.rosterData)) : {});
+      appData.rosterData = full;
+
+      const mDuty = full.months[mKey] || { thawhlawmEnabled: true, thawhlawmGroupIndex: 0, thawhlawmGroups: [], roles: {} };
+      const body = document.getElementById("dutySideBody");
+
+      const gOpts = full.master.thawhlawmGroups.map((g, i) => {
+        const mems = (g.members || []).filter(Boolean).join(", ");
+        return `<option value="${i}" ${Number(mDuty.thawhlawmGroupIndex) === i ? "selected" : ""}>${esc(g.name || ("Group " + (i + 1)))}${mems ? " (" + esc(mems) + ")" : ""}</option>`;
+      }).join("");
+
+      const musicianRoles = full.activeRoles.filter(r => r.trim().toLowerCase() !== "musician");
+
+      let rolesHtml = "";
+      musicianRoles.forEach(role => {
+        const rState = (mDuty.roles && mDuty.roles[role]) || { enabled: false, names: [""] };
+        const pool = getPoolForRole_(full, role);
+        const namesList = (rState.names && rState.names.length) ? rState.names : [""];
+        const rowsHtml = namesList.map(n => buildDutyMemberRowHtml_(pool, n)).join("");
+
+        rolesHtml += `
+          <div class="sd-role-box" data-role="${esc(role)}" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <label style="font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" class="sd-role-enable" ${rState.enabled ? "checked" : ""} onchange="this.closest('.sd-role-box').querySelector('.sd-role-body').style.display=this.checked?'block':'none'" />
+              ${esc(role)}
+            </label>
+            <div class="sd-role-body" style="display:${rState.enabled ? "block" : "none"};padding-left:18px;margin-top:4px;">
+              <div class="sd-member-list">${rowsHtml}</div>
+              <button type="button" class="link-btn" style="font-size:11.5px;margin-top:4px;" onclick="addSidebarMember(this, '${esc(role)}')">+ Add Member</button>
+            </div>
+          </div>
+        `;
       });
-      html += `</div>`;
-    }
-    getActiveDutyRoles().forEach(role => {
-      const rObj = mDuty.roles && mDuty.roles[role];
-      if (rObj && rObj.enabled) {
-        const names = (rObj.names || []).filter(Boolean).join(", ");
-        if (names) html += `<div class="duty-row"><strong>${esc(role)}:</strong><span>${esc(names)}</span></div>`;
-      }
-    });
-    body.innerHTML = html;
-  }
 
-  function openRosterForActiveMonth() {
-    const mKey = (document.getElementById("entryDatePicker").value || "").slice(0, 7);
-    switchAdminView("roster");
-    if (mKey) {
-      document.getElementById("rosterMonthSelect").value = mKey;
+      body.innerHTML = `
+        <div class="duty-card-title">📅 ${MONTHS[mIdx]} ${appData.year} DUTY</div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="sdTkCheck" ${mDuty.thawhlawmEnabled ? "checked" : ""} />
+            Thawhlawm Khawntu Te
+          </label>
+          <select id="sdTkGroupSelect" style="margin-top:5px;padding:6px 8px;font-size:12.5px;">
+            ${gOpts || '<option value="">Add groups in Roster tab first</option>'}
+          </select>
+        </div>
+        <div style="margin-top:10px;padding-top:8px;border-top:2px solid var(--navy);">
+          <div style="font-size:12.5px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:0.4px;">🎵 Musician</div>
+          <div id="sdRolesWrap">${rolesHtml}</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="addSidebarRole('${esc(mKey)}')">+ Add Role</button>
+          <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="saveDutyFromSidebar('${esc(mKey)}')">Save Monthly Duty</button>
+        </div>
+      `;
+    }
+
+    function addSidebarMember(btn, role) {
+      const full = ensureRosterStructure_(appData.rosterData);
+      const pool = getPoolForRole_(full, role);
+      const list = btn.closest(".sd-role-body").querySelector(".sd-member-list");
+      const temp = document.createElement("div");
+      temp.innerHTML = buildDutyMemberRowHtml_(pool, "");
+      list.appendChild(temp.firstElementChild);
+    }
+
+    function removeSidebarMember(btn) {
+      const list = btn.closest(".sd-member-list");
+      const row = btn.closest(".name-row");
+      if (list.querySelectorAll(".name-row").length <= 1) row.querySelector("select").value = "";
+      else row.remove();
+    }
+
+    function addSidebarRole(mKey) {
+      const name = prompt("Enter new role name (e.g. Guitar, Bass, Video):");
+      if (!name || !name.trim()) return;
+      const role = name.trim();
+      const full = ensureRosterStructure_(appData.rosterData);
+      if (full.activeRoles.some(r => r.toLowerCase() === role.toLowerCase())) {
+        return showToast(`"${role}" already exists`);
+      }
+      full.activeRoles.push(role);
+      full.master.rolePools[role] = [];
+      callApi("saveRosterConfig", { rosterObj: full })
+        .then(data => { appData = data; renderDutySidebar(mKey); showToast(`Added role "${role}"`); })
+        .catch(err => showToast("Error: " + err.message));
+    }
+
+    function saveDutyFromSidebar(mKey) {
+      const full = ensureRosterStructure_(appData.rosterData);
+      const tkEnabled = document.getElementById("sdTkCheck").checked;
+      const gIdx = Number(document.getElementById("sdTkGroupSelect").value);
+      const chosenGroup = (!isNaN(gIdx) && full.master.thawhlawmGroups[gIdx])
+        ? [full.master.thawhlawmGroups[gIdx].members.filter(Boolean)]
+        : [];
+
+      const roles = {};
+      document.querySelectorAll("#sdRolesWrap .sd-role-box").forEach(box => {
+        const role = box.dataset.role;
+        const enabled = box.querySelector(".sd-role-enable").checked;
+        const names = Array.from(box.querySelectorAll(".sd-role-select"))
+          .map(s => s.value.trim())
+          .filter(Boolean);
+        roles[role] = { enabled: enabled, names: names };
+      });
+
+      full.months[mKey] = {
+        thawhlawmEnabled: tkEnabled,
+        thawhlawmGroupIndex: isNaN(gIdx) ? 0 : gIdx,
+        thawhlawmGroups: chosenGroup,
+        roles: roles
+      };
+
+      callApi("saveRosterConfig", { rosterObj: full })
+        .then(data => {
+          appData = data;
+          renderCalendar();
+          renderDutySidebar(mKey);
+          showToast("Monthly Duty saved!");
+        })
+        .catch(err => showToast("Error: " + err.message));
+    }
+
+    /* ---------- ROSTER MANAGER (MASTER NAMES ONLY) ---------- */
+    function initRosterMonths() {
+      if (!appData) return;
       renderRosterEditor();
     }
-  }
 
-  function getBaseFields() {
-    if (appData && appData.entryFields && appData.entryFields.length) return appData.entryFields;
-    if (appData && appData.dataHeaders) return appData.dataHeaders.filter(h => h.toLowerCase() !== "speaker/thuhriltu");
-    return [];
-  }
+    function renderRosterEditor() {
+      const full = ensureRosterStructure_(appData.rosterData ? JSON.parse(JSON.stringify(appData.rosterData)) : {});
+      appData.rosterData = full;
+      const ed = document.getElementById("rosterEditor");
+      ed.innerHTML = "";
 
-  function readSlotsFromDOM() {
-    const slots = [];
-    document.querySelectorAll(".slot-card").forEach(card => {
-      const customProg = card.querySelector(".f-prog-custom").value.trim();
-      const ddProg = card.querySelector(".f-prog-dd").value.trim();
-      const fields = Array.from(card.querySelectorAll(".wb-input")).map(inp => ({
-        label: inp.dataset.label,
-        value: inp.value.trim(),
-        isCustom: inp.dataset.custom === "1"
-      }));
-      slots.push({
-        aHun: card.querySelector(".f-hun").value.trim(),
-        aHmun: card.querySelector(".f-hmun").value.trim(),
-        program: customProg || ddProg,
-        programHming: card.querySelector(".f-hming").value.trim(),
-        fields: fields
-      });
-    });
-    return slots;
-  }
-
-  function onSlotCountChange() {
-    const sel = document.getElementById("slotCount");
-    const newCount = Number(sel.value) || 1;
-    const currentSlots = readSlotsFromDOM();
-    if (newCount < currentSlots.length) {
-      const dropping = currentSlots.slice(newCount);
-      if (dropping.some(s => s.program || s.programHming || s.fields.some(f => f.value)) &&
-          !confirm(`Remove Program ${newCount + 1}${currentSlots.length > newCount + 1 ? "–" + currentSlots.length : ""} from this form?`)) {
-        sel.value = lastSlotCount;
-        return;
-      }
-    }
-    lastSlotCount = newCount;
-    renderSlotForms(currentSlots.slice(0, newCount), true);
-  }
-
-  function removeSlot(slotIdx) {
-    const currentSlots = readSlotsFromDOM();
-    if (currentSlots.length <= 1) return;
-    const label = currentSlots[slotIdx].programHming || currentSlots[slotIdx].program || `Program ${slotIdx + 1}`;
-    if (!confirm(`Remove "${label}" from this date?`)) return;
-    currentSlots.splice(slotIdx, 1);
-    document.getElementById("slotCount").value = currentSlots.length;
-    lastSlotCount = currentSlots.length;
-    renderSlotForms(currentSlots, true);
-    showToast(`Removed ${label} — click Upload to Sheet to save`);
-  }
-
-  function buildWordBoxFieldHtml(label, value, isCustom) {
-    return `
-      <div class="field-group">
-        <div class="wb-label-row">
-          <label>${esc(label)}:${isCustom ? ` <span class="wb-tag-extra">(Extra)</span>` : ""}</label>
-          <button type="button" class="wb-clear-btn" onclick="removeOrClearField(this, ${isCustom ? "true" : "false"})">${isCustom ? "× Remove" : "× Clear"}</button>
+      const masterGroupsHtml = full.master.thawhlawmGroups.map((g, gi) => `
+        <div class="tk-group-box">
+          <div class="tk-group-head">
+            <input type="text" class="mg-name" value="${esc(g.name || ("Group " + (gi + 1)))}" style="width:140px;padding:4px 8px;font-weight:700;" />
+            <button type="button" class="wb-clear-btn" onclick="removeMasterTKGroup(${gi})">× Remove</button>
+          </div>
+          <div class="form-grid">
+            ${[0, 1, 2, 3].map(ni => `<input type="text" class="mg-member" data-gi="${gi}" value="${esc((g.members && g.members[ni]) || "")}" placeholder="Member ${ni + 1}" />`).join("")}
+          </div>
         </div>
-        <input type="text" class="wb-input" data-label="${esc(label)}" data-custom="${isCustom ? "1" : "0"}" value="${esc(value)}" placeholder="(Optional)" />
-      </div>
-    `;
-  }
+      `).join("");
 
-  function removeOrClearField(btn, isCustom) {
-    const grp = btn.closest(".field-group");
-    if (!grp) return;
-    const inp = grp.querySelector(".wb-input");
-    const label = inp ? inp.dataset.label : "Field";
-    if (isCustom) grp.remove();
-    else if (inp) inp.value = "";
-    showToast(`${isCustom ? "Removed" : "Cleared"} ${label} — click Upload to Sheet to save`);
-  }
+      const masterRolesHtml = full.activeRoles
+        .filter(role => role.trim().toLowerCase() !== "musician")
+        .map(role => {
+          const poolText = (full.master.rolePools[role] || []).join(", ");
+          return `
+            <div style="margin-top:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <label style="font-size:12.5px;font-weight:700;">${esc(role)} <span style="font-weight:400;color:var(--muted);">(comma-separated names)</span></label>
+                <button type="button" class="wb-clear-btn" data-role="${esc(role)}" onclick="removeRosterRole(this.dataset.role)">× Remove Role</button>
+              </div>
+              <input type="text" class="mr-pool" data-role="${esc(role)}" value="${esc(poolText)}" placeholder="e.g. Lalmuana, Remruata, Sawmtea, Zama" />
+            </div>
+          `;
+        }).join("");
 
-  function renderSlotForms(slotsInput, fromDOM) {
-    const count = Number(document.getElementById("slotCount").value) || 1;
-    const container = document.getElementById("slotsContainer");
-    container.innerHTML = "";
-    const baseFields = getBaseFields();
-    const baseLower = new Set(baseFields.map(f => f.toLowerCase()));
+      ed.innerHTML = `
+        <div class="roster-role">
+          <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:4px;">Thawhlawm Khawntu Groups</div>
+          <div id="masterTKWrap">${masterGroupsHtml}</div>
+          <button type="button" class="btn btn-sm" style="margin-top:8px;" onclick="addMasterTKGroup()">+ Add New Group</button>
+          <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);">
+            <div style="font-size:12.5px;font-weight:700;color:var(--navy);">Musician Roles (Khuangpu, Keyboardist, Hla Hriltu, Sound Duty, etc.)</div>
+            ${masterRolesHtml}
+          </div>
+        </div>
+      `;
+    }
 
-    for (let i = 0; i < count; i++) {
-      const rec = (slotsInput && slotsInput[i]) || null;
-      const card = document.createElement("div");
-      card.className = "slot-card";
-      card.dataset.slot = i;
+    function collectMasterInto_(full) {
+      const groups = [];
+      document.querySelectorAll("#masterTKWrap .tk-group-box").forEach((box, gi) => {
+        const gName = box.querySelector(".mg-name").value.trim() || ("Group " + (gi + 1));
+        const members = Array.from(box.querySelectorAll(".mg-member")).map(i => i.value.trim());
+        groups.push({ name: gName, members: members });
+      });
+      full.master.thawhlawmGroups = groups;
 
-      const progOptions = `<option value="">-- Select Common Program --</option>` +
-        COMMON_PROGRAMS.map(cp => `<option value="${esc(cp)}" ${rec && rec.program === cp ? "selected" : ""}>${esc(cp)}</option>`).join("");
-      const isCustomProg = rec && rec.program && !COMMON_PROGRAMS.includes(rec.program);
+      document.querySelectorAll(".mr-pool").forEach(inp => {
+        const role = inp.dataset.role;
+        full.master.rolePools[role] = inp.value.split(",").map(s => s.trim()).filter(Boolean);
+      });
+    }
 
-      let wordBoxHtml = "";
-      if (fromDOM && rec && Array.isArray(rec.fields)) {
-        rec.fields.forEach(f => { wordBoxHtml += buildWordBoxFieldHtml(f.label, f.value, f.isCustom); });
+    function addMasterTKGroup() {
+      const full = ensureRosterStructure_(appData.rosterData);
+      collectMasterInto_(full);
+      full.master.thawhlawmGroups.push({ name: "Group " + (full.master.thawhlawmGroups.length + 1), members: ["", "", "", ""] });
+      appData.rosterData = full;
+      renderRosterEditor();
+    }
+
+    function removeMasterTKGroup(idx) {
+      const full = ensureRosterStructure_(appData.rosterData);
+      collectMasterInto_(full);
+      if (full.master.thawhlawmGroups.length <= 1) return showToast("Keep at least 1 group");
+      full.master.thawhlawmGroups.splice(idx, 1);
+      appData.rosterData = full;
+      renderRosterEditor();
+    }
+
+    function persistRoster_(full, toastMsg) {
+      callApi("saveRosterConfig", { rosterObj: full })
+        .then(data => { appData = data; renderCalendar(); renderRosterEditor(); showToast(toastMsg || "Master Roster saved!"); })
+        .catch(err => showToast("Error: " + err.message));
+    }
+
+    function addRosterRole() {
+      const inp = document.getElementById("newRoleInput");
+      const name = inp.value.trim();
+      if (!name) return showToast("Type a role name first");
+      const full = ensureRosterStructure_(appData.rosterData);
+      if (full.activeRoles.some(r => r.toLowerCase() === name.toLowerCase())) return showToast(`"${name}" already exists`);
+      collectMasterInto_(full);
+      full.activeRoles.push(name);
+      full.master.rolePools[name] = [];
+      inp.value = "";
+      persistRoster_(full, `Added role "${name}"`);
+    }
+
+    function removeRosterRole(roleName) {
+      if (!confirm(`Remove "${roleName}" from all months?`)) return;
+      const full = ensureRosterStructure_(appData.rosterData);
+      collectMasterInto_(full);
+      full.activeRoles = full.activeRoles.filter(r => r !== roleName);
+      delete full.master.rolePools[roleName];
+      Object.keys(full.months).forEach(mk => { if (full.months[mk] && full.months[mk].roles) delete full.months[mk].roles[roleName]; });
+      persistRoster_(full, `Removed role "${roleName}"`);
+    }
+
+    function restoreDefaultRoles() {
+      const full = ensureRosterStructure_(appData.rosterData);
+      const missing = DEFAULT_DUTY_ROLES.filter(dr => !full.activeRoles.some(r => r.toLowerCase() === dr.toLowerCase()));
+      if (!missing.length) return showToast("All default roles are already shown");
+      collectMasterInto_(full);
+      full.activeRoles = full.activeRoles.concat(missing);
+      persistRoster_(full, `Restored ${missing.length} default role(s)`);
+    }
+
+    function saveRoster() {
+      const full = ensureRosterStructure_(appData.rosterData);
+      collectMasterInto_(full);
+      persistRoster_(full, "Master Roster saved!");
+    }
+
+    /* ---------- SPECIAL PROGRAM POPUP NOTIFICATION ---------- */
+    let currentPopupKey = "";
+
+    function checkSpecialProgramPopup() {
+      if (!appData || !appData.programList || !appData.programList.length) return;
+      if (isAdmin && currentAdminTab !== "calendar") return;
+
+      const now = new Date();
+      const todayISO = now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0");
+
+      const limitDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
+      const limitISO = limitDate.getFullYear() + "-" +
+        String(limitDate.getMonth() + 1).padStart(2, "0") + "-" +
+        String(limitDate.getDate()).padStart(2, "0");
+
+      const upcoming = appData.programList.find(p => {
+        if (p.date < todayISO || p.date > limitISO) return false;
+        if (/^cancelled$/i.test((p.program || "").trim())) return false;
+        return /special|sport|ktp day|conference/i.test((p.program || "") + " " + (p.programHming || ""));
+      });
+
+      if (!upcoming) return;
+
+      currentPopupKey = "ktp_sp_dismiss_" + upcoming.date + "_" + (upcoming.programHming || upcoming.program);
+      try {
+        if (localStorage.getItem(currentPopupKey) === "1") return;
+      } catch (e) {}
+
+      const recs = (appData.records || []).filter(r => r.date === upcoming.date);
+      const first = recs[0] || null;
+      const isToday = upcoming.date === todayISO;
+
+      let detailLines = "";
+      if (first && first.aHun) detailLines += `<div><strong>A Hun:</strong> ${esc(first.aHun)}</div>`;
+      if (first && first.aHmun) detailLines += `<div><strong>A Hmun:</strong> ${esc(first.aHmun)}</div>`;
+
+      document.getElementById("specialPopupBody").innerHTML = `
+        <div class="sp-date">${isToday ? "TODAY • " : ""}${formatNiceDate(upcoming.date)} (${esc(upcoming.dayName)})</div>
+        <div class="sp-title">${esc(upcoming.programHming || upcoming.program)}</div>
+        ${upcoming.program && upcoming.programHming ? `<div style="margin-bottom:6px;color:var(--muted);font-weight:600;">${esc(upcoming.program)}</div>` : ""}
+        ${detailLines}
+      `;
+      document.getElementById("specialPopup").classList.add("open");
+    }
+
+    function dismissSpecialPopup(dontShowAgain) {
+      if (dontShowAgain && currentPopupKey) {
+        try { localStorage.setItem(currentPopupKey, "1"); } catch (e) {}
+      }
+      document.getElementById("specialPopup").classList.remove("open");
+    }
+
+    /* ---------- VIEW & PWA INSTALL ---------- */
+    function setViewMode(mode) {
+      document.body.classList.remove("view-phone");
+      if (mode === "phone") document.body.classList.add("view-phone");
+      if (mode === "auto" && window.innerWidth < 700) document.body.classList.add("view-phone");
+      localStorage.setItem("ktp_view_mode", mode);
+    }
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    async function installApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
       } else {
-        const parsedPreacher = {};
-        if (rec && rec.fields) {
-          (rec.fields["Speaker/Thuhriltu"] || "").split("|").forEach(part => {
-            const idx = part.indexOf(":");
-            if (idx !== -1) parsedPreacher[part.slice(0, idx).trim().toLowerCase()] = { label: part.slice(0, idx).trim(), value: part.slice(idx + 1).trim() };
-          });
-        }
-        baseFields.forEach(f => {
-          let val = (rec && rec.fields && rec.fields[f]) ? rec.fields[f] : "";
-          if (!val && parsedPreacher[f.toLowerCase()]) val = parsedPreacher[f.toLowerCase()].value;
-          wordBoxHtml += buildWordBoxFieldHtml(f, val, false);
-        });
-        Object.keys(parsedPreacher).forEach(k => {
-          if (!baseLower.has(k) && parsedPreacher[k].value) {
-            wordBoxHtml += buildWordBoxFieldHtml(parsedPreacher[k].label, parsedPreacher[k].value, true);
-          }
-        });
-        if (rec && rec.fields) {
-          Object.keys(rec.fields).forEach(k => {
-            const low = k.toLowerCase();
-            if (low !== "speaker/thuhriltu" && !baseLower.has(low) && rec.fields[k]) {
-              wordBoxHtml += buildWordBoxFieldHtml(k, rec.fields[k], true);
-            }
-          });
+        showToast("Use browser menu → Add to Home screen");
+      }
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    (async function boot() {
+      setViewMode(localStorage.getItem("ktp_view_mode") || "auto");
+      const savedTok = localStorage.getItem("ktp_admin_token");
+      if (savedTok) {
+        adminToken = savedTok;
+        try {
+          const chk = await callApi("verifySessionToken", {});
+          if (chk && chk.ok) { isAdmin = true; updateAuthUi(); }
+          else { adminToken = ""; localStorage.removeItem("ktp_admin_token"); }
+        } catch (e) {
+          adminToken = "";
         }
       }
-
-      card.innerHTML = `
-        ${count > 1 ? `<div class="slot-header"><div style="font-weight:800;color:var(--blue-btn);">Program ${i + 1}</div><button type="button" class="btn-sm btn-del" onclick="removeSlot(${i})">🗑 Remove Program ${i + 1}</button></div>` : ""}
-        <div class="form-grid">
-          <div class="field-group"><label>A Hun (Time):</label><input type="text" class="f-hun" value="${esc(rec ? rec.aHun : '6:30 PM')}" /></div>
-          <div class="field-group"><label>A Hmun (Venue):</label><input type="text" class="f-hmun" value="${esc(rec ? rec.aHmun : 'Biak In')}" /></div>
-          <div class="field-group"><label>Program:</label><select class="f-prog-dd">${progOptions}</select></div>
-          <div class="field-group"><label>OR Custom Program:</label><input type="text" class="f-prog-custom" value="${esc(isCustomProg ? rec.program : '')}" placeholder="e.g. Joint Group Night" /></div>
-        </div>
-        <div class="field-group" style="margin-top:10px;">
-          <label>Program Detail / Hming:</label>
-          <input type="text" class="f-hming" value="${esc(rec ? rec.programHming : '')}" placeholder="e.g. Special Program Speaker: ABC" />
-        </div>
-        <div class="word-box">
-          <div class="word-box-title">▤ Word Box (All Fields Optional)</div>
-          <div class="form-grid">${wordBoxHtml}</div>
-          <button type="button" class="btn btn-dashed" onclick="addCustomField(${i})">+ Add Custom Field / Heading (e.g. Host, Solo)</button>
-        </div>
-      `;
-      container.appendChild(card);
-    }
-  }
-
-  function addCustomField(slotIdx) {
-    const label = prompt("Enter new heading name (e.g. Host, Solo):");
-    if (!label || !label.trim()) return;
-    const card = document.querySelector(`.slot-card[data-slot="${slotIdx}"]`);
-    if (!card) return;
-    const temp = document.createElement("div");
-    temp.innerHTML = buildWordBoxFieldHtml(label.trim(), "", true);
-    const el = temp.firstElementChild;
-    card.querySelector(".word-box .form-grid").appendChild(el);
-    el.querySelector(".wb-input").focus();
-  }
-
-  function openFinalPopup() {
-    const dateISO = document.getElementById("entryDatePicker").value;
-    if (!dateISO) return showToast("Please select a date");
-    const slots = readSlotsFromDOM().map(s => ({
-      aHun: s.aHun, aHmun: s.aHmun, program: s.program, programHming: s.programHming,
-      orderedFields: s.fields.filter(f => f.value !== "").map(f => ({ label: f.label, value: f.value }))
-    }));
-    if (!slots.length) return showToast("Add at least one program slot");
-    pendingPayload = { date: dateISO, slots: slots };
-    document.getElementById("arrangeBox").style.display = "none";
-    document.getElementById("finalModal").classList.add("open");
-  }
-
-  function toggleArrange() {
-    const box = document.getElementById("arrangeBox");
-    box.style.display = box.style.display === "none" ? "block" : "none";
-    renderArrangeList();
-  }
-
-  function renderArrangeList() {
-    const box = document.getElementById("arrangeBox");
-    const multi = pendingPayload.slots.length > 1;
-    let html = "";
-    pendingPayload.slots.forEach((slot, sIdx) => {
-      if (!slot.orderedFields.length) return;
-      if (multi) html += `<div class="arrange-slot-title">Program ${sIdx + 1}: ${esc(slot.programHming || slot.program || "")}</div>`;
-      html += slot.orderedFields.map((f, fIdx) => `
-        <div class="arrange-row">
-          <span><strong>${esc(f.label)}:</strong> ${esc(f.value)}</span>
-          <span style="flex-shrink:0;">
-            <button type="button" class="btn" style="padding:2px 8px;" onclick="moveField(${sIdx},${fIdx},-1)">↑</button>
-            <button type="button" class="btn" style="padding:2px 8px;" onclick="moveField(${sIdx},${fIdx},1)">↓</button>
-          </span>
-        </div>
-      `).join("");
-    });
-    box.innerHTML = html || "<em style='font-size:12.5px;'>No filled Word Box fields to arrange.</em>";
-  }
-
-  function moveField(slotIdx, fieldIdx, dir) {
-    const arr = pendingPayload.slots[slotIdx].orderedFields;
-    const target = fieldIdx + dir;
-    if (target < 0 || target >= arr.length) return;
-    [arr[fieldIdx], arr[target]] = [arr[target], arr[fieldIdx]];
-    renderArrangeList();
-  }
-
-  function confirmUpload() {
-    const btn = document.getElementById("confirmUploadBtn");
-    const savedDate = pendingPayload.date;
-    const wasFilled = (appData.records || []).some(r => r.date === savedDate);
-    btn.disabled = true;
-    btn.textContent = "Uploading...";
-    callApi("saveProgramEntry", pendingPayload)
-      .then(data => {
-        appData = data;
-        btn.disabled = false;
-        btn.textContent = "Ok to Upload";
-        closeModal("finalModal");
-        renderCalendar();
-        if (wasFilled) {
-          document.getElementById("entryDatePicker").value = savedDate;
-          onDateChange();
-          showToast("Changes saved for " + formatShortDate(savedDate) + "!");
-        } else {
-          initNextQueueDate();
-          showToast("Uploaded " + formatShortDate(savedDate) + "!");
-        }
-      })
-      .catch(err => {
-        btn.disabled = false;
-        btn.textContent = "Ok to Upload";
-        showToast("Upload failed: " + err.message);
-      });
-  }
-
-  /* ---------- ADD / DELETE / BULK REMOVE DATES ---------- */
-  function openAddDateModal() {
-    if (!isAdmin) return;
-    document.getElementById("addDateError").textContent = "";
-    document.getElementById("addDateInput").value = document.getElementById("entryDatePicker").value || "";
-    document.getElementById("addDateProg").value = "";
-    document.getElementById("addDateDetail").value = "";
-    document.getElementById("addDateModal").classList.add("open");
-  }
-
-  function submitAddDate() {
-    const dateISO = document.getElementById("addDateInput").value;
-    const prog = document.getElementById("addDateProg").value.trim();
-    const detail = document.getElementById("addDateDetail").value.trim();
-    const openNow = document.getElementById("addDateOpenNow").checked;
-    const errEl = document.getElementById("addDateError");
-    const btn = document.getElementById("btnInsertDate");
-    errEl.textContent = "";
-    if (!dateISO) { errEl.textContent = "Please choose a date."; return; }
-
-    btn.disabled = true;
-    btn.textContent = "Inserting...";
-    callApi("addProgramDate", { dateISO: dateISO, program: prog, programHming: detail })
-      .then(res => {
-        btn.disabled = false;
-        btn.textContent = "Insert Date";
-        if (!res || !res.ok) { errEl.textContent = (res && res.error) || "Could not insert date."; return; }
-        appData = res.data;
-        closeModal("addDateModal");
-        renderCalendar();
-        if (openNow) {
-          document.getElementById("entryDatePicker").value = dateISO;
-          onDateChange();
-        } else {
-          const cur = document.getElementById("entryDatePicker").value;
-          if (cur) renderQueueBar(cur);
-        }
-        showToast(`Added ${formatShortDate(dateISO)}!`);
-      })
-      .catch(err => {
-        btn.disabled = false;
-        btn.textContent = "Insert Date";
-        errEl.textContent = "Error: " + err.message;
-      });
-  }
-
-  function openDeleteModal(dateISO) {
-    if (!dateISO) return showToast("Select a date first");
-    pendingDeleteDate = dateISO;
-    const progRow = appData && appData.programList.find(p => p.date === dateISO);
-    document.getElementById("delDateTitle").textContent = `${formatNiceDate(dateISO)}${progRow && progRow.dayName ? ` (${progRow.dayName})` : ""}${progRow && (progRow.programHming || progRow.program) ? ` — ${progRow.programHming || progRow.program}` : ""}`;
-    document.getElementById("delCancelReason").value = (progRow && /^cancelled$/i.test(progRow.program.trim())) ? progRow.programHming : "";
-    document.getElementById("deleteModal").classList.add("open");
-  }
-
-  function confirmDeleteDate(mode) {
-    if (!pendingDeleteDate) return;
-    const targetDate = pendingDeleteDate;
-    const reason = document.getElementById("delCancelReason").value.trim();
-    ["delBtnCancel", "delBtnClear", "delBtnDelete"].forEach(id => { document.getElementById(id).disabled = true; });
-    callApi("deleteOrCancelDate", { dateISO: targetDate, mode: mode, reason: reason })
-      .then(data => {
-        appData = data;
-        ["delBtnCancel", "delBtnClear", "delBtnDelete"].forEach(id => { document.getElementById(id).disabled = false; });
-        closeModal("deleteModal");
-        renderCalendar();
-        if (currentAdminTab === "entry") {
-          if (mode === "delete_row") initNextQueueDate();
-          else { document.getElementById("entryDatePicker").value = targetDate; onDateChange(); }
-        }
-        showToast(mode === "delete_row" ? `Deleted ${formatShortDate(targetDate)}` : mode === "cancel" ? `Marked ${formatShortDate(targetDate)} Cancelled` : `Cleared ${formatShortDate(targetDate)}`);
-      })
-      .catch(err => {
-        ["delBtnCancel", "delBtnClear", "delBtnDelete"].forEach(id => { document.getElementById(id).disabled = false; });
-        showToast("Error: " + err.message);
-      });
-  }
-
-  function openBulkDeleteModal() {
-    if (!isAdmin || !appData) return;
-    const sel = document.getElementById("bulkMonthFilter");
-    if (sel.options.length <= 1) {
-      MONTHS.forEach((m, i) => {
-        const opt = document.createElement("option");
-        opt.value = String(i + 1).padStart(2, "0");
-        opt.textContent = m;
-        sel.appendChild(opt);
-      });
-    }
-    const curDate = document.getElementById("entryDatePicker").value;
-    sel.value = curDate ? curDate.slice(5, 7) : "all";
-    document.getElementById("bulkBlankOnly").checked = true;
-    document.getElementById("bulkDeleteError").textContent = "";
-    renderBulkDeleteList();
-    document.getElementById("bulkDeleteModal").classList.add("open");
-  }
-
-  function renderBulkDeleteList() {
-    const mFilter = document.getElementById("bulkMonthFilter").value;
-    const blankOnly = document.getElementById("bulkBlankOnly").checked;
-    const listEl = document.getElementById("bulkDateList");
-    const items = (appData.programList || []).filter(p => (mFilter === "all" || p.date.slice(5, 7) === mFilter) && (!blankOnly || (!p.program && !p.programHming)));
-    listEl.innerHTML = items.length
-      ? items.map(p => `<label class="date-check-row"><input type="checkbox" class="bulk-date-chk" value="${esc(p.date)}" onchange="updateBulkSelectedCount()" /><span><strong>${formatNiceDate(p.date)}</strong> (${esc(p.dayName)}) — ${esc(p.programHming || p.program || "Blank / Unused")}</span></label>`).join("")
-      : `<div style="padding:14px;text-align:center;color:var(--muted);font-size:12.5px;">No matching dates found.</div>`;
-    updateBulkSelectedCount();
-  }
-
-  function toggleAllBulkDates(checked) {
-    document.querySelectorAll(".bulk-date-chk").forEach(c => { c.checked = checked; });
-    updateBulkSelectedCount();
-  }
-
-  function updateBulkSelectedCount() {
-    document.getElementById("bulkSelectedCount").textContent = `${document.querySelectorAll(".bulk-date-chk:checked").length} selected`;
-  }
-
-  function submitBulkDelete() {
-    const selected = Array.from(document.querySelectorAll(".bulk-date-chk:checked")).map(c => c.value);
-    const errEl = document.getElementById("bulkDeleteError");
-    const btn = document.getElementById("btnBulkDelete");
-    errEl.textContent = "";
-    if (!selected.length) { errEl.textContent = "Check at least one date."; return; }
-    if (!confirm(`Delete ${selected.length} date row(s) completely?`)) return;
-
-    btn.disabled = true;
-    btn.textContent = "Deleting...";
-    callApi("deleteMultipleDates", { dateISOList: selected })
-      .then(res => {
-        btn.disabled = false;
-        btn.textContent = "Delete Selected Rows";
-        if (!res || !res.ok) { errEl.textContent = (res && res.error) || "Delete failed."; return; }
-        appData = res.data;
-        closeModal("bulkDeleteModal");
-        renderCalendar();
-        if (currentAdminTab === "entry") initNextQueueDate();
-        showToast(`Deleted ${res.deletedDates} date row(s)!`);
-      })
-      .catch(err => {
-        btn.disabled = false;
-        btn.textContent = "Delete Selected Rows";
-        errEl.textContent = "Error: " + err.message;
-      });
-  }
-
-  function skipCurrentDate() {
-    const dateISO = document.getElementById("entryDatePicker").value;
-    if (!dateISO) return;
-    callApi("skipDateEntry", { dateISO: dateISO })
-      .then(data => { appData = data; initNextQueueDate(); showToast("Skipped " + formatShortDate(dateISO)); })
-      .catch(err => showToast("Error: " + err.message));
-  }
-
-  function toggleSepMode() {
-    const enabled = document.getElementById("sepModeCheck").checked;
-    callApi("setSeptemberMode", { enabled: enabled })
-      .then(data => {
-        appData = data;
-        showToast(enabled ? "September Mode ON" : "September Mode OFF");
-        const d = document.getElementById("entryDatePicker").value;
-        if (currentAdminTab === "entry" && d) renderQueueBar(d);
-      })
-      .catch(err => showToast("Error: " + err.message));
-  }
-
-  /* ---------- ROSTER MANAGER ---------- */
-  function initRosterMonths() {
-    if (!appData) return;
-    const sel = document.getElementById("rosterMonthSelect");
-    if (sel.dataset.year !== String(appData.year)) {
-      sel.innerHTML = "";
-      MONTHS.forEach((m, i) => {
-        const opt = document.createElement("option");
-        opt.value = appData.year + "-" + String(i + 1).padStart(2, "0");
-        opt.textContent = m + " " + appData.year;
-        sel.appendChild(opt);
-      });
-      sel.dataset.year = String(appData.year);
-    }
-    renderRosterEditor();
-  }
-
-  function renderRosterEditor() {
-    const mKey = document.getElementById("rosterMonthSelect").value;
-    const store = (appData.rosterData && appData.rosterData.months && appData.rosterData.months[mKey]) || {
-      thawhlawmEnabled: true, thawhlawmGroups: [["", "", "", ""]], roles: {}
-    };
-    const ed = document.getElementById("rosterEditor");
-    ed.innerHTML = "";
-
-    const tDiv = document.createElement("div");
-    tDiv.className = "roster-role";
-    const groupsArr = (store.thawhlawmGroups && store.thawhlawmGroups.length) ? store.thawhlawmGroups : [["", "", "", ""]];
-    const groupsHtml = groupsArr.map((g, gi) => `
-      <div class="tk-group-box">
-        <div class="tk-group-head"><span class="tk-group-title">Group ${gi + 1}</span><button type="button" class="wb-clear-btn" onclick="removeTKGroup(this)">× Remove Group</button></div>
-        <div class="form-grid">${[0, 1, 2, 3].map(ni => `<input type="text" class="tk-name" value="${esc((g && g[ni]) || '')}" placeholder="Member ${ni + 1}" />`).join("")}</div>
-      </div>
-    `).join("");
-    tDiv.innerHTML = `
-      <label><input type="checkbox" id="tkCheck" ${store.thawhlawmEnabled ? "checked" : ""} onchange="document.getElementById('tkSub').style.display=this.checked?'block':'none'" /> Thawhlawm Khawntu Te</label>
-      <div class="roster-sub" id="tkSub" style="display:${store.thawhlawmEnabled ? 'block' : 'none'};">
-        <div id="tkGroupsWrap">${groupsHtml}</div>
-        <button type="button" class="btn" style="margin-top:8px;align-self:flex-start;" onclick="addTKGroup()">+ Add New Group</button>
-      </div>
-    `;
-    ed.appendChild(tDiv);
-
-    getActiveDutyRoles().forEach((role, rIdx) => {
-      const rState = (store.roles && store.roles[role]) || { enabled: false, names: [""] };
-      const rDiv = document.createElement("div");
-      rDiv.className = "roster-role";
-      const safeId = "role_sub_" + rIdx;
-      const namesHtml = ((rState.names && rState.names.length) ? rState.names : [""]).map((n, idx) => `
-        <div class="name-row"><input type="text" class="role-name-input" value="${esc(n)}" placeholder="${idx + 1}. Name" /><button type="button" class="wb-clear-btn" onclick="removeRoleName(this)">×</button></div>
-      `).join("");
-      rDiv.innerHTML = `
-        <div class="roster-role-head">
-          <label><input type="checkbox" class="role-check" data-role="${esc(role)}" ${rState.enabled ? "checked" : ""} onchange="document.getElementById('${safeId}').style.display=this.checked?'flex':'none'" /> ${esc(role)}</label>
-          <button type="button" class="wb-clear-btn" data-role="${esc(role)}" onclick="removeRosterRole(this.dataset.role)">× Remove Role</button>
-        </div>
-        <div class="roster-sub" id="${safeId}" style="display:${rState.enabled ? 'flex' : 'none'};">
-          <div class="role-names-list" style="display:flex;flex-direction:column;gap:6px;">${namesHtml}</div>
-          <button type="button" class="btn" style="align-self:flex-start;" onclick="addRoleName(this)">+ Add New Name</button>
-        </div>
-      `;
-      ed.appendChild(rDiv);
-    });
-  }
-
-  function addTKGroup() {
-    const wrap = document.getElementById("tkGroupsWrap");
-    const div = document.createElement("div");
-    div.className = "tk-group-box";
-    div.innerHTML = `<div class="tk-group-head"><span class="tk-group-title">Group ${wrap.querySelectorAll(".tk-group-box").length + 1}</span><button type="button" class="wb-clear-btn" onclick="removeTKGroup(this)">× Remove Group</button></div><div class="form-grid">${[0, 1, 2, 3].map(ni => `<input type="text" class="tk-name" placeholder="Member ${ni + 1}" />`).join("")}</div>`;
-    wrap.appendChild(div);
-  }
-
-  function removeTKGroup(btn) {
-    const wrap = document.getElementById("tkGroupsWrap");
-    const box = btn.closest(".tk-group-box");
-    if (wrap.querySelectorAll(".tk-group-box").length <= 1) box.querySelectorAll(".tk-name").forEach(i => { i.value = ""; });
-    else { box.remove(); wrap.querySelectorAll(".tk-group-box").forEach((b, i) => { b.querySelector(".tk-group-title").textContent = "Group " + (i + 1); }); }
-  }
-
-  function addRoleName(btn) {
-    const list = btn.closest(".roster-sub").querySelector(".role-names-list");
-    const row = document.createElement("div");
-    row.className = "name-row";
-    row.innerHTML = `<input type="text" class="role-name-input" placeholder="${list.querySelectorAll(".role-name-input").length + 1}. Name" /><button type="button" class="wb-clear-btn" onclick="removeRoleName(this)">×</button>`;
-    list.appendChild(row);
-    row.querySelector("input").focus();
-  }
-
-  function removeRoleName(btn) {
-    const list = btn.closest(".role-names-list");
-    const row = btn.closest(".name-row");
-    if (list.querySelectorAll(".name-row").length <= 1) row.querySelector("input").value = "";
-    else row.remove();
-  }
-
-  function collectCurrentMonthRosterInto_(full) {
-    const mKey = document.getElementById("rosterMonthSelect").value;
-    if (!mKey) return;
-    const groups = Array.from(document.querySelectorAll("#tkGroupsWrap .tk-group-box")).map(box =>
-      Array.from(box.querySelectorAll(".tk-name")).map(i => i.value.trim())
-    );
-    const roles = {};
-    document.querySelectorAll("#rosterEditor .role-check").forEach(chk => {
-      roles[chk.dataset.role] = {
-        enabled: chk.checked,
-        names: Array.from(chk.closest(".roster-role").querySelectorAll(".role-name-input")).map(i => i.value.trim()).filter(Boolean)
-      };
-    });
-    full.months[mKey] = { thawhlawmEnabled: document.getElementById("tkCheck").checked, thawhlawmGroups: groups, roles: roles };
-  }
-
-  function persistRoster_(full, toastMsg) {
-    callApi("saveRosterConfig", { rosterObj: full })
-      .then(data => { appData = data; renderCalendar(); renderRosterEditor(); showToast(toastMsg || "Monthly Duty saved!"); })
-      .catch(err => showToast("Error: " + err.message));
-  }
-
-  function addRosterRole() {
-    const inp = document.getElementById("newRoleInput");
-    const name = inp.value.trim();
-    if (!name) return showToast("Type a role name first");
-    const active = getActiveDutyRoles();
-    if (active.some(r => r.toLowerCase() === name.toLowerCase())) return showToast(`"${name}" already exists`);
-    const full = appData.rosterData || { months: {} };
-    if (!full.months) full.months = {};
-    collectCurrentMonthRosterInto_(full);
-    full.activeRoles = active.concat([name]);
-    const mKey = document.getElementById("rosterMonthSelect").value;
-    if (full.months[mKey]) full.months[mKey].roles[name] = { enabled: true, names: [""] };
-    inp.value = "";
-    persistRoster_(full, `Added role "${name}"`);
-  }
-
-  function removeRosterRole(roleName) {
-    if (!confirm(`Remove "${roleName}" from all months?`)) return;
-    const full = appData.rosterData || { months: {} };
-    if (!full.months) full.months = {};
-    collectCurrentMonthRosterInto_(full);
-    full.activeRoles = getActiveDutyRoles().filter(r => r !== roleName);
-    Object.keys(full.months).forEach(mk => { if (full.months[mk] && full.months[mk].roles) delete full.months[mk].roles[roleName]; });
-    persistRoster_(full, `Removed role "${roleName}"`);
-  }
-
-  function restoreDefaultRoles() {
-    const active = getActiveDutyRoles();
-    const missing = DEFAULT_DUTY_ROLES.filter(dr => !active.some(r => r.toLowerCase() === dr.toLowerCase()));
-    if (!missing.length) return showToast("All default roles are already shown");
-    const full = appData.rosterData || { months: {} };
-    if (!full.months) full.months = {};
-    collectCurrentMonthRosterInto_(full);
-    full.activeRoles = active.concat(missing);
-    persistRoster_(full, `Restored ${missing.length} default role(s)`);
-  }
-
-  function saveRoster() {
-    const full = appData.rosterData || { months: {} };
-    if (!full.months) full.months = {};
-    if (!Array.isArray(full.activeRoles)) full.activeRoles = getActiveDutyRoles();
-    collectCurrentMonthRosterInto_(full);
-    persistRoster_(full, "Monthly Duty saved!");
-  }
-
-  /* ---------- SHARE & DOWNLOAD ---------- */
-  function copyForWhatsApp(dateISO) {
-    const recs = appData.records.filter(r => r.date === dateISO);
-    if (!recs.length) return;
-    let text = `*KTP LAWIPU VENG BRANCH*\n📅 ${formatNiceDate(dateISO)}\n`;
-    recs.forEach((r, i) => {
-      if (recs.length > 1) text += `\n*Program ${i + 1}*\n`;
-      if (r.aHun) text += `⏰ A Hun: ${r.aHun}\n`;
-      if (r.aHmun) text += `📍 A Hmun: ${r.aHmun}\n`;
-      if (r.program) text += `📌 Program: ${r.program}\n`;
-      if (r.programHming) text += `✨ ${r.programHming}\n`;
-      Object.keys(r.fields || {}).forEach(k => {
-        const val = r.fields[k];
-        if (!val) return;
-        if (k.toLowerCase() === "speaker/thuhriltu") val.split("|").forEach(pt => { text += `• ${pt.trim()}\n`; });
-        else text += `• ${k}: ${val}\n`;
-      });
-    });
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast("Copied for WhatsApp!")).catch(() => fallbackCopyText(text));
-    } else fallbackCopyText(text);
-  }
-
-  function fallbackCopyText(text) {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); showToast("Copied for WhatsApp!"); } catch (e) { showToast("Copy blocked"); }
-    document.body.removeChild(ta);
-  }
-
-  function downloadCSV() {
-    if (!appData) return;
-    let csv = "Date,Ni Hming,Program,Program Hming\n";
-    appData.programList.forEach(p => {
-      csv += `"${p.date}","${p.dayName}","${p.program.replace(/"/g, '""')}","${p.programHming.replace(/"/g, '""')}"\n`;
-    });
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `KTP_Lawipu_Veng_${appData.year}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-  function formatNiceDate(iso) {
-    if (!iso) return "";
-    const p = iso.split("-").map(Number);
-    const m = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-    return `${p[2]} ${m[p[1] - 1]} ${p[0]}`;
-  }
-  function formatShortDate(iso) {
-    if (!iso) return "";
-    const p = iso.split("-").map(Number);
-    const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    return `${m[p[1] - 1]} ${p[2]}`;
-  }
-  function esc(str) {
-    return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-  }
-
-  loadData();
-</script>
+      await loadData();
+    })();
+  </script>
 </body>
 </html>
