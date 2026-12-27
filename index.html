@@ -93,8 +93,17 @@
     }
     .duty-body { display: none; padding: 0 15px 12px; font-size: 12.5px; line-height: 1.55; color: #334155; }
     .duty-body.open { display: block; }
-    .duty-ol { margin: 3px 0 6px 18px; }
+    .duty-ol { margin: 3px 0 8px 18px; }
     .duty-ol li { padding: 1px 0; }
+    /* Aligned Duty Roles (Keyboardist, Khuangpu, Hla Hriltu, etc.) */
+    .duty-roles-grid {
+      display: grid;
+      grid-template-columns: 88px 8px 1fr;
+      row-gap: 4px;
+      align-items: start;
+      margin-top: 6px;
+    }
+    .duty-roles-grid strong { color: var(--navy); }
 
     .prog-row { border-bottom: 1px solid var(--border); }
     .prog-row:last-child { border-bottom: none; }
@@ -112,20 +121,29 @@
     }
     .prog-detail { display: none; padding: 0 15px 13px; font-size: 13px; color: #334155; }
     .prog-detail.open { display: block; }
-    .slot-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+    .slot-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 11px; margin-top: 8px; overflow: hidden;
+    }
+    /* Closer colon + auto-fit font + clean wrapping (never clips off-screen) */
     .field-line {
       display: grid;
-      grid-template-columns: 102px 8px 1fr;
+      grid-template-columns: 82px 8px 1fr;
       align-items: start;
       gap: 2px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
+      font-size: clamp(11.5px, 3.2vw, 13px);
+      line-height: 1.4;
     }
-    .field-line strong { color: var(--navy); }
-    .field-val { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-    .person-nowrap { white-space: nowrap; }
+    .field-line strong { color: var(--navy); word-break: break-word; }
+    .field-val {
+      display: flex; align-items: flex-start; gap: 6px; min-width: 0;
+      overflow-wrap: break-word; word-break: break-word;
+    }
+    .field-val-text { min-width: 0; flex: 1; }
     .person-photo {
-      width: 24px; height: 24px; border-radius: 50%; object-fit: cover; object-position: top;
-      border: 1px solid var(--border); flex-shrink: 0;
+      width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: top;
+      border: 1px solid var(--border); flex-shrink: 0; margin-top: 1px;
     }
     .wa-btn {
       margin-top: 8px; background: #16a34a; color: #fff; border: none; padding: 6px 12px;
@@ -139,14 +157,24 @@
     }
     .full-cal-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px; padding: 14px 16px;
+      gap: 14px; padding: 14px 16px;
     }
     .full-cal-month h4 { font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
     .full-cal-item {
-      display: flex; gap: 8px; font-size: 12.5px; padding: 3px 4px; border-radius: 6px; cursor: pointer;
+      display: grid;
+      grid-template-columns: 54px 10px 1fr;
+      align-items: start;
+      font-size: clamp(11.5px, 3.1vw, 12.5px);
+      padding: 4px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      line-height: 1.4;
     }
     .full-cal-item:hover { background: #f1f5f9; }
-    .full-cal-date { color: var(--muted); font-weight: 600; min-width: 82px; flex-shrink: 0; }
+    .full-cal-date { color: var(--muted); font-weight: 600; }
+    .full-cal-colon { color: var(--muted); font-weight: 600; }
+    .full-cal-title { min-width: 0; overflow-wrap: break-word; }
+    .full-cal-sub { display: block; color: var(--muted); font-size: 0.94em; margin-top: 1px; }
 
     .admin-row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; padding-top: 8px; border-top: 1px dashed #cbd5e1; }
     .btn-sm { padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: var(--navy); }
@@ -179,7 +207,7 @@
     @media (max-width: 900px) { .entry-layout { grid-template-columns: 1fr; } }
 
     .section-heading { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
-    .white-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+    .white-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); margin-bottom: 18px; }
 
     .date-banner { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; margin: 12px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .edit-status { font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; margin-left: 6px; }
@@ -229,6 +257,26 @@
     .tk-group-box { border: 1px dashed #cbd5e1; padding: 8px; border-radius: 8px; margin-top: 6px; }
     .tk-group-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 12px; font-weight: 700; }
     .name-row { display: flex; align-items: center; gap: 6px; }
+
+    /* Directory Rows inside Roster Tab */
+    .dir-row {
+      display: grid;
+      grid-template-columns: 36px 1.2fr 1fr 0.7fr 1.2fr auto;
+      gap: 6px;
+      align-items: center;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+    }
+    @media (max-width: 720px) {
+      .dir-row { grid-template-columns: 1fr; }
+    }
+    .dir-thumb {
+      width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: top;
+      border: 1px solid var(--border); background: #e2e8f0;
+    }
 
     .date-check-list { max-height: 290px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; }
     .date-check-row { display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-bottom: 1px solid var(--border); font-size: 13px; cursor: pointer; }
@@ -381,23 +429,53 @@
     </section>
 
     <section id="viewRoster" class="view-section">
-      <div class="roster-panel white-card">
-        <div class="section-heading">Monthly Roster &amp; Thla Tin Duty</div>
-        <div class="form-grid" style="margin-bottom:14px;">
-          <div class="field-group">
-            <label for="rosterMonthSelect">Select Month</label>
-            <select id="rosterMonthSelect" onchange="renderRosterEditor()"></select>
+      <div class="roster-panel">
+        <!-- Layer 1: Monthly Roster & Thla Tin Duty -->
+        <div class="white-card">
+          <div class="section-heading">1. Monthly Roster &amp; Thla Tin Duty</div>
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="field-group">
+              <label for="rosterMonthSelect">Select Month</label>
+              <select id="rosterMonthSelect" onchange="renderRosterEditor()"></select>
+            </div>
+            <div class="field-group" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" onclick="saveRoster()">Save Monthly Duty</button>
+            </div>
           </div>
-          <div class="field-group" style="justify-content:flex-end;">
-            <button type="button" class="btn btn-primary" onclick="saveRoster()">Save Monthly Duty</button>
+          <div class="roster-toolbar">
+            <input type="text" id="newRoleInput" style="flex:1;min-width:180px;" placeholder="Add custom role (e.g. Usher, Video, Piano)" />
+            <button type="button" class="btn btn-sm btn-edit" onclick="addRosterRole()">+ Add Role</button>
+            <button type="button" class="btn btn-sm" onclick="restoreDefaultRoles()">↺ Restore Defaults</button>
+          </div>
+          <div id="rosterEditor"></div>
+        </div>
+
+        <!-- Layer 2: Office Bearers & Branch Committee Members -->
+        <div class="white-card">
+          <div class="section-heading">2. Office Bearers &amp; Branch Committee Members</div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+            Enter Name, Post, Upa Bial, and Photo path (e.g. <code>Member Directory/Office Bearers/Leader.jpg</code>). Auto-completes in the Entry Form and displays photos on the calendar.
+          </p>
+          <div id="committeeDirectoryList"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="btn btn-sm btn-edit" onclick="addDirectoryRow('committee')">+ Add OB / Committee Member</button>
+            <button type="button" class="btn btn-primary" onclick="saveDirectoryAndRoster()">Save Directory</button>
+            <button type="button" class="btn btn-sm" onclick="downloadMembersJson()">⬇ Download members.json</button>
           </div>
         </div>
-        <div class="roster-toolbar">
-          <input type="text" id="newRoleInput" style="flex:1;min-width:180px;" placeholder="Add custom role (e.g. Usher, Video, Piano)" />
-          <button type="button" class="btn btn-sm btn-edit" onclick="addRosterRole()">+ Add Role</button>
-          <button type="button" class="btn btn-sm" onclick="restoreDefaultRoles()">↺ Restore Defaults</button>
+
+        <!-- Layer 3: Member Roster -->
+        <div class="white-card">
+          <div class="section-heading">3. Member Roster</div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+            Add general members with Upa Bial (e.g. B-1) and optional photo path (e.g. <code>Member Directory/Members/Lalruatkimi B-2.jpg</code>).
+          </p>
+          <div id="memberRosterList"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="btn btn-sm btn-edit" onclick="addDirectoryRow('member')">+ Add Member</button>
+            <button type="button" class="btn btn-primary" onclick="saveDirectoryAndRoster()">Save Directory</button>
+          </div>
         </div>
-        <div id="rosterEditor"></div>
       </div>
     </section>
   </div>
@@ -561,22 +639,25 @@
   <div class="toast" id="toast"></div>
 
 <script>
-  // PASTE YOUR APPS SCRIPT WEB APP URL (ENDING IN /exec) BETWEEN THE QUOTES BELOW:
-  const API_URL = "https://script.google.com/macros/s/AKfycbzOGz4-Kf2iDFg02_OX_o2xjmkCHTUZJUR1i9rP_pSHbuR-P3ZIwXsfsJhar8PwLAHdnA/exec";
-
+  const API_URL = "[https://script.google.com/macros/s/AKfycbzOGz4-Kf2iDFg02_OX_o2xjmkCHTUZJUR1i9rP_pSHbuR-P3ZIwXsfsJhar8PwLAHdnA/exec](https://script.google.com/macros/s/AKfycbzOGz4-Kf2iDFg02_OX_o2xjmkCHTUZJUR1i9rP_pSHbuR-P3ZIwXsfsJhar8PwLAHdnA/exec)";
 
   const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
   const COMMON_PROGRAMS = ["Thuhril Inkhawm","Bible Study","Rilru Sawi","Thupuan Inkhawm","Fellowship","Sports","Special Program","Zaipawl Hla Zir","KTP Day"];
   const DEFAULT_DUTY_ROLES = ["Musician","Keyboardist","Khuangpu","Hla Hriltu","Zai Hruaitu","Cajon","Guitar","Drums","Bass Guitar","Sound Duty"];
 
-  // Optional Office Bearers & Committee Members directory for photo lookup & designation auto-complete.
-  // Place images in photos/ (e.g. photos/lalrinliana.jpg). Missing files safely show plain text.
-  const MEMBER_DIRECTORY = [
-    // { name: "Pu H. Lalrinliana", designation: "Leader", bial: "B-1", note: "Office Bearer", photo: "photos/lalrinliana.jpg" }
+  // Default directory (automatically overridden/merged with Roster Directory & members.json)
+  let MEMBER_DIRECTORY = [
+    { group: "committee", name: "Pu H. Lalrinliana", designation: "Leader", bial: "B-1", photo: "Member Directory/Office Bearers/Leader.jpg" },
+    { group: "committee", name: "Tv. Saitluanga Sailo", designation: "Asst. Leader", bial: "B-2", photo: "Member Directory/Office Bearers/Asst Leader.jpg" },
+    { group: "committee", name: "Tv. Lalduhzuala", designation: "Secretary", bial: "B-1", photo: "Member Directory/Office Bearers/Secretary.jpg" },
+    { group: "committee", name: "Nl. Lalchhandami Chawngthu", designation: "Asst. Secretary", bial: "B-1", photo: "Member Directory/Office Bearers/Asst Secretary.jpg" },
+    { group: "committee", name: "Tv. Lallawmawma", designation: "Treasurer", bial: "B-1", photo: "Member Directory/Office Bearers/Treasurer.jpg" },
+    { group: "committee", name: "Tv. Peter Lalramnghaka", designation: "Finance Secretary", bial: "B-1", photo: "Member Directory/Office Bearers/Finance Secretary.jpg" }
   ];
 
   const TOKEN_KEY = "ktp_admin_token";
   const RECENT_ACCOUNTS_KEY = "ktp_recent_logins";
+  const LOCAL_DIR_KEY = "ktp_member_directory";
   const MAX_RECENT_ACCOUNTS = 5;
 
   let appData = null;
@@ -636,9 +717,10 @@
     return String(str || "").toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim();
   }
 
+  // Glues title (Tv., Nl., Pu., Pi., Upa, Rev.) to the first part of the name without forcing whole-line overflow
   function keepTitleWithName(text) {
     return String(text || "").replace(
-      /\b(Tv\.|Nl\.|Pu\.?|Pi\.?|Upa|Rev\.)\s+([A-Z]\.\s*)?/g,
+      /\b(Tv\.|Nl\.|Pu\.?|Pi\.?|Upa|Rev\.)\s+([A-Z]\.\s*)?(\S+)/g,
       (m) => m.replace(/\s+/g, "\u00A0")
     );
   }
@@ -653,10 +735,10 @@
     const member = findMemberEntry(rawText);
     const display = esc(keepTitleWithName(rawText));
     if (!member || !member.photo) {
-      return `<span class="field-val"><span class="person-nowrap">${display}</span></span>`;
+      return `<span class="field-val"><span class="field-val-text">${display}</span></span>`;
     }
     const src = esc(member.photo);
-    return `<span class="field-val"><img class="person-photo" src="${src}" alt="${esc(member.name)}" onerror="this.remove()" /><span class="person-nowrap">${display}</span></span>`;
+    return `<span class="field-val"><img class="person-photo" src="${src}" alt="${esc(member.name)}" onerror="this.remove()" /><span class="field-val-text">${display}</span></span>`;
   }
 
   function populateMemberDatalist() {
@@ -668,7 +750,22 @@
     }).join("");
   }
 
-  /* ---------- API BRIDGE (REPLACES google.script.run) ---------- */
+  async function loadMemberDirectory() {
+    try {
+      const local = JSON.parse(localStorage.getItem(LOCAL_DIR_KEY) || "null");
+      if (Array.isArray(local) && local.length) MEMBER_DIRECTORY = local;
+    } catch (_) {}
+    try {
+      const res = await fetch("./Member Directory/members.json?t=" + Date.now(), { cache: "no-store" });
+      if (res.ok) {
+        const list = await res.json();
+        if (Array.isArray(list) && list.length) MEMBER_DIRECTORY = list;
+      }
+    } catch (_) {}
+    populateMemberDatalist();
+  }
+
+  /* ---------- API BRIDGE ---------- */
   async function callApi(action, payload) {
     if (!API_URL || API_URL.includes("PASTE_YOUR_APPS_SCRIPT")) {
       throw new Error("Paste your Apps Script /exec URL into API_URL in index.html.");
@@ -791,14 +888,16 @@
   /* ---------- LOAD DATA ---------- */
   async function loadData() {
     try {
-      if (!API_URL || API_URL.includes("PASTE_YOUR_APPS_SCRIPT")) {
-        throw new Error("Paste your Apps Script /exec URL into API_URL in index.html.");
-      }
       const res = await fetch(API_URL + "?action=getAppData&t=" + Date.now(), { redirect: "follow" });
       const text = await res.text();
       const json = JSON.parse(text);
       if (!json.ok) throw new Error(json.error || "Failed to load calendar.");
       appData = json.result;
+
+      if (appData.rosterData && Array.isArray(appData.rosterData.memberDirectory) && appData.rosterData.memberDirectory.length) {
+        MEMBER_DIRECTORY = appData.rosterData.memberDirectory;
+        populateMemberDatalist();
+      }
 
       document.getElementById("headerSub").textContent = isAdmin
         ? `PROGRAM CALENDAR — ADMIN PORTAL (${appData.year})`
@@ -927,7 +1026,7 @@
               <div class="prog-date">${formatNiceDate(p.date)} (${esc(p.dayName)})</div>
               <div class="prog-name">
                 ${isCancelled ? `<span class="cancel-badge">CANCELLED</span>` : ""}
-                <span>${esc(title)}</span>
+                <span>${esc(keepTitleWithName(title))}</span>
               </div>
             </div>
             <span style="color:#64748b;">▾</span>
@@ -958,12 +1057,21 @@
       return `
         <div class="full-cal-month">
           <h4>${mName}</h4>
-          ${items.map(p => `
-            <div class="full-cal-item" onclick="jumpToCalendarDate('${esc(p.date)}')">
-              <span class="full-cal-date">${formatShortDate(p.date)}</span>
-              <span>${esc(p.programHming || p.program || "—")}</span>
-            </div>
-          `).join("")}
+          ${items.map(p => {
+            const raw = p.programHming || p.program || "—";
+            const parts = raw.split(/\s+-\s+/);
+            const mainTitle = esc(keepTitleWithName(parts[0]));
+            const subLine = parts.length > 1
+              ? `<span class="full-cal-sub">${esc(keepTitleWithName(parts.slice(1).join(" - ")))}</span>`
+              : "";
+            return `
+              <div class="full-cal-item" onclick="jumpToCalendarDate('${esc(p.date)}')">
+                <span class="full-cal-date">${formatShortDate(p.date)}</span>
+                <span class="full-cal-colon">:</span>
+                <span class="full-cal-title">${mainTitle}${subLine}</span>
+              </div>
+            `;
+          }).join("")}
         </div>
       `;
     }).join("");
@@ -990,13 +1098,17 @@
         }
       });
     }
+    let roleRows = "";
     getActiveDutyRoles().forEach(role => {
       const rObj = mDuty.roles && mDuty.roles[role];
       if (rObj && rObj.enabled) {
         const names = (rObj.names || []).filter(Boolean).join(", ");
-        if (names) out += `<div><strong>${esc(role)}:</strong> ${esc(keepTitleWithName(names))}</div>`;
+        if (names) {
+          roleRows += `<strong>${esc(role)}</strong><span>:</span><span>${esc(keepTitleWithName(names))}</span>`;
+        }
       }
     });
+    if (roleRows) out += `<div class="duty-roles-grid">${roleRows}</div>`;
     return out;
   }
 
@@ -1629,7 +1741,7 @@
       .catch(err => showToast("Error: " + err.message));
   }
 
-  /* ---------- ROSTER MANAGER ---------- */
+  /* ---------- ROSTER & DIRECTORY MANAGER ---------- */
   function initRosterMonths() {
     if (!appData) return;
     const sel = document.getElementById("rosterMonthSelect");
@@ -1644,6 +1756,85 @@
       sel.dataset.year = String(appData.year);
     }
     renderRosterEditor();
+    renderDirectoryEditors();
+  }
+
+  function renderDirectoryEditors() {
+    const commEl = document.getElementById("committeeDirectoryList");
+    const memEl = document.getElementById("memberRosterList");
+    const commItems = MEMBER_DIRECTORY.filter(m => (m.group || "committee") === "committee");
+    const memItems = MEMBER_DIRECTORY.filter(m => m.group === "member");
+
+    commEl.innerHTML = commItems.length
+      ? commItems.map(m => buildDirectoryRowHtml(m, "committee")).join("")
+      : `<em style="font-size:12.5px;color:var(--muted);">No Office Bearers or Committee Members added yet.</em>`;
+
+    memEl.innerHTML = memItems.length
+      ? memItems.map(m => buildDirectoryRowHtml(m, "member")).join("")
+      : `<em style="font-size:12.5px;color:var(--muted);">No general members added yet.</em>`;
+  }
+
+  function buildDirectoryRowHtml(m, group) {
+    const photoVal = m.photo || "";
+    return `
+      <div class="dir-row" data-group="${group}">
+        <img class="dir-thumb" src="${esc(photoVal)}" alt="" onerror="this.style.visibility='hidden'" />
+        <input type="text" class="dir-name" value="${esc(m.name || '')}" placeholder="Name (e.g. Pu H. Lalrinliana)" />
+        <input type="text" class="dir-post" value="${esc(m.designation || '')}" placeholder="${group === 'committee' ? 'Post (e.g. Leader)' : 'Note (optional)'}" />
+        <input type="text" class="dir-bial" value="${esc(m.bial || '')}" placeholder="B-1" />
+        <input type="text" class="dir-photo" value="${esc(photoVal)}" placeholder="Member Directory/..." />
+        <button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">× Remove</button>
+      </div>
+    `;
+  }
+
+  function addDirectoryRow(group) {
+    const target = document.getElementById(group === "committee" ? "committeeDirectoryList" : "memberRosterList");
+    if (target.querySelector("em")) target.innerHTML = "";
+    const defaultPath = group === "committee" ? "Member Directory/Branch Committee/" : "Member Directory/Members/";
+    const temp = document.createElement("div");
+    temp.innerHTML = buildDirectoryRowHtml({ name: "", designation: "", bial: "", photo: defaultPath }, group);
+    target.appendChild(temp.firstElementChild);
+  }
+
+  function collectDirectoryFromDOM() {
+    const list = [];
+    document.querySelectorAll(".dir-row").forEach(row => {
+      const name = row.querySelector(".dir-name").value.trim();
+      if (!name) return;
+      list.push({
+        group: row.dataset.group || "committee",
+        name: name,
+        designation: row.querySelector(".dir-post").value.trim(),
+        bial: row.querySelector(".dir-bial").value.trim(),
+        photo: row.querySelector(".dir-photo").value.trim()
+      });
+    });
+    return list;
+  }
+
+  function saveDirectoryAndRoster() {
+    MEMBER_DIRECTORY = collectDirectoryFromDOM();
+    try { localStorage.setItem(LOCAL_DIR_KEY, JSON.stringify(MEMBER_DIRECTORY)); } catch (_) {}
+    populateMemberDatalist();
+    const full = appData.rosterData || { months: {} };
+    if (!full.months) full.months = {};
+    if (!Array.isArray(full.activeRoles)) full.activeRoles = getActiveDutyRoles();
+    full.memberDirectory = MEMBER_DIRECTORY;
+    collectCurrentMonthRosterInto_(full);
+    persistRoster_(full, "Directory & Roster saved!");
+  }
+
+  function downloadMembersJson() {
+    MEMBER_DIRECTORY = collectDirectoryFromDOM();
+    const blob = new Blob([JSON.stringify(MEMBER_DIRECTORY, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "members.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Downloaded members.json — upload into Member Directory/");
   }
 
   function renderRosterEditor() {
@@ -1743,7 +1934,7 @@
 
   function persistRoster_(full, toastMsg) {
     callApi("saveRosterConfig", { rosterObj: full })
-      .then(data => { appData = data; renderCalendar(); renderRosterEditor(); showToast(toastMsg || "Monthly Duty saved!"); })
+      .then(data => { appData = data; renderCalendar(); renderRosterEditor(); renderDirectoryEditors(); showToast(toastMsg || "Monthly Duty saved!"); })
       .catch(err => showToast("Error: " + err.message));
   }
 
@@ -1788,6 +1979,7 @@
     const full = appData.rosterData || { months: {} };
     if (!full.months) full.months = {};
     if (!Array.isArray(full.activeRoles)) full.activeRoles = getActiveDutyRoles();
+    full.memberDirectory = MEMBER_DIRECTORY;
     collectCurrentMonthRosterInto_(full);
     persistRoster_(full, "Monthly Duty saved!");
   }
@@ -1855,13 +2047,7 @@
     return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
-  populateMemberDatalist();
-  loadData();
+  loadMemberDirectory().then(loadData);
 </script>
 </body>
 </html>
-```[cite: 4]
-
-### Quick Setup Notes
-* Remember to put your Apps Script `/exec` URL back into `API_URL` (in the paste above it still has the placeholder from your original file)[cite: 4].
-* Add your Office Bearers and Branch Committee Members to `MEMBER_DIRECTORY` with `photos/<file>.jpg` if you want small avatars beside their lines; any missing image is silently removed by `onerror`[cite: 4].
