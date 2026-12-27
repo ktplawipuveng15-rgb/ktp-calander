@@ -68,7 +68,7 @@
     .nav-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
     .wrap { max-width: 1260px; margin: 18px auto; padding: 0 16px; }
-    .cal-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
+    .cal-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 12px; }
     .pill-btn {
       background: #fff; color: var(--text); border: 1px solid var(--border);
       padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -76,56 +76,120 @@
     .pill-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
     .pill-install { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-    .calendar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    /* Month Status Legend */
+    .status-legend {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+      margin-bottom: 14px; font-size: 11.5px; color: var(--muted); font-weight: 600;
+    }
+    .legend-dot {
+      display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle;
+    }
+
+    .calendar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
     .calendar-grid.phone-mode { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
     @media (max-width: 980px) { .calendar-grid.auto-mode { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 640px) { .calendar-grid.auto-mode { grid-template-columns: 1fr; } }
 
-    .month-card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
-    .month-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; background: #f8fafc; border-bottom: 1px solid var(--border); }
-    .month-title { font-size: 14px; font-weight: 800; color: var(--navy); }
+    .month-card {
+      background: var(--card); border-radius: 12px; border: 1px solid var(--border);
+      overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    /* Month Status Color Coding */
+    .month-head {
+      width: 100%; border: none; text-align: left; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 12px 15px; background: #f8fafc; border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .month-card.status-progressing { border-color: #86efac; }
+    .month-card.status-progressing .month-head { background: #ecfdf5; border-left: 5px solid #16a34a; }
+    .month-card.status-progressing .month-title { color: #166534; }
+    .month-card.status-progressing .day-badge { background: #16a34a; }
+
+    .month-card.status-completed { border-color: #cbd5e1; opacity: 0.9; }
+    .month-card.status-completed .month-head { background: #f1f5f9; border-left: 5px solid #64748b; }
+    .month-card.status-completed .month-title { color: #475569; }
+    .month-card.status-completed .day-badge { background: #64748b; }
+
+    .month-card.status-upcoming-filled { border-color: #fca5a5; }
+    .month-card.status-upcoming-filled .month-head { background: #fef2f2; border-left: 5px solid #dc2626; }
+    .month-card.status-upcoming-filled .month-title { color: #991b1b; }
+    .month-card.status-upcoming-filled .day-badge { background: #dc2626; }
+
+    .month-card.status-upcoming-empty .month-head { background: #f8fafc; border-left: 5px solid var(--navy); }
+    .month-card.status-upcoming-empty .month-title { color: var(--navy); }
+    .month-card.status-upcoming-empty .day-badge { background: var(--navy); }
+
+    .month-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .month-head-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .month-title { font-size: 14px; font-weight: 800; }
+    .month-chevron { font-size: 13px; color: var(--muted); transition: transform 0.2s; }
+    .month-card.collapsed .month-chevron { transform: rotate(-90deg); }
+    .month-card.collapsed .month-body { display: none; }
+    .month-card.collapsed .month-head { border-bottom: none; }
     .day-badge { background: var(--navy); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
 
     .duty-bar { background: #eff6ff; border-bottom: 1px solid #dbeafe; }
     .duty-toggle {
       width: 100%; background: none; border: none; padding: 9px 15px; text-align: left;
-      font-size: 12.5px; font-weight: 700; color: var(--navy); display: flex; justify-content: space-between; cursor: pointer;
+      font-size: 12.5px; font-weight: 700; color: var(--navy); display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
     }
     .duty-body { display: none; padding: 0 15px 12px; font-size: 12.5px; line-height: 1.55; color: #334155; }
     .duty-body.open { display: block; }
     .duty-ol { margin: 3px 0 8px 18px; }
     .duty-ol li { padding: 1px 0; }
-    /* Aligned Duty Roles (Keyboardist, Khuangpu, Hla Hriltu, etc.) */
     .duty-roles-grid {
       display: grid;
-      grid-template-columns: 88px 8px 1fr;
+      grid-template-columns: 92px 8px 1fr;
       row-gap: 4px;
       align-items: start;
       margin-top: 6px;
     }
     .duty-roles-grid strong { color: var(--navy); }
 
-    .prog-row { border-bottom: 1px solid var(--border); }
+    /* Program Row + Program Color Coding */
+    .prog-row { border-bottom: 1px solid var(--border); position: relative; }
     .prog-row:last-child { border-bottom: none; }
-    .prog-row.special { background: var(--gold-bg); border-left: 4px solid var(--gold); }
-    .prog-row.cancelled { background: #fef2f2; border-left: 4px solid #dc2626; }
+    .prog-row.pcolor-thuhril { border-left: 4px solid #16a34a; background: #f0fdf4; }
+    .prog-row.pcolor-fellowship { border-left: 4px solid #eab308; background: #fefce8; }
+    .prog-row.pcolor-sports {
+      border-left: 4px solid transparent;
+      border-image: linear-gradient(180deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6) 1;
+      background: linear-gradient(90deg, rgba(239,68,68,0.04), rgba(59,130,246,0.04), rgba(16,185,129,0.04));
+    }
+    .prog-row.pcolor-bible { border-left: 4px solid #2563eb; background: #eff6ff; }
+    .prog-row.pcolor-rilru { border-left: 4px solid #0d9488; background: #f0fdfa; }
+    .prog-row.pcolor-thupuan { border-left: 4px solid #4f46e5; background: #eef2ff; }
+    .prog-row.pcolor-zaipawl { border-left: 4px solid #9333ea; background: #faf5ff; }
+    .prog-row.pcolor-special { border-left: 4px solid var(--gold); background: var(--gold-bg); }
+    .prog-row.pcolor-cancelled { border-left: 4px solid #dc2626; background: #fef2f2; }
+
+    .prog-tag {
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      letter-spacing: 0.3px; text-transform: uppercase; color: #fff;
+    }
+    .prog-tag.pcolor-thuhril { background: #16a34a; }
+    .prog-tag.pcolor-fellowship { background: #ca8a04; }
+    .prog-tag.pcolor-sports { background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6); }
+    .prog-tag.pcolor-bible { background: #2563eb; }
+    .prog-tag.pcolor-rilru { background: #0d9488; }
+    .prog-tag.pcolor-thupuan { background: #4f46e5; }
+    .prog-tag.pcolor-zaipawl { background: #9333ea; }
+    .prog-tag.pcolor-special { background: #b45309; }
+    .prog-tag.pcolor-cancelled { background: #dc2626; }
+
     .prog-head {
       width: 100%; background: none; border: none; padding: 11px 15px; text-align: left;
       display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
     }
     .prog-date { font-size: 12px; color: var(--muted); }
     .prog-name { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .cancel-badge {
-      background: #dc2626; color: #fff; font-size: 10px; font-weight: 800;
-      padding: 2px 6px; border-radius: 4px; letter-spacing: 0.4px; text-transform: uppercase;
-    }
     .prog-detail { display: none; padding: 0 15px 13px; font-size: 13px; color: #334155; }
     .prog-detail.open { display: block; }
     .slot-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 11px; margin-top: 8px; overflow: hidden;
     }
-    /* Closer colon + auto-fit font + clean wrapping (never clips off-screen) */
     .field-line {
       display: grid;
       grid-template-columns: 82px 8px 1fr;
@@ -136,15 +200,7 @@
       line-height: 1.4;
     }
     .field-line strong { color: var(--navy); word-break: break-word; }
-    .field-val {
-      display: flex; align-items: flex-start; gap: 6px; min-width: 0;
-      overflow-wrap: break-word; word-break: break-word;
-    }
-    .field-val-text { min-width: 0; flex: 1; }
-    .person-photo {
-      width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: top;
-      border: 1px solid var(--border); flex-shrink: 0; margin-top: 1px;
-    }
+    .field-val { min-width: 0; overflow-wrap: break-word; word-break: break-word; }
     .wa-btn {
       margin-top: 8px; background: #16a34a; color: #fff; border: none; padding: 6px 12px;
       border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -184,9 +240,27 @@
     .view-section { display: none; }
     .view-section.show { display: block; }
 
-    .queue-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+    /* Swipeable Queue Card */
+    .queue-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+      touch-action: pan-y;
+    }
     .queue-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .queue-title { font-size: 14px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.4px; }
+    .queue-month-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .queue-title-label { font-size: 13.5px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.4px; }
+    .month-nav-btn {
+      width: 28px; height: 28px; border-radius: 7px; border: 1px solid #cbd5e1;
+      background: #f8fafc; color: var(--navy); font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .month-nav-btn:hover { background: #e2e8f0; }
+    .queue-month-select {
+      width: auto !important; padding: 4px 10px !important; font-size: 13.5px !important;
+      font-weight: 800; color: var(--navy); border-color: #93c5fd !important; background: #eff6ff !important;
+      cursor: pointer;
+    }
+    .swipe-hint { font-size: 11px; color: var(--muted); font-weight: 600; }
     .queue-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .sep-toggle { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #475569; cursor: pointer; }
     .queue-body { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
@@ -242,14 +316,30 @@
     .btn-outline-red { border-color: #fca5a5; color: var(--red); background: #fff; }
     .btn-dashed { border: 1.5px dashed #94a3b8; width: 100%; margin-top: 10px; color: var(--navy); background: #fff; }
 
-    .duty-card-inner { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 13px; line-height: 1.65; }
-    .duty-card-title { font-size: 13.5px; font-weight: 800; color: var(--navy); margin-bottom: 10px; text-transform: uppercase; }
-    .duty-row { display: grid; grid-template-columns: 115px 1fr; gap: 8px; margin-bottom: 5px; }
-    .duty-footer { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12.5px; }
+    /* Editable Swipeable Monthly Rotating Duty Sidebar */
+    .duty-side-card { touch-action: pan-y; }
+    .duty-side-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px;
+    }
+    .duty-card-inner { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.55; }
+    .duty-side-field { margin-bottom: 10px; }
+    .duty-side-field label { display: block; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .duty-side-field select, .duty-side-field input { padding: 6px 9px; font-size: 12.5px; }
+    .duty-group-preview {
+      margin-top: 5px; padding: 6px 10px; background: #fff; border: 1px solid var(--border);
+      border-radius: 7px; font-size: 12px; color: #334155;
+    }
+    .duty-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12.5px; flex-wrap: wrap; }
     .link-btn { background: none; border: none; color: var(--blue-btn); font-weight: 700; cursor: pointer; font-size: 12.5px; }
 
+    /* Roster Tab */
     .roster-panel { max-width: 820px; margin: 0 auto; }
     .roster-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; }
+    .roster-subheading-banner {
+      font-size: 13px; font-weight: 800; color: var(--navy); text-transform: uppercase;
+      letter-spacing: 0.4px; background: #eff6ff; border: 1px solid #bfdbfe;
+      border-radius: 8px; padding: 8px 12px; margin: 14px 0 10px;
+    }
     .roster-role { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff; }
     .roster-role-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .roster-role label { font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; }
@@ -261,7 +351,7 @@
     /* Directory Rows inside Roster Tab */
     .dir-row {
       display: grid;
-      grid-template-columns: 36px 1.2fr 1fr 0.7fr 1.2fr auto;
+      grid-template-columns: 1.4fr 1.2fr 0.7fr auto;
       gap: 6px;
       align-items: center;
       padding: 8px;
@@ -270,12 +360,8 @@
       margin-bottom: 8px;
       background: #f8fafc;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 640px) {
       .dir-row { grid-template-columns: 1fr; }
-    }
-    .dir-thumb {
-      width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: top;
-      border: 1px solid var(--border); background: #e2e8f0;
     }
 
     .date-check-list { max-height: 290px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; }
@@ -301,6 +387,35 @@
     .arrange-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; font-size: 13px; gap: 8px; }
     .arrange-slot-title { font-size: 12px; font-weight: 800; color: var(--blue-btn); margin: 8px 0 4px; text-transform: uppercase; }
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; display: none; z-index: 120; }
+
+    /* Dedicated Clean Print / PDF View */
+    #printArea { display: none; }
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      body { background: #fff !important; padding: 0 !important; }
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block !important; color: #0f172a; font-size: 12px; line-height: 1.45; }
+      .pdf-month-block { page-break-after: always; }
+      .pdf-month-block:last-child { page-break-after: auto; }
+      .pdf-header {
+        text-align: center; border-bottom: 2px solid #102a54; padding-bottom: 8px; margin-bottom: 14px;
+      }
+      .pdf-header h1 { font-size: 17px; color: #102a54; letter-spacing: 0.4px; }
+      .pdf-header h2 { font-size: 13.5px; color: #334155; margin-top: 3px; }
+      .pdf-prog-card {
+        border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
+        break-inside: avoid;
+      }
+      .pdf-prog-date { font-size: 12.5px; font-weight: 800; color: #102a54; margin-bottom: 4px; }
+      .pdf-prog-title { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+      .pdf-grid { display: grid; grid-template-columns: 145px 10px 1fr; row-gap: 3px; }
+      .pdf-grid strong { color: #1e293b; }
+      .pdf-duty-box {
+        margin-top: 14px; border: 1.5px solid #102a54; border-radius: 8px; padding: 12px 14px;
+        background: #f8fafc; break-inside: avoid;
+      }
+      .pdf-duty-box h3 { font-size: 13px; color: #102a54; text-transform: uppercase; margin-bottom: 8px; }
+    }
   </style>
 </head>
 <body>
@@ -337,14 +452,20 @@
         <button type="button" class="pill-btn active" id="vAuto" onclick="setViewMode('auto')">Auto View</button>
         <button type="button" class="pill-btn" id="vPhone" onclick="setViewMode('phone')">📱 Phone View</button>
         <button type="button" class="pill-btn" id="vPC" onclick="setViewMode('pc')">💻 PC View</button>
-        <button type="button" class="pill-btn" onclick="downloadCSV()">⬇ Download Sheet</button>
+        <button type="button" class="pill-btn" onclick="openPdfModal()">⬇ Download PDF</button>
+      </div>
+      <div class="status-legend">
+        <span><span class="legend-dot" style="background:#16a34a;"></span>Progressing</span>
+        <span><span class="legend-dot" style="background:#64748b;"></span>Completed</span>
+        <span><span class="legend-dot" style="background:#dc2626;"></span>Upcoming (Filled)</span>
+        <span><span class="legend-dot" style="background:#102a54;"></span>Upcoming (Empty)</span>
       </div>
       <div class="calendar-grid auto-mode" id="calendarGrid">
         <p style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b;">Loading KTP Program Calendar...</p>
       </div>
 
       <div class="full-cal-card" id="fullCalOverview" style="display:none;">
-        <div class="month-head">
+        <div class="month-head" style="cursor:default;">
           <div class="month-title" id="fullCalTitle">FULL YEAR PROGRAM CALENDAR</div>
           <span class="day-badge">Overview</span>
         </div>
@@ -353,9 +474,15 @@
     </section>
 
     <section id="viewEntry" class="view-section">
-      <div class="queue-card">
+      <div class="queue-card" id="queueSwipeCard">
         <div class="queue-top">
-          <div class="queue-title" id="queueMonthTitle">📅 AUTO-DATE QUEUE</div>
+          <div class="queue-month-nav">
+            <span class="queue-title-label">📅 AUTO-DATE QUEUE:</span>
+            <button type="button" class="month-nav-btn" title="Previous Month" onclick="stepQueueMonth(-1)">‹</button>
+            <select id="queueMonthSelect" class="queue-month-select" onchange="jumpToQueueMonth(this.value)"></select>
+            <button type="button" class="month-nav-btn" title="Next Month" onclick="stepQueueMonth(1)">›</button>
+            <span class="swipe-hint">(Swipe ← / →)</span>
+          </div>
           <div class="queue-tools">
             <label class="sep-toggle">
               <input type="checkbox" id="sepModeCheck" onchange="toggleSepMode()" />
@@ -413,15 +540,24 @@
           </div>
         </div>
 
-        <div>
-          <div class="section-heading" id="dutySideHeading">Monthly Rotating Duty</div>
+        <div class="duty-side-card" id="dutySwipeCard">
+          <div class="duty-side-head">
+            <div class="section-heading" style="margin-bottom:0;" id="dutySideHeading">Monthly Duty</div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button type="button" class="month-nav-btn" title="Previous Month" onclick="stepDutySidebarMonth(-1)">‹</button>
+              <button type="button" class="month-nav-btn" title="Next Month" onclick="stepDutySidebarMonth(1)">›</button>
+            </div>
+          </div>
           <div class="white-card">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
+              Pick from Roster dropdowns or swipe ← / → to schedule other months.
+            </div>
             <div class="duty-card-inner" id="dutySideBody">
-              <em style="color:var(--muted);">No monthly duty assigned yet.</em>
+              <em style="color:var(--muted);">Loading monthly duty...</em>
             </div>
             <div class="duty-footer">
-              <button type="button" class="link-btn" onclick="openRosterForActiveMonth()">✎ Edit Monthly Roster</button>
-              <button type="button" class="link-btn" onclick="loadData()">↻ Sync Sheet</button>
+              <button type="button" class="btn btn-primary" style="padding:6px 12px;font-size:12px;" id="saveSideDutyBtn" onclick="saveSidebarDuty()">Save Duty</button>
+              <button type="button" class="link-btn" onclick="openRosterForActiveMonth()">✎ Full Roster Setup</button>
             </div>
           </div>
         </div>
@@ -443,7 +579,7 @@
             </div>
           </div>
           <div class="roster-toolbar">
-            <input type="text" id="newRoleInput" style="flex:1;min-width:180px;" placeholder="Add custom role (e.g. Usher, Video, Piano)" />
+            <input type="text" id="newRoleInput" style="flex:1;min-width:180px;" placeholder="Add custom role under Zai Hruai Tur Te (e.g. Usher, Piano)" />
             <button type="button" class="btn btn-sm btn-edit" onclick="addRosterRole()">+ Add Role</button>
             <button type="button" class="btn btn-sm" onclick="restoreDefaultRoles()">↺ Restore Defaults</button>
           </div>
@@ -454,13 +590,12 @@
         <div class="white-card">
           <div class="section-heading">2. Office Bearers &amp; Branch Committee Members</div>
           <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
-            Enter Name, Post, Upa Bial, and Photo path (e.g. <code>Member Directory/Office Bearers/Leader.jpg</code>). Auto-completes in the Entry Form and displays photos on the calendar.
+            Enter Name, Post, and Upa Bial. Used for auto-completing names and designations in the Entry Form.
           </p>
           <div id="committeeDirectoryList"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
             <button type="button" class="btn btn-sm btn-edit" onclick="addDirectoryRow('committee')">+ Add OB / Committee Member</button>
             <button type="button" class="btn btn-primary" onclick="saveDirectoryAndRoster()">Save Directory</button>
-            <button type="button" class="btn btn-sm" onclick="downloadMembersJson()">⬇ Download members.json</button>
           </div>
         </div>
 
@@ -468,7 +603,7 @@
         <div class="white-card">
           <div class="section-heading">3. Member Roster</div>
           <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
-            Add general members with Upa Bial (e.g. B-1) and optional photo path (e.g. <code>Member Directory/Members/Lalruatkimi B-2.jpg</code>).
+            Add general members with Upa Bial (e.g. B-1) for quick auto-complete when entering programs.
           </p>
           <div id="memberRosterList"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
@@ -478,6 +613,24 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- Download PDF Modal -->
+  <div class="modal-bg" id="pdfModal">
+    <div class="modal">
+      <h3 style="color:var(--navy);margin-bottom:6px;">Download Program PDF</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+        Generates a clean A4 program sheet showing all dates, roles (Chairman to end), and Thawhlawm Khawn Tur Te &amp; Zai Hruai Tur Te at the end.
+      </p>
+      <div class="field-group" style="margin-bottom:14px;">
+        <label for="pdfMonthSelect">Select Month to Download</label>
+        <select id="pdfMonthSelect"></select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" onclick="closeModal('pdfModal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="generateAndPrintPDF()">⬇ Save / Print PDF</button>
+      </div>
+    </div>
   </div>
 
   <!-- Admin Login Modal -->
@@ -636,6 +789,9 @@
     </div>
   </div>
 
+  <!-- Dedicated Print/PDF Container -->
+  <div id="printArea"></div>
+
   <div class="toast" id="toast"></div>
 
 <script>
@@ -643,16 +799,17 @@
 
   const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
   const COMMON_PROGRAMS = ["Thuhril Inkhawm","Bible Study","Rilru Sawi","Thupuan Inkhawm","Fellowship","Sports","Special Program","Zaipawl Hla Zir","KTP Day"];
-  const DEFAULT_DUTY_ROLES = ["Musician","Keyboardist","Khuangpu","Hla Hriltu","Zai Hruaitu","Cajon","Guitar","Drums","Bass Guitar","Sound Duty"];
+  // "Musician" removed as a tickable role; "Zai Hruai Tur Te" is now a non-tickable heading
+  const DEFAULT_DUTY_ROLES = ["Keyboardist","Khuangpu","Hla Hriltu","Zai Hruaitu","Cajon","Guitar","Drums","Bass Guitar","Sound Duty"];
+  const DEFAULT_VENUES = ["Biak In", "Kohhran Hall"];
 
-  // Default directory (automatically overridden/merged with Roster Directory & members.json)
   let MEMBER_DIRECTORY = [
-    { group: "committee", name: "Pu H. Lalrinliana", designation: "Leader", bial: "B-1", photo: "Member Directory/Office Bearers/Leader.jpg" },
-    { group: "committee", name: "Tv. Saitluanga Sailo", designation: "Asst. Leader", bial: "B-2", photo: "Member Directory/Office Bearers/Asst Leader.jpg" },
-    { group: "committee", name: "Tv. Lalduhzuala", designation: "Secretary", bial: "B-1", photo: "Member Directory/Office Bearers/Secretary.jpg" },
-    { group: "committee", name: "Nl. Lalchhandami Chawngthu", designation: "Asst. Secretary", bial: "B-1", photo: "Member Directory/Office Bearers/Asst Secretary.jpg" },
-    { group: "committee", name: "Tv. Lallawmawma", designation: "Treasurer", bial: "B-1", photo: "Member Directory/Office Bearers/Treasurer.jpg" },
-    { group: "committee", name: "Tv. Peter Lalramnghaka", designation: "Finance Secretary", bial: "B-1", photo: "Member Directory/Office Bearers/Finance Secretary.jpg" }
+    { group: "committee", name: "Pu H. Lalrinliana", designation: "Leader", bial: "B-1" },
+    { group: "committee", name: "Tv. Saitluanga Sailo", designation: "Asst. Leader", bial: "B-2" },
+    { group: "committee", name: "Tv. Lalduhzuala", designation: "Secretary", bial: "B-1" },
+    { group: "committee", name: "Nl. Lalchhandami Chawngthu", designation: "Asst. Secretary", bial: "B-1" },
+    { group: "committee", name: "Tv. Lallawmawma", designation: "Treasurer", bial: "B-1" },
+    { group: "committee", name: "Tv. Peter Lalramnghaka", designation: "Finance Secretary", bial: "B-1" }
   ];
 
   const TOKEN_KEY = "ktp_admin_token";
@@ -668,6 +825,7 @@
   let pendingPayload = null;
   let pendingDeleteDate = "";
   let lastSlotCount = 1;
+  let activeDutySidebarMonth = "";
   let deferredInstallPrompt = null;
 
   /* ---------- PWA SERVICE WORKER & INSTALL BUTTON ---------- */
@@ -712,12 +870,7 @@
     }
   }
 
-  /* ---------- DIRECTORY & FORMATTING HELPERS ---------- */
-  function normName(str) {
-    return String(str || "").toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim();
-  }
-
-  // Glues title (Tv., Nl., Pu., Pi., Upa, Rev.) to the first part of the name without forcing whole-line overflow
+  /* ---------- FORMATTING, COLOR CODING & DIRECTORY HELPERS ---------- */
   function keepTitleWithName(text) {
     return String(text || "").replace(
       /\b(Tv\.|Nl\.|Pu\.?|Pi\.?|Upa|Rev\.)\s+([A-Z]\.\s*)?(\S+)/g,
@@ -725,50 +878,33 @@
     );
   }
 
-  
-  function findMemberEntry(rawText) {
-    const clean = normName(String(rawText || "").split(",")[0]);
-    if (!clean || !MEMBER_DIRECTORY.length) return null;
-    return MEMBER_DIRECTORY.find(m => normName(m.name) === clean) || null;
+  function getProgramColorClass(prog, hming) {
+    const p = String(prog || "").trim();
+    if (/^cancelled$/i.test(p)) return "pcolor-cancelled";
+    const combined = (p + " " + String(hming || "")).toLowerCase();
+    if (/thuhril/.test(combined)) return "pcolor-thuhril";
+    if (/fellowship/.test(combined)) return "pcolor-fellowship";
+    if (/sport/.test(combined)) return "pcolor-sports";
+    if (/bible\s*study/.test(combined)) return "pcolor-bible";
+    if (/rilru\s*sawi/.test(combined)) return "pcolor-rilru";
+    if (/thupuan/.test(combined)) return "pcolor-thupuan";
+    if (/zaipawl/.test(combined)) return "pcolor-zaipawl";
+    if (/special|ktp\s*day|conference/.test(combined)) return "pcolor-special";
+    return "";
   }
 
-  const IMAGE_EXTS = [".png", ".jpg", ".jpeg", ".webp"];
-
-function handleImgFallback(img, hideOnly) {
-  const base = img.dataset.base || "";
-  const tried = Number(img.dataset.try || "0");
-  if (tried < IMAGE_EXTS.length) {
-    img.dataset.try = String(tried + 1);
-    img.src = base + IMAGE_EXTS[tried];
-  } else if (hideOnly) {
-    img.style.visibility = "hidden";
-  } else {
-    img.remove();
+  function getMonthStatus(year, monthIdx, monthProgs) {
+    const now = new Date();
+    const nowY = now.getFullYear();
+    const nowM = now.getMonth();
+    if (year < nowY || (year === nowY && monthIdx < nowM)) return "completed";
+    if (year === nowY && monthIdx === nowM) return "progressing";
+    const hasFilled = monthProgs.some(p => {
+      const pr = String(p.program || "").trim();
+      return (pr && !/^cancelled$/i.test(pr)) || String(p.programHming || "").trim();
+    });
+    return hasFilled ? "upcoming-filled" : "upcoming-empty";
   }
-}
-
-function getPhotoBaseAndSrc(photoPath) {
-  const raw = String(photoPath || "").trim();
-  if (!raw) return null;
-  const hasExt = /\.(png|jpe?g|webp|gif)$/i.test(raw);
-  const base = raw.replace(/\.(png|jpe?g|webp|gif)$/i, "");
-  return {
-    base: base,
-    firstSrc: hasExt ? raw : base + IMAGE_EXTS[0],
-    startTry: hasExt ? 0 : 1
-  };
-}
-
- function renderPersonValueHtml(rawText) {
-  const member = findMemberEntry(rawText);
-  const display = esc(keepTitleWithName(rawText));
-  const info = member ? getPhotoBaseAndSrc(member.photo) : null;
-  if (!info) {
-    return `<span class="field-val"><span class="field-val-text">${display}</span></span>`;
-  }
-  return `<span class="field-val"><img class="person-photo" src="${esc(info.firstSrc)}" data-base="${esc(info.base)}" data-try="${info.startTry}" alt="${esc(member.name)}" onerror="handleImgFallback(this, false)" /><span class="field-val-text">${display}</span></span>`;
-}
-
 
   function populateMemberDatalist() {
     const dl = document.getElementById("memberDirectoryList");
@@ -779,26 +915,45 @@ function getPhotoBaseAndSrc(photoPath) {
     }).join("");
   }
 
-  async function loadMemberDirectory() {
+  function loadLocalDirectory() {
     try {
       const local = JSON.parse(localStorage.getItem(LOCAL_DIR_KEY) || "null");
       if (Array.isArray(local) && local.length) MEMBER_DIRECTORY = local;
     } catch (_) {}
-    try {
-      const res = await fetch("./Member Directory/members.json?t=" + Date.now(), { cache: "no-store" });
-      if (res.ok) {
-        const list = await res.json();
-        if (Array.isArray(list) && list.length) MEMBER_DIRECTORY = list;
-      }
-    } catch (_) {}
     populateMemberDatalist();
+  }
+
+  function getActiveDutyRoles() {
+    let roles = (appData && appData.rosterData && Array.isArray(appData.rosterData.activeRoles))
+      ? appData.rosterData.activeRoles
+      : DEFAULT_DUTY_ROLES.slice();
+    // Ensure "Musician" is never treated as a tickable role
+    return roles.filter(r => String(r || "").trim().toLowerCase() !== "musician");
+  }
+
+  /* ---------- SWIPE HELPER ---------- */
+  function attachSwipe(el, onLeft, onRight) {
+    if (!el || el.dataset.swipeBound) return;
+    el.dataset.swipeBound = "1";
+    let startX = 0, startY = 0;
+    el.addEventListener("touchstart", (e) => {
+      if (!e.touches || !e.touches.length) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener("touchend", (e) => {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) onLeft();
+        else onRight();
+      }
+    }, { passive: true });
   }
 
   /* ---------- API BRIDGE ---------- */
   async function callApi(action, payload) {
-    if (!API_URL || API_URL.includes("PASTE_YOUR_APPS_SCRIPT")) {
-      throw new Error("Paste your Apps Script /exec URL into API_URL in index.html.");
-    }
     const res = await fetch(API_URL, {
       method: "POST",
       redirect: "follow",
@@ -843,13 +998,6 @@ function getPhotoBaseAndSrc(photoPath) {
     t.textContent = msg;
     t.style.display = "block";
     setTimeout(() => { t.style.display = "none"; }, 2800);
-  }
-
-  function getActiveDutyRoles() {
-    if (appData && appData.rosterData && Array.isArray(appData.rosterData.activeRoles)) {
-      return appData.rosterData.activeRoles;
-    }
-    return DEFAULT_DUTY_ROLES.slice();
   }
 
   /* ---------- DEVICE TOKEN & SAVED ACCOUNT CHIPS ---------- */
@@ -932,6 +1080,7 @@ function getPhotoBaseAndSrc(photoPath) {
         ? `PROGRAM CALENDAR — ADMIN PORTAL (${appData.year})`
         : `PROGRAM CALENDAR — KUM ${appData.year}`;
       document.getElementById("sepModeCheck").checked = !!appData.sepMode;
+      initQueueMonthDropdown();
       renderCalendar();
       if (isAdmin && currentAdminTab === "entry") {
         const curDate = document.getElementById("entryDatePicker").value;
@@ -960,47 +1109,69 @@ function getPhotoBaseAndSrc(photoPath) {
     document.getElementById(mode === "auto" ? "vAuto" : mode === "phone" ? "vPhone" : "vPC").classList.add("active");
   }
 
-  /* ---------- RENDER FULL 12-MONTH CALENDAR ---------- */
+  /* ---------- RENDER FULL 12-MONTH COLLAPSIBLE CALENDAR ---------- */
   function renderCalendar() {
     if (!appData) return;
     const grid = document.getElementById("calendarGrid");
     grid.innerHTML = "";
     const rosterAll = (appData.rosterData && appData.rosterData.months) || {};
 
+    // Determine which month to auto-expand (Progressing month, or first Upcoming-Filled, or January)
+    const statuses = MONTHS.map((_, mIdx) => {
+      const mKey = appData.year + "-" + String(mIdx + 1).padStart(2, "0");
+      const mProgs = appData.programList.filter(p => p.date.startsWith(mKey));
+      return getMonthStatus(appData.year, mIdx, mProgs);
+    });
+    let defaultOpenIdx = statuses.indexOf("progressing");
+    if (defaultOpenIdx === -1) defaultOpenIdx = statuses.indexOf("upcoming-filled");
+    if (defaultOpenIdx === -1) defaultOpenIdx = 0;
+
     MONTHS.forEach((mName, mIdx) => {
       const mKey = appData.year + "-" + String(mIdx + 1).padStart(2, "0");
       const monthProgs = appData.programList.filter(p => p.date.startsWith(mKey));
+      const status = statuses[mIdx];
+      const shouldCollapse = mIdx !== defaultOpenIdx;
 
       const card = document.createElement("div");
-      card.className = "month-card";
+      card.className = `month-card status-${status}${shouldCollapse ? " collapsed" : ""}`;
+      card.dataset.month = mKey;
+
       card.innerHTML = `
-        <div class="month-head">
-          <div class="month-title">${mIdx + 1}. ${mName} ${appData.year}</div>
-          <span class="day-badge">${monthProgs.length} Days</span>
-        </div>
+        <button type="button" class="month-head" onclick="this.parentElement.classList.toggle('collapsed')">
+          <div class="month-head-left">
+            <span class="month-chevron">▾</span>
+            <div class="month-title">${mIdx + 1}. ${mName} ${appData.year}</div>
+          </div>
+          <div class="month-head-right">
+            <span class="day-badge">${monthProgs.length} Days</span>
+          </div>
+        </button>
       `;
+
+      const bodyWrap = document.createElement("div");
+      bodyWrap.className = "month-body";
 
       const dutyHtml = buildDutySummaryHtml(rosterAll[mKey]);
       const dutyBar = document.createElement("div");
       dutyBar.className = "duty-bar";
       dutyBar.innerHTML = `
         <button type="button" class="duty-toggle" onclick="this.nextElementSibling.classList.toggle('open')">
-          <span>♫ Thawhlawm &amp; Zai Hruaiturte (${mName})</span><span>▾</span>
+          <span>♫ Thawhlawm Khawn Tur Te &amp; Zai Hruai Tur Te</span><span>▾</span>
         </button>
         <div class="duty-body">${dutyHtml || "<em>Not assigned yet</em>"}</div>
       `;
-      card.appendChild(dutyBar);
+      bodyWrap.appendChild(dutyBar);
 
       monthProgs.forEach(p => {
         const recs = appData.records.filter(r => r.date === p.date).sort((a, b) => a.programOrder - b.programOrder);
         const isCancelled = /^cancelled$/i.test(p.program.trim());
-        const isSpecial = !isCancelled && /special|sport|ktp day|conference/i.test(p.program + " " + p.programHming);
+        const colorClass = getProgramColorClass(p.program, p.programHming);
         const title = isCancelled
           ? (p.programHming || "Program Cancelled")
           : (p.programHming || p.program || "(Program not set)");
 
         const row = document.createElement("div");
-        row.className = "prog-row" + (isCancelled ? " cancelled" : isSpecial ? " special" : "");
+        row.className = "prog-row" + (colorClass ? " " + colorClass : "");
         row.dataset.date = p.date;
 
         let detailsHtml = "";
@@ -1014,7 +1185,7 @@ function getPhotoBaseAndSrc(photoPath) {
             if (r.aHun) lines += `<div class="field-line"><strong>A Hun</strong><span>:</span><span class="field-val">${esc(r.aHun)}</span></div>`;
             if (r.aHmun) lines += `<div class="field-line"><strong>A Hmun</strong><span>:</span><span class="field-val">${esc(r.aHmun)}</span></div>`;
             if (r.program) lines += `<div class="field-line"><strong>Program</strong><span>:</span><span class="field-val">${esc(r.program)}</span></div>`;
-            if (r.programHming) lines += `<div class="field-line"><strong>Hming</strong><span>:</span>${renderPersonValueHtml(r.programHming)}</div>`;
+            if (r.programHming) lines += `<div class="field-line"><strong>Hming</strong><span>:</span><span class="field-val">${esc(keepTitleWithName(r.programHming))}</span></div>`;
             Object.keys(r.fields || {}).forEach(k => {
               const val = r.fields[k];
               if (!val) return;
@@ -1023,11 +1194,11 @@ function getPhotoBaseAndSrc(photoPath) {
                   const pt = part.trim();
                   const colon = pt.indexOf(":");
                   lines += colon !== -1
-                    ? `<div class="field-line"><strong>${esc(pt.slice(0, colon))}</strong><span>:</span>${renderPersonValueHtml(pt.slice(colon + 1).trim())}</div>`
-                    : `<div class="field-line"><strong>${esc(k)}</strong><span>:</span>${renderPersonValueHtml(pt)}</div>`;
+                    ? `<div class="field-line"><strong>${esc(pt.slice(0, colon))}</strong><span>:</span><span class="field-val">${esc(keepTitleWithName(pt.slice(colon + 1).trim()))}</span></div>`
+                    : `<div class="field-line"><strong>${esc(k)}</strong><span>:</span><span class="field-val">${esc(keepTitleWithName(pt))}</span></div>`;
                 });
               } else {
-                lines += `<div class="field-line"><strong>${esc(k)}</strong><span>:</span>${renderPersonValueHtml(val)}</div>`;
+                lines += `<div class="field-line"><strong>${esc(k)}</strong><span>:</span><span class="field-val">${esc(keepTitleWithName(val))}</span></div>`;
               }
             });
             detailsHtml += `
@@ -1049,12 +1220,16 @@ function getPhotoBaseAndSrc(photoPath) {
           `;
         }
 
+        const tagHtml = isCancelled
+          ? `<span class="prog-tag pcolor-cancelled">CANCELLED</span>`
+          : (colorClass && p.program ? `<span class="prog-tag ${colorClass}">${esc(p.program)}</span>` : "");
+
         row.innerHTML = `
           <button type="button" class="prog-head" onclick="this.nextElementSibling.classList.toggle('open')">
             <div>
               <div class="prog-date">${formatNiceDate(p.date)} (${esc(p.dayName)})</div>
               <div class="prog-name">
-                ${isCancelled ? `<span class="cancel-badge">CANCELLED</span>` : ""}
+                ${tagHtml}
                 <span>${esc(keepTitleWithName(title))}</span>
               </div>
             </div>
@@ -1062,9 +1237,10 @@ function getPhotoBaseAndSrc(photoPath) {
           </button>
           <div class="prog-detail">${detailsHtml}</div>
         `;
-        card.appendChild(row);
+        bodyWrap.appendChild(row);
       });
 
+      card.appendChild(bodyWrap);
       grid.appendChild(card);
     });
 
@@ -1108,6 +1284,9 @@ function getPhotoBaseAndSrc(photoPath) {
   }
 
   function jumpToCalendarDate(dateISO) {
+    const mKey = dateISO.slice(0, 7);
+    const card = document.querySelector(`.month-card[data-month="${mKey}"]`);
+    if (card) card.classList.remove("collapsed");
     const row = document.querySelector(`.prog-row[data-date="${dateISO}"]`);
     if (!row) return;
     const detail = row.querySelector(".prog-detail");
@@ -1119,7 +1298,7 @@ function getPhotoBaseAndSrc(photoPath) {
     if (!mDuty) return "";
     let out = "";
     if (mDuty.thawhlawmEnabled && (mDuty.thawhlawmGroups || []).length) {
-      out += "<div><strong>Thawhlawm Khawntu te:</strong></div>";
+      out += "<div><strong>Thawhlawm Khawn Tur Te:</strong></div>";
       mDuty.thawhlawmGroups.forEach((g, i) => {
         const names = (g || []).filter(Boolean);
         if (names.length) {
@@ -1137,8 +1316,104 @@ function getPhotoBaseAndSrc(photoPath) {
         }
       }
     });
-    if (roleRows) out += `<div class="duty-roles-grid">${roleRows}</div>`;
+    if (roleRows) {
+      out += `<div style="margin-top:6px;"><strong>Zai Hruai Tur Te:</strong></div><div class="duty-roles-grid">${roleRows}</div>`;
+    }
     return out;
+  }
+
+  /* ---------- DOWNLOAD PDF (MONTH OR FULL YEAR) ---------- */
+  function openPdfModal() {
+    if (!appData) return showToast("Calendar not loaded yet");
+    const sel = document.getElementById("pdfMonthSelect");
+    const now = new Date();
+    const defaultKey = appData.year === now.getFullYear()
+      ? `${appData.year}-${String(now.getMonth() + 1).padStart(2, "0")}`
+      : `${appData.year}-01`;
+    sel.innerHTML = MONTHS.map((m, i) => {
+      const k = `${appData.year}-${String(i + 1).padStart(2, "0")}`;
+      return `<option value="${k}" ${k === defaultKey ? "selected" : ""}>${m} ${appData.year}</option>`;
+    }).join("") + `<option value="all">Full Year (${appData.year})</option>`;
+    document.getElementById("pdfModal").classList.add("open");
+  }
+
+  function generateAndPrintPDF() {
+    if (!appData) return;
+    const val = document.getElementById("pdfMonthSelect").value;
+    const keys = val === "all"
+      ? MONTHS.map((_, i) => `${appData.year}-${String(i + 1).padStart(2, "0")}`)
+      : [val];
+    const rosterAll = (appData.rosterData && appData.rosterData.months) || {};
+
+    let html = "";
+    keys.forEach(mKey => {
+      const mIdx = Number(mKey.slice(5, 7)) - 1;
+      const mName = MONTHS[mIdx];
+      const monthProgs = appData.programList.filter(p => p.date.startsWith(mKey));
+
+      let progsHtml = "";
+      monthProgs.forEach(p => {
+        const recs = appData.records.filter(r => r.date === p.date).sort((a, b) => a.programOrder - b.programOrder);
+        const isCancelled = /^cancelled$/i.test(p.program.trim());
+        const title = isCancelled ? (p.programHming || "CANCELLED") : (p.programHming || p.program || "—");
+
+        let bodyLines = "";
+        if (isCancelled) {
+          bodyLines = `<div style="color:#b91c1c;font-weight:700;">CANCELLED${p.programHming ? " — " + esc(p.programHming) : ""}</div>`;
+        } else if (!recs.length) {
+          bodyLines = `<div style="color:#64748b;">No details entered.</div>`;
+        } else {
+          recs.forEach((r, idx) => {
+            let rows = "";
+            if (r.aHun) rows += `<strong>A Hun</strong><span>:</span><span>${esc(r.aHun)}</span>`;
+            if (r.aHmun) rows += `<strong>A Hmun</strong><span>:</span><span>${esc(r.aHmun)}</span>`;
+            if (r.program) rows += `<strong>Program</strong><span>:</span><span>${esc(r.program)}</span>`;
+            Object.keys(r.fields || {}).forEach(k => {
+              const v = r.fields[k];
+              if (!v) return;
+              if (k.toLowerCase() === "speaker/thuhriltu") {
+                v.split("|").forEach(pt => {
+                  const s = pt.trim();
+                  const c = s.indexOf(":");
+                  if (c !== -1) rows += `<strong>${esc(s.slice(0, c))}</strong><span>:</span><span>${esc(s.slice(c + 1).trim())}</span>`;
+                  else rows += `<strong>${esc(k)}</strong><span>:</span><span>${esc(s)}</span>`;
+                });
+              } else {
+                rows += `<strong>${esc(k)}</strong><span>:</span><span>${esc(v)}</span>`;
+              }
+            });
+            bodyLines += `${recs.length > 1 ? `<div style="font-weight:800;font-size:11px;margin:4px 0;">PROGRAM ${idx + 1}</div>` : ""}<div class="pdf-grid">${rows}</div>`;
+          });
+        }
+
+        progsHtml += `
+          <div class="pdf-prog-card">
+            <div class="pdf-prog-date">${formatNiceDate(p.date)} (${esc(p.dayName)})</div>
+            <div class="pdf-prog-title">${esc(title)}</div>
+            ${bodyLines}
+          </div>
+        `;
+      });
+
+      const dutyHtml = buildDutySummaryHtml(rosterAll[mKey]);
+      html += `
+        <div class="pdf-month-block">
+          <div class="pdf-header">
+            <h1>KTP LAWIPU VENG BRANCH</h1>
+            <h2>PROGRAM SHEET — ${mName} ${appData.year}</h2>
+          </div>
+          ${progsHtml || "<p>No program dates for this month.</p>"}
+          <div class="pdf-duty-box">
+            <h3>Thawhlawm Khawn Tur Te &amp; Zai Hruai Tur Te</h3>
+            ${dutyHtml || "<em>Not assigned yet.</em>"}
+          </div>
+        </div>
+      `;
+    });
+
+    document.getElementById("printArea").innerHTML = html;
+    closeModal("pdfModal");
+    setTimeout(() => window.print(), 150);
   }
 
   /* ---------- ADMIN LOGIN & SESSION ---------- */
@@ -1232,7 +1507,12 @@ function getPhotoBaseAndSrc(photoPath) {
     document.getElementById("viewCalendar").classList.toggle("show", tab === "calendar");
     document.getElementById("viewEntry").classList.toggle("show", tab === "entry");
     document.getElementById("viewRoster").classList.toggle("show", tab === "roster");
-    if (tab === "entry") initNextQueueDate();
+    if (tab === "entry") {
+      initQueueMonthDropdown();
+      initNextQueueDate();
+      attachSwipe(document.getElementById("queueSwipeCard"), () => stepQueueMonth(1), () => stepQueueMonth(-1));
+      attachSwipe(document.getElementById("dutySwipeCard"), () => stepDutySidebarMonth(1), () => stepDutySidebarMonth(-1));
+    }
     if (tab === "roster") initRosterMonths();
   }
 
@@ -1244,15 +1524,49 @@ function getPhotoBaseAndSrc(photoPath) {
     document.getElementById("viewCalendar").classList.remove("show");
     document.getElementById("viewEntry").classList.add("show");
     document.getElementById("viewRoster").classList.remove("show");
+    initQueueMonthDropdown();
     document.getElementById("entryDatePicker").value = dateISO;
     onDateChange();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  /* ---------- ADMIN ENTRY FORM & QUEUE ---------- */
+  /* ---------- ADMIN ENTRY FORM, SWIPE QUEUE & MONTH JUMP ---------- */
+  function initQueueMonthDropdown() {
+    if (!appData) return;
+    const sel = document.getElementById("queueMonthSelect");
+    if (sel.dataset.year === String(appData.year)) return;
+    sel.innerHTML = MONTHS.map((m, i) => {
+      const mKey = `${appData.year}-${String(i + 1).padStart(2, "0")}`;
+      return `<option value="${mKey}">${m} ${appData.year}</option>`;
+    }).join("");
+    sel.dataset.year = String(appData.year);
+  }
+
+  function jumpToQueueMonth(mKey) {
+    if (!appData || !mKey) return;
+    const monthItems = appData.programList.filter(p => p.date.startsWith(mKey));
+    if (monthItems.length) {
+      const nextInMonth = monthItems.find(p => !p.program && !p.programHming) || monthItems[0];
+      document.getElementById("entryDatePicker").value = nextInMonth.date;
+      onDateChange();
+    } else {
+      document.getElementById("entryDatePicker").value = `${mKey}-01`;
+      onDateChange();
+    }
+  }
+
+  function stepQueueMonth(delta) {
+    if (!appData) return;
+    const sel = document.getElementById("queueMonthSelect");
+    const idx = sel.selectedIndex;
+    const nextIdx = Math.max(0, Math.min(11, idx + delta));
+    if (nextIdx === idx) return;
+    sel.selectedIndex = nextIdx;
+    jumpToQueueMonth(sel.value);
+  }
+
   function initNextQueueDate() {
     if (!appData || !appData.programList || !appData.programList.length) {
-      document.getElementById("queueMonthTitle").textContent = `📅 AUTO-DATE QUEUE (${appData ? appData.year : ""})`;
       document.getElementById("queueProgressLabel").textContent = "Dates Processed: 0 / 0";
       document.getElementById("queueProgressFill").style.width = "0%";
       document.getElementById("queueStepper").innerHTML = `<span style="font-size:12.5px;color:var(--muted);">No dates yet. Click "+ Add Date Between" to add one.</span>`;
@@ -1293,7 +1607,8 @@ function getPhotoBaseAndSrc(photoPath) {
       : "";
 
     renderQueueBar(dateISO);
-    renderDutySidebar(dateISO.slice(0, 7));
+    activeDutySidebarMonth = dateISO.slice(0, 7);
+    renderDutySidebar(activeDutySidebarMonth);
 
     const newCount = Math.max(existing.length, 1);
     document.getElementById("slotCount").value = newCount;
@@ -1303,8 +1618,8 @@ function getPhotoBaseAndSrc(photoPath) {
 
   function renderQueueBar(activeDateISO) {
     const mKey = activeDateISO.slice(0, 7);
-    const mIdx = Number(mKey.slice(5, 7)) - 1;
-    document.getElementById("queueMonthTitle").textContent = `📅 AUTO-DATE QUEUE: ${MONTHS[mIdx]} ${appData.year}`;
+    const sel = document.getElementById("queueMonthSelect");
+    if (sel) sel.value = mKey;
 
     const monthItems = appData.programList.filter(p => p.date.startsWith(mKey));
     const skipped = new Set(appData.skippedDates || []);
@@ -1312,56 +1627,186 @@ function getPhotoBaseAndSrc(photoPath) {
     document.getElementById("queueProgressLabel").textContent = `Dates Processed: ${filledCount} / ${monthItems.length}`;
     document.getElementById("queueProgressFill").style.width = (monthItems.length ? Math.round((filledCount / monthItems.length) * 100) : 0) + "%";
 
-    document.getElementById("queueStepper").innerHTML = monthItems.map((p, idx) => {
-      const isCancelled = /^cancelled$/i.test(p.program.trim());
-      const isFilled = !isCancelled && !!(p.program || p.programHming);
-      const isActive = p.date === activeDateISO;
-      const isSkip = skipped.has(p.date);
-      const statusTxt = isActive ? "ACTIVE" : isCancelled ? "Cancelled" : isFilled ? "✓ Filled" : isSkip ? "Skipped" : "Pending";
-      return `
-        ${idx > 0 ? '<span style="color:#94a3b8;">→</span>' : ''}
-        <div class="step-item ${isActive ? 'active' : ''} ${isFilled ? 'filled' : ''} ${isCancelled ? 'cancelled' : ''}" onclick="document.getElementById('entryDatePicker').value='${esc(p.date)}';onDateChange();">
-          <div class="step-date">${formatShortDate(p.date)}</div>
-          <div class="step-sub">${statusTxt}</div>
-        </div>
-      `;
-    }).join("");
+    document.getElementById("queueStepper").innerHTML = monthItems.length
+      ? monthItems.map((p, idx) => {
+          const isCancelled = /^cancelled$/i.test(p.program.trim());
+          const isFilled = !isCancelled && !!(p.program || p.programHming);
+          const isActive = p.date === activeDateISO;
+          const isSkip = skipped.has(p.date);
+          const statusTxt = isActive ? "ACTIVE" : isCancelled ? "Cancelled" : isFilled ? "✓ Filled" : isSkip ? "Skipped" : "Pending";
+          return `
+            ${idx > 0 ? '<span style="color:#94a3b8;">→</span>' : ''}
+            <div class="step-item ${isActive ? 'active' : ''} ${isFilled ? 'filled' : ''} ${isCancelled ? 'cancelled' : ''}" onclick="document.getElementById('entryDatePicker').value='${esc(p.date)}';onDateChange();">
+              <div class="step-date">${formatShortDate(p.date)}</div>
+              <div class="step-sub">${statusTxt}</div>
+            </div>
+          `;
+        }).join("")
+      : `<span style="font-size:12.5px;color:var(--muted);">No dates in this month.</span>`;
+  }
+
+  /* ---------- EDITABLE & SWIPEABLE MONTHLY DUTY SIDEBAR ---------- */
+  function collectRosterPools() {
+    const monthsObj = (appData && appData.rosterData && appData.rosterData.months) || {};
+    const groupMap = new Map();
+    const rolePools = {};
+    getActiveDutyRoles().forEach(r => { rolePools[r] = new Set(); });
+
+    Object.keys(monthsObj).forEach(mk => {
+      const m = monthsObj[mk];
+      if (!m) return;
+      (m.thawhlawmGroups || []).forEach((g, idx) => {
+        const clean = (g || []).map(x => String(x || "").trim()).filter(Boolean);
+        if (clean.length) {
+          const sig = clean.join(" | ");
+          if (!groupMap.has(sig)) groupMap.set(sig, { label: `Group ${groupMap.size + 1}`, members: clean });
+        }
+      });
+      if (m.roles) {
+        Object.keys(m.roles).forEach(role => {
+          if (!rolePools[role]) rolePools[role] = new Set();
+          ((m.roles[role] && m.roles[role].names) || []).forEach(n => {
+            const t = String(n || "").trim();
+            if (t) rolePools[role].add(t);
+          });
+        });
+      }
+    });
+
+    return {
+      thawhlawmGroups: Array.from(groupMap.values()),
+      rolePools: rolePools
+    };
+  }
+
+  function stepDutySidebarMonth(delta) {
+    if (!appData) return;
+    const cur = activeDutySidebarMonth || `${appData.year}-01`;
+    const mIdx = Number(cur.slice(5, 7)) - 1;
+    const nextIdx = Math.max(0, Math.min(11, mIdx + delta));
+    activeDutySidebarMonth = `${appData.year}-${String(nextIdx + 1).padStart(2, "0")}`;
+    renderDutySidebar(activeDutySidebarMonth);
   }
 
   function renderDutySidebar(mKey) {
+    if (!appData || !mKey) return;
     const mIdx = Number(mKey.slice(5, 7)) - 1;
-    document.getElementById("dutySideHeading").textContent = `Monthly Rotating Duty — ${MONTHS[mIdx]} ${appData.year}`;
-    const mDuty = appData.rosterData && appData.rosterData.months && appData.rosterData.months[mKey];
-    const body = document.getElementById("dutySideBody");
-    if (!mDuty) {
-      body.innerHTML = `<div class="duty-card-title">📅 THLA TIN DUTY (${MONTHS[mIdx]} ${appData.year})</div><em style="color:var(--muted);">Not assigned yet.</em>`;
-      return;
-    }
+    document.getElementById("dutySideHeading").textContent = `${MONTHS[mIdx]} ${appData.year} Duty`;
 
-    let html = `<div class="duty-card-title">📅 THLA TIN DUTY (${MONTHS[mIdx]} ${appData.year})</div>`;
-    if (mDuty.thawhlawmEnabled && (mDuty.thawhlawmGroups || []).length) {
-      html += `<div style="margin-bottom:8px;"><strong>Thawhlawm Khawntu te:</strong>`;
-      mDuty.thawhlawmGroups.forEach((g, gi) => {
-        const list = (g || []).filter(Boolean);
-        if (list.length) {
-          if (mDuty.thawhlawmGroups.length > 1) html += `<div style="font-size:12px;color:var(--muted);margin-top:4px;">Group ${gi + 1}:</div>`;
-          list.forEach((n, ni) => { html += `<div>${ni + 1}. ${esc(n)}</div>`; });
-        }
-      });
-      html += `</div>`;
-    }
+    const pools = collectRosterPools();
+    const mDuty = (appData.rosterData && appData.rosterData.months && appData.rosterData.months[mKey]) || {
+      thawhlawmEnabled: true, thawhlawmGroups: [], roles: {}
+    };
+
+    const currentGroupNames = ((mDuty.thawhlawmGroups && mDuty.thawhlawmGroups[0]) || []).filter(Boolean);
+    const currentGroupSig = currentGroupNames.join(" | ");
+
+    let tkOptions = `<option value="">-- Select Thawhlawm Group --</option>` +
+      pools.thawhlawmGroups.map((g, idx) => {
+        const sig = g.members.join(" | ");
+        return `<option value="${esc(sig)}" ${sig === currentGroupSig ? "selected" : ""}>${g.label}: ${esc(g.members[0])}${g.members.length > 1 ? ` (+${g.members.length - 1})` : ""}</option>`;
+      }).join("");
+
+    let html = `
+      <div class="duty-side-field">
+        <label>Thawhlawm Khawn Tur Te</label>
+        <select id="sideTkSelect" onchange="updateSideTkPreview()">${tkOptions}</select>
+        <div id="sideTkPreview" class="duty-group-preview">
+          ${currentGroupNames.length ? currentGroupNames.map((n, i) => `<div>${i + 1}. ${esc(n)}</div>`).join("") : "<em>No group selected</em>"}
+        </div>
+      </div>
+      <div style="font-size:11.5px;font-weight:800;color:var(--navy);text-transform:uppercase;margin:10px 0 6px;">Zai Hruai Tur Te</div>
+    `;
+
     getActiveDutyRoles().forEach(role => {
-      const rObj = mDuty.roles && mDuty.roles[role];
-      if (rObj && rObj.enabled) {
-        const names = (rObj.names || []).filter(Boolean).join(", ");
-        if (names) html += `<div class="duty-row"><strong>${esc(role)}:</strong><span>${esc(names)}</span></div>`;
-      }
+      const rObj = (mDuty.roles && mDuty.roles[role]) || { enabled: false, names: [] };
+      const curVal = (rObj.names || []).filter(Boolean).join(", ");
+      const poolNames = Array.from(pools.rolePools[role] || []);
+      if (curVal && !poolNames.includes(curVal)) poolNames.unshift(curVal);
+
+      const opts = `<option value="">-- None --</option>` +
+        poolNames.map(n => `<option value="${esc(n)}" ${n === curVal ? "selected" : ""}>${esc(n)}</option>`).join("") +
+        `<option value="__custom__">+ Type Custom Name...</option>`;
+
+      html += `
+        <div class="duty-side-field">
+          <label>${esc(role)}</label>
+          <select class="side-role-select" data-role="${esc(role)}" onchange="onSideRoleSelectChange(this)">${opts}</select>
+          <input type="text" class="side-role-custom" data-role="${esc(role)}" style="display:none;margin-top:4px;" placeholder="Type name(s) separated by comma" />
+        </div>
+      `;
     });
-    body.innerHTML = html;
+
+    document.getElementById("dutySideBody").innerHTML = html;
+  }
+
+  function updateSideTkPreview() {
+    const val = document.getElementById("sideTkSelect").value;
+    const prev = document.getElementById("sideTkPreview");
+    if (!val) { prev.innerHTML = "<em>No group selected</em>"; return; }
+    const list = val.split(" | ");
+    prev.innerHTML = list.map((n, i) => `<div>${i + 1}. ${esc(n)}</div>`).join("");
+  }
+
+  function onSideRoleSelectChange(sel) {
+    const customInp = sel.parentElement.querySelector(".side-role-custom");
+    if (sel.value === "__custom__") {
+      customInp.style.display = "block";
+      customInp.focus();
+    } else {
+      customInp.style.display = "none";
+      customInp.value = "";
+    }
+  }
+
+  function saveSidebarDuty() {
+    if (!appData || !activeDutySidebarMonth) return;
+    const btn = document.getElementById("saveSideDutyBtn");
+    const full = appData.rosterData || { months: {} };
+    if (!full.months) full.months = {};
+    if (!Array.isArray(full.activeRoles)) full.activeRoles = getActiveDutyRoles();
+    full.memberDirectory = MEMBER_DIRECTORY;
+
+    const tkVal = document.getElementById("sideTkSelect").value;
+    const tkMembers = tkVal ? tkVal.split(" | ") : [];
+
+    const roles = {};
+    document.querySelectorAll(".side-role-select").forEach(sel => {
+      const role = sel.dataset.role;
+      let val = sel.value;
+      if (val === "__custom__") {
+        val = sel.parentElement.querySelector(".side-role-custom").value.trim();
+      }
+      const names = val ? val.split(",").map(s => s.trim()).filter(Boolean) : [];
+      roles[role] = { enabled: names.length > 0, names: names };
+    });
+
+    full.months[activeDutySidebarMonth] = {
+      thawhlawmEnabled: tkMembers.length > 0,
+      thawhlawmGroups: tkMembers.length ? [tkMembers] : [],
+      roles: roles
+    };
+
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+    callApi("saveRosterConfig", { rosterObj: full })
+      .then(data => {
+        appData = data;
+        btn.disabled = false;
+        btn.textContent = "Save Duty";
+        renderCalendar();
+        renderDutySidebar(activeDutySidebarMonth);
+        showToast(`Saved ${MONTHS[Number(activeDutySidebarMonth.slice(5, 7)) - 1]} Duty!`);
+      })
+      .catch(err => {
+        btn.disabled = false;
+        btn.textContent = "Save Duty";
+        showToast("Error: " + err.message);
+      });
   }
 
   function openRosterForActiveMonth() {
-    const mKey = (document.getElementById("entryDatePicker").value || "").slice(0, 7);
+    const mKey = activeDutySidebarMonth || (document.getElementById("entryDatePicker").value || "").slice(0, 7);
     switchAdminView("roster");
     if (mKey) {
       document.getElementById("rosterMonthSelect").value = mKey;
@@ -1380,6 +1825,8 @@ function getPhotoBaseAndSrc(photoPath) {
     document.querySelectorAll(".slot-card").forEach(card => {
       const customProg = card.querySelector(".f-prog-custom").value.trim();
       const ddProg = card.querySelector(".f-prog-dd").value.trim();
+      const venueSel = card.querySelector(".f-hmun-dd").value;
+      const venueCustom = card.querySelector(".f-hmun-custom").value.trim();
       const fields = Array.from(card.querySelectorAll(".wb-input")).map(inp => ({
         label: inp.dataset.label,
         value: inp.value.trim(),
@@ -1387,13 +1834,23 @@ function getPhotoBaseAndSrc(photoPath) {
       }));
       slots.push({
         aHun: card.querySelector(".f-hun").value.trim(),
-        aHmun: card.querySelector(".f-hmun").value.trim(),
+        aHmun: venueSel === "__other__" ? venueCustom : venueSel,
         program: customProg || ddProg,
         programHming: card.querySelector(".f-hming").value.trim(),
         fields: fields
       });
     });
     return slots;
+  }
+
+  function onVenueSelectChange(sel) {
+    const customInp = sel.parentElement.querySelector(".f-hmun-custom");
+    if (sel.value === "__other__") {
+      customInp.style.display = "block";
+      customInp.focus();
+    } else {
+      customInp.style.display = "none";
+    }
   }
 
   function onSlotCountChange() {
@@ -1463,6 +1920,11 @@ function getPhotoBaseAndSrc(photoPath) {
         COMMON_PROGRAMS.map(cp => `<option value="${esc(cp)}" ${rec && rec.program === cp ? "selected" : ""}>${esc(cp)}</option>`).join("");
       const isCustomProg = rec && rec.program && !COMMON_PROGRAMS.includes(rec.program);
 
+      const recVenue = (rec && rec.aHmun) ? rec.aHmun : "Biak In";
+      const isDefaultVenue = DEFAULT_VENUES.includes(recVenue);
+      const venueOptions = DEFAULT_VENUES.map(v => `<option value="${esc(v)}" ${recVenue === v ? "selected" : ""}>${esc(v)}</option>`).join("") +
+        `<option value="__other__" ${!isDefaultVenue ? "selected" : ""}>Other (Custom)</option>`;
+
       let wordBoxHtml = "";
       if (fromDOM && rec && Array.isArray(rec.fields)) {
         rec.fields.forEach(f => { wordBoxHtml += buildWordBoxFieldHtml(f.label, f.value, f.isCustom); });
@@ -1497,14 +1959,18 @@ function getPhotoBaseAndSrc(photoPath) {
       card.innerHTML = `
         ${count > 1 ? `<div class="slot-header"><div style="font-weight:800;color:var(--blue-btn);">Program ${i + 1}</div><button type="button" class="btn-sm btn-del" onclick="removeSlot(${i})">🗑 Remove Program ${i + 1}</button></div>` : ""}
         <div class="form-grid">
-          <div class="field-group"><label>A Hun (Time):</label><input type="text" class="f-hun" value="${esc(rec ? rec.aHun : '6:30 PM')}" /></div>
-          <div class="field-group"><label>A Hmun (Venue):</label><input type="text" class="f-hmun" value="${esc(rec ? rec.aHmun : 'Biak In')}" /></div>
+          <div class="field-group"><label>A Hun (Time):</label><input type="text" class="f-hun" value="${esc(rec && rec.aHun ? rec.aHun : '7:00 PM')}" /></div>
+          <div class="field-group">
+            <label>A Hmun (Venue):</label>
+            <select class="f-hmun-dd" onchange="onVenueSelectChange(this)">${venueOptions}</select>
+            <input type="text" class="f-hmun-custom" style="display:${isDefaultVenue ? 'none' : 'block'};margin-top:4px;" value="${esc(!isDefaultVenue ? recVenue : '')}" placeholder="Enter custom venue" />
+          </div>
           <div class="field-group"><label>Program:</label><select class="f-prog-dd">${progOptions}</select></div>
           <div class="field-group"><label>OR Custom Program:</label><input type="text" class="f-prog-custom" value="${esc(isCustomProg ? rec.program : '')}" placeholder="e.g. Joint Group Night" /></div>
         </div>
         <div class="field-group" style="margin-top:10px;">
           <label>Program Detail / Hming:</label>
-          <input type="text" class="f-hming" value="${esc(rec ? rec.programHming : '')}" placeholder="e.g. Special Program Speaker: ABC" />
+          <input type="text" class="f-hming" value="${esc(rec ? rec.programHming : '')}" placeholder="e.g. Thupuan Inkhawm - Tv. Lalduhzuala, Secretary" />
         </div>
         <div class="word-box">
           <div class="word-box-title">▤ Word Box (All Fields Optional)</div>
@@ -1803,32 +2269,22 @@ function getPhotoBaseAndSrc(photoPath) {
       : `<em style="font-size:12.5px;color:var(--muted);">No general members added yet.</em>`;
   }
 
-    function buildDirectoryRowHtml(m, group) {
-    const photoVal = m.photo || "";
-    const info = getPhotoBaseAndSrc(photoVal);
-    const thumbHtml = info
-      ? `<img class="dir-thumb" src="${esc(info.firstSrc)}" data-base="${esc(info.base)}" data-try="${info.startTry}" alt="" onerror="handleImgFallback(this, true)" />`
-      : `<img class="dir-thumb" style="visibility:hidden" alt="" />`;
-
+  function buildDirectoryRowHtml(m, group) {
     return `
       <div class="dir-row" data-group="${group}">
-        ${thumbHtml}
         <input type="text" class="dir-name" value="${esc(m.name || '')}" placeholder="Name (e.g. Pu H. Lalrinliana)" />
         <input type="text" class="dir-post" value="${esc(m.designation || '')}" placeholder="${group === 'committee' ? 'Post (e.g. Leader)' : 'Note (optional)'}" />
         <input type="text" class="dir-bial" value="${esc(m.bial || '')}" placeholder="B-1" />
-        <input type="text" class="dir-photo" value="${esc(photoVal)}" placeholder="Member Directory/..." />
         <button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">× Remove</button>
       </div>
     `;
   }
 
-
   function addDirectoryRow(group) {
     const target = document.getElementById(group === "committee" ? "committeeDirectoryList" : "memberRosterList");
     if (target.querySelector("em")) target.innerHTML = "";
-    const defaultPath = group === "committee" ? "Member Directory/Branch Committee/" : "Member Directory/Members/";
     const temp = document.createElement("div");
-    temp.innerHTML = buildDirectoryRowHtml({ name: "", designation: "", bial: "", photo: defaultPath }, group);
+    temp.innerHTML = buildDirectoryRowHtml({ name: "", designation: "", bial: "" }, group);
     target.appendChild(temp.firstElementChild);
   }
 
@@ -1841,8 +2297,7 @@ function getPhotoBaseAndSrc(photoPath) {
         group: row.dataset.group || "committee",
         name: name,
         designation: row.querySelector(".dir-post").value.trim(),
-        bial: row.querySelector(".dir-bial").value.trim(),
-        photo: row.querySelector(".dir-photo").value.trim()
+        bial: row.querySelector(".dir-bial").value.trim()
       });
     });
     return list;
@@ -1854,22 +2309,10 @@ function getPhotoBaseAndSrc(photoPath) {
     populateMemberDatalist();
     const full = appData.rosterData || { months: {} };
     if (!full.months) full.months = {};
-    if (!Array.isArray(full.activeRoles)) full.activeRoles = getActiveDutyRoles();
+    full.activeRoles = getActiveDutyRoles();
     full.memberDirectory = MEMBER_DIRECTORY;
     collectCurrentMonthRosterInto_(full);
     persistRoster_(full, "Directory & Roster saved!");
-  }
-
-  function downloadMembersJson() {
-    MEMBER_DIRECTORY = collectDirectoryFromDOM();
-    const blob = new Blob([JSON.stringify(MEMBER_DIRECTORY, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "members.json";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast("Downloaded members.json — upload into Member Directory/");
   }
 
   function renderRosterEditor() {
@@ -1890,13 +2333,19 @@ function getPhotoBaseAndSrc(photoPath) {
       </div>
     `).join("");
     tDiv.innerHTML = `
-      <label><input type="checkbox" id="tkCheck" ${store.thawhlawmEnabled ? "checked" : ""} onchange="document.getElementById('tkSub').style.display=this.checked?'block':'none'" /> Thawhlawm Khawntu Te</label>
+      <label><input type="checkbox" id="tkCheck" ${store.thawhlawmEnabled ? "checked" : ""} onchange="document.getElementById('tkSub').style.display=this.checked?'block':'none'" /> Thawhlawm Khawn Tur Te</label>
       <div class="roster-sub" id="tkSub" style="display:${store.thawhlawmEnabled ? 'block' : 'none'};">
         <div id="tkGroupsWrap">${groupsHtml}</div>
         <button type="button" class="btn" style="margin-top:8px;align-self:flex-start;" onclick="addTKGroup()">+ Add New Group</button>
       </div>
     `;
     ed.appendChild(tDiv);
+
+    // Non-tickable Section Heading: Zai Hruai Tur Te
+    const zaiHeading = document.createElement("div");
+    zaiHeading.className = "roster-subheading-banner";
+    zaiHeading.textContent = "♫ Zai Hruai Tur Te";
+    ed.appendChild(zaiHeading);
 
     getActiveDutyRoles().forEach((role, rIdx) => {
       const rState = (store.roles && store.roles[role]) || { enabled: false, names: [""] };
@@ -1977,6 +2426,7 @@ function getPhotoBaseAndSrc(photoPath) {
     const inp = document.getElementById("newRoleInput");
     const name = inp.value.trim();
     if (!name) return showToast("Type a role name first");
+    if (name.toLowerCase() === "musician") return showToast("Zai Hruai Tur Te is already the section heading");
     const active = getActiveDutyRoles();
     if (active.some(r => r.toLowerCase() === name.toLowerCase())) return showToast(`"${name}" already exists`);
     const full = appData.rosterData || { months: {} };
@@ -2013,13 +2463,13 @@ function getPhotoBaseAndSrc(photoPath) {
   function saveRoster() {
     const full = appData.rosterData || { months: {} };
     if (!full.months) full.months = {};
-    if (!Array.isArray(full.activeRoles)) full.activeRoles = getActiveDutyRoles();
+    full.activeRoles = getActiveDutyRoles();
     full.memberDirectory = MEMBER_DIRECTORY;
     collectCurrentMonthRosterInto_(full);
     persistRoster_(full, "Monthly Duty saved!");
   }
 
-  /* ---------- SHARE & DOWNLOAD ---------- */
+  /* ---------- WHATSAPP SHARE ---------- */
   function copyForWhatsApp(dateISO) {
     const recs = appData.records.filter(r => r.date === dateISO);
     if (!recs.length) return;
@@ -2051,20 +2501,6 @@ function getPhotoBaseAndSrc(photoPath) {
     document.body.removeChild(ta);
   }
 
-  function downloadCSV() {
-    if (!appData) return;
-    let csv = "Date,Ni Hming,Program,Program Hming\n";
-    appData.programList.forEach(p => {
-      csv += `"${p.date}","${p.dayName}","${p.program.replace(/"/g, '""')}","${p.programHming.replace(/"/g, '""')}"\n`;
-    });
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `KTP_Lawipu_Veng_${appData.year}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
   function formatNiceDate(iso) {
     if (!iso) return "";
@@ -2082,7 +2518,8 @@ function getPhotoBaseAndSrc(photoPath) {
     return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
-  loadMemberDirectory().then(loadData);
+  loadLocalDirectory();
+  loadData();
 </script>
 </body>
 </html>
