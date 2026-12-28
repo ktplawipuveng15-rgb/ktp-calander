@@ -530,6 +530,18 @@
       .pdf-duty-box h3 { font-size: 13px; color: #102a54; text-transform: uppercase; margin-bottom: 8px; }
     }
   </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "YOUR_ONESIGNAL_APP_ID",
+      serviceWorkerPath: "ktp-calander/push/onesignal/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/ktp-calander/push/onesignal/" },
+      notifyButton: { enable: true }
+    });
+  });
+</script>
 </head>
 <body>
 
