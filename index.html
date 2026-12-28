@@ -29,32 +29,277 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 32px; }
 
+    /* Animated Video Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #c8b272 0%, #8e7640 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #splashVideo {
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      max-height: 100vh;
+      object-fit: contain;
+    }
+    .splash-skip {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: rgba(10, 29, 61, 0.55);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .splash-status {
+      position: absolute;
+      bottom: 26px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #fff;
+      background: rgba(16, 42, 84, 0.6);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* Header + Dynamic Festival Themes */
     .topbar {
+      position: relative;
       background: linear-gradient(90deg, var(--navy-dark) 0%, var(--navy) 100%);
       color: #fff;
       border-bottom: 3px solid var(--gold);
-      padding: 14px 20px;
+      padding: 14px 18px;
+      overflow: visible;
+      transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    .topbar.theme-christmas {
+      background: linear-gradient(120deg, #0b2948 0%, #143d66 55%, #164e3f 100%);
+      border-bottom-color: #ef4444;
+    }
+    .topbar.theme-goodfriday {
+      background: linear-gradient(120deg, #1f0a1d 0%, #3b0d2c 55%, #23112b 100%);
+      border-bottom-color: #a855f7;
+    }
+    .topbar.theme-easter {
+      background: linear-gradient(120deg, #1b2f6e 0%, #3b4f99 55%, #b4832c 100%);
+      border-bottom-color: #fde047;
+    }
+    .topbar.theme-sports {
+      background: linear-gradient(120deg, #0f2d52 0%, #14532d 100%);
+      border-bottom-color: #22c55e;
+    }
+    .topbar.theme-evangelical {
+      background: linear-gradient(120deg, #1c1917 0%, #5c3d0e 55%, #854d0e 100%);
+      border-bottom-color: #facc15;
+      box-shadow: 0 4px 20px rgba(250, 204, 21, 0.38);
+    }
+
+    .topbar-deco {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
     }
     .topbar-inner {
+      position: relative;
+      z-index: 2;
       max-width: 1260px; margin: 0 auto;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    /* Floating 3D Logo (No Square Box) */
+    .logo-wrap {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     .brand-logo {
-      height: 48px; width: auto; background: #fff; border-radius: 10px;
-      padding: 2px; border: 2px solid var(--gold); object-fit: contain; flex-shrink: 0;
+      width: 50px;
+      height: 50px;
+      object-fit: contain;
+      background: transparent;
+      border: none;
+      filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 6px rgba(212, 175, 55, 0.35));
+      transition: transform 0.25s ease;
     }
+    .brand-logo:hover { transform: translateY(-2px) scale(1.04); }
     .brand-logo-fallback {
-      width: 48px; display: flex; align-items: center; justify-content: center;
-      color: var(--navy); font-weight: 900; font-size: 13px;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f5d76e, #b8860b);
+      color: var(--navy-dark); font-weight: 900; font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
     }
-    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
-    .brand p { font-size: 11.5px; color: #cbd5e1; letter-spacing: 0.6px; margin-top: 2px; }
-    .auth-pill {
-      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25);
-      padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    .santa-hat-svg {
+      display: none;
+      position: absolute;
+      top: -15px;
+      left: 5px;
+      width: 38px;
+      height: 30px;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));
+      transform: rotate(-10deg);
+      z-index: 4;
     }
-    .auth-pill:hover { background: rgba(255,255,255,0.22); }
+    .topbar.theme-christmas .santa-hat-svg { display: block; }
+
+    .brand h1 { font-size: clamp(15px, 4vw, 18px); font-weight: 800; letter-spacing: 0.3px; line-height: 1.2; }
+    .brand p { font-size: 11px; color: #cbd5e1; letter-spacing: 0.6px; margin-top: 2px; }
+
+    /* Theme Decorations inside Header */
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      width: 6px; height: 6px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 50%;
+      animation: snowFall linear infinite;
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-10px) translateX(0); opacity: 0.9; }
+      100% { transform: translateY(90px) translateX(14px); opacity: 0.1; }
+    }
+    .gf-hill-svg {
+      position: absolute;
+      right: 12px;
+      bottom: -2px;
+      height: 68px;
+      opacity: 0.38;
+    }
+    .easter-eggs-svg {
+      position: absolute;
+      right: 54px;
+      bottom: 2px;
+      height: 44px;
+      opacity: 0.65;
+    }
+
+    /* Interactive Sports Balls */
+    .sports-dock {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-right: 6px;
+    }
+    .topbar.theme-sports .sports-dock { display: flex; }
+    .sports-ball-trigger {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      width: 34px; height: 34px;
+      font-size: 18px;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      animation: gentleBounce 2.2s ease-in-out infinite;
+    }
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    #ballStage {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9000;
+      overflow: hidden;
+    }
+    .physics-ball {
+      position: absolute;
+      font-size: 34px;
+      line-height: 1;
+      user-select: none;
+      cursor: pointer;
+      pointer-events: auto;
+      filter: drop-shadow(0 5px 6px rgba(0,0,0,0.35));
+      will-change: transform;
+    }
+
+    /* Compact Profile Icon & Dropdown */
+    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; position: relative; }
+    .profile-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 16px; font-weight: 800;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .profile-btn:hover { background: rgba(255,255,255,0.24); }
+    .profile-btn.logged-in {
+      background: linear-gradient(135deg, #1d4ed8, #102a54);
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 0 2px rgba(212,175,55,0.25);
+    }
+    .profile-dropdown {
+      display: none;
+      position: absolute;
+      top: 48px;
+      right: 0;
+      width: 228px;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      padding: 12px;
+      z-index: 150;
+    }
+    .profile-dropdown.open { display: block; }
+    .profile-user-head {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .profile-user-name { font-size: 14px; font-weight: 800; color: var(--navy); }
+    .profile-user-role {
+      display: inline-block; margin-top: 3px;
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      background: #eff6ff; color: var(--blue-btn); padding: 2px 7px; border-radius: 999px;
+    }
+    .profile-theme-box { margin-bottom: 10px; }
+    .profile-theme-box label {
+      display: block; font-size: 11px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; margin-bottom: 4px;
+    }
+    .profile-theme-box select { padding: 6px 8px; font-size: 12.5px; }
+    .profile-logout-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .profile-logout-btn:hover { background: #fee2e2; }
 
     .admin-nav {
       display: none; justify-content: center; gap: 8px; padding: 10px 16px;
@@ -78,19 +323,9 @@
 
     /* Landscape PC View Suggestion Bar */
     .landscape-banner {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: #eff6ff;
-      border: 1px solid #93c5fd;
-      color: var(--navy);
-      padding: 8px 14px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-      font-size: 12.5px;
-      font-weight: 600;
+      display: none; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+      background: #eff6ff; border: 1px solid #93c5fd; color: var(--navy);
+      padding: 8px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 12.5px; font-weight: 600;
     }
     .landscape-banner.show { display: flex; }
 
@@ -104,12 +339,10 @@
       background: var(--card); border-radius: 12px; border: 1px solid var(--border);
       overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
     }
-    /* Month Status Color Coding (Automatic, no legend shown) */
     .month-head {
       width: 100%; border: none; text-align: left; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 12px 15px; background: #f8fafc; border-bottom: 1px solid var(--border);
-      transition: background 0.15s;
     }
     .month-card.status-progressing { border-color: #86efac; }
     .month-card.status-progressing .month-head { background: #ecfdf5; border-left: 5px solid #16a34a; }
@@ -149,11 +382,7 @@
     .duty-ol { margin: 3px 0 8px 18px; }
     .duty-ol li { padding: 1px 0; }
     .duty-roles-grid {
-      display: grid;
-      grid-template-columns: 92px 8px 1fr;
-      row-gap: 4px;
-      align-items: start;
-      margin-top: 6px;
+      display: grid; grid-template-columns: 92px 8px 1fr; row-gap: 4px; align-items: start; margin-top: 6px;
     }
     .duty-roles-grid strong { color: var(--navy); }
 
@@ -174,6 +403,31 @@
     .prog-row.pcolor-special { border-left: 4px solid var(--gold); background: var(--gold-bg); }
     .prog-row.pcolor-cancelled { border-left: 4px solid #dc2626; background: #fef2f2; }
 
+    /* Evangelical Week / Night Golden Glow + Goldish-Yellow Tap Highlight */
+    .prog-row.pcolor-evangelical {
+      border-left: 4px solid #eab308;
+      background: linear-gradient(135deg, #fefce8 0%, #fef08a 100%);
+      box-shadow: inset 0 0 14px rgba(234, 179, 8, 0.35), 0 0 12px rgba(250, 204, 21, 0.4);
+      animation: evangelicalPulse 2.8s ease-in-out infinite;
+    }
+    @keyframes evangelicalPulse {
+      0%, 100% { box-shadow: inset 0 0 12px rgba(234, 179, 8, 0.3), 0 0 8px rgba(250, 204, 21, 0.35); }
+      50% { box-shadow: inset 0 0 18px rgba(234, 179, 8, 0.5), 0 0 16px rgba(250, 204, 21, 0.65); }
+    }
+    .prog-row.pcolor-evangelical .prog-head {
+      -webkit-tap-highlight-color: rgba(234, 179, 8, 0.45);
+    }
+    .prog-row.pcolor-evangelical .prog-head:active,
+    .prog-row.pcolor-evangelical .prog-head:focus {
+      background: rgba(250, 204, 21, 0.32);
+      outline: none;
+    }
+    .prog-row.pcolor-evangelical .slot-box {
+      background: #fffbeb;
+      border-color: #fde047;
+    }
+    .prog-row.pcolor-evangelical .field-line strong { color: #854d0e; }
+
     .prog-tag {
       font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
       letter-spacing: 0.3px; text-transform: uppercase; color: #fff;
@@ -186,6 +440,7 @@
     .prog-tag.pcolor-thupuan { background: #4f46e5; }
     .prog-tag.pcolor-zaipawl { background: #9333ea; }
     .prog-tag.pcolor-special { background: #b45309; }
+    .prog-tag.pcolor-evangelical { background: linear-gradient(90deg, #ca8a04, #eab308); color: #fff; box-shadow: 0 0 8px rgba(234,179,8,0.6); }
     .prog-tag.pcolor-cancelled { background: #dc2626; }
 
     .prog-head {
@@ -201,13 +456,8 @@
       padding: 10px 11px; margin-top: 8px; overflow: hidden;
     }
     .field-line {
-      display: grid;
-      grid-template-columns: 82px 8px 1fr;
-      align-items: start;
-      gap: 2px;
-      margin-bottom: 6px;
-      font-size: clamp(11.5px, 3.2vw, 13px);
-      line-height: 1.4;
+      display: grid; grid-template-columns: 82px 8px 1fr; align-items: start; gap: 2px;
+      margin-bottom: 6px; font-size: clamp(11.5px, 3.2vw, 13px); line-height: 1.4;
     }
     .field-line strong { color: var(--navy); word-break: break-word; }
     .field-val { min-width: 0; overflow-wrap: break-word; word-break: break-word; }
@@ -221,20 +471,11 @@
       margin-top: 20px; background: var(--card); border: 1px solid var(--border);
       border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
     }
-    .full-cal-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px; padding: 14px 16px;
-    }
+    .full-cal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; padding: 14px 16px; }
     .full-cal-month h4 { font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
     .full-cal-item {
-      display: grid;
-      grid-template-columns: 54px 10px 1fr;
-      align-items: start;
-      font-size: clamp(11.5px, 3.1vw, 12.5px);
-      padding: 4px 4px;
-      border-radius: 6px;
-      cursor: pointer;
-      line-height: 1.4;
+      display: grid; grid-template-columns: 54px 10px 1fr; align-items: start;
+      font-size: clamp(11.5px, 3.1vw, 12.5px); padding: 4px 4px; border-radius: 6px; cursor: pointer; line-height: 1.4;
     }
     .full-cal-item:hover { background: #f1f5f9; }
     .full-cal-date { color: var(--muted); font-weight: 600; }
@@ -253,8 +494,7 @@
     /* Clean Swipeable Queue Card */
     .queue-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
-      touch-action: pan-y;
+      padding: 16px 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); touch-action: pan-y;
     }
     .queue-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
     .queue-header-stack { display: flex; flex-direction: column; gap: 8px; }
@@ -262,8 +502,7 @@
     .queue-title-label { font-size: 13.5px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.4px; }
     .queue-month-select {
       width: auto !important; padding: 5px 10px !important; font-size: 13.5px !important;
-      font-weight: 800; color: var(--navy); border-color: #93c5fd !important; background: #eff6ff !important;
-      cursor: pointer;
+      font-weight: 800; color: var(--navy); border-color: #93c5fd !important; background: #eff6ff !important; cursor: pointer;
     }
     .queue-swipe-row { display: flex; align-items: center; gap: 10px; }
     .month-nav-btn {
@@ -357,17 +596,9 @@
     .tk-group-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 12px; font-weight: 700; }
     .name-row { display: flex; align-items: center; gap: 6px; }
 
-    /* Directory Rows inside Roster Tab */
     .dir-row {
-      display: grid;
-      grid-template-columns: 1.4fr 1.2fr 0.7fr auto;
-      gap: 6px;
-      align-items: center;
-      padding: 8px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 8px;
-      background: #f8fafc;
+      display: grid; grid-template-columns: 1.4fr 1.2fr 0.7fr auto; gap: 6px; align-items: center;
+      padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #f8fafc;
     }
     @media (max-width: 640px) { .dir-row { grid-template-columns: 1fr; } }
 
@@ -379,10 +610,11 @@
     .recent-label { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 6px; }
     .recent-list { display: flex; flex-direction: column; gap: 6px; }
     .recent-chip { display: flex; align-items: stretch; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; overflow: hidden; }
-    .recent-chip-main { flex: 1; background: none; border: none; text-align: left; padding: 7px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 1px; }
+    .recent-chip-main { flex: 1; background: none; border: none; text-align: left; padding: 8px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 1px; }
+    .recent-chip-main:hover { background: #eff6ff; }
     .recent-chip-main strong { font-size: 13px; color: var(--navy); }
     .recent-chip-main span { font-size: 11.5px; color: var(--muted); }
-    .recent-chip-x { background: none; border: none; border-left: 1px solid #e2e8f0; padding: 0 10px; color: var(--muted); font-size: 16px; cursor: pointer; }
+    .recent-chip-x { background: none; border: none; border-left: 1px solid #e2e8f0; padding: 0 11px; color: var(--muted); font-size: 16px; cursor: pointer; }
 
     .del-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
     .del-option-note { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
@@ -397,44 +629,16 @@
 
     /* App Footer & Legal Modals */
     .app-footer {
-      max-width: 1260px;
-      margin: 28px auto 0;
-      padding: 18px 16px 8px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.6;
+      max-width: 1260px; margin: 28px auto 0; padding: 18px 16px 8px;
+      border-top: 1px solid var(--border); text-align: center; font-size: 12px; color: var(--muted); line-height: 1.6;
     }
     .app-footer strong { color: var(--navy); }
-    .footer-links {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      margin-top: 6px;
-      flex-wrap: wrap;
-    }
-    .footer-link-btn {
-      background: none;
-      border: none;
-      color: var(--navy);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 2px 4px;
-    }
+    .footer-links { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+    .footer-link-btn { background: none; border: none; color: var(--navy); font-size: 12px; font-weight: 700; cursor: pointer; padding: 2px 4px; }
     .footer-link-btn:hover { text-decoration: underline; }
     .info-modal-body { font-size: 13px; color: #334155; line-height: 1.6; }
     .info-modal-body p { margin-bottom: 10px; }
-    .info-meta-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin: 10px 0;
-      font-size: 12.5px;
-    }
+    .info-meta-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 12.5px; }
     .info-meta-box div { margin-bottom: 4px; }
     .info-meta-box div:last-child { margin-bottom: 0; }
     .terms-list { padding-left: 18px; margin-bottom: 10px; }
@@ -464,21 +668,76 @@
 </head>
 <body>
 
-  <header class="topbar">
+  <!-- Animated Video Splash Screen -->
+  <div id="splashScreen">
+    <button type="button" class="splash-skip" onclick="forceHideSplash()">Skip</button>
+    <video id="splashVideo" autoplay muted playsinline preload="auto">
+      <source src="splash.mp4" type="video/mp4" />
+    </video>
+    <div class="splash-status" id="splashStatus">Loading KTP Calendar...</div>
+  </div>
+
+  <!-- Interactive Bouncing Sports Ball Stage -->
+  <div id="ballStage"></div>
+
+  <header class="topbar" id="appHeader">
+    <div class="topbar-deco" id="topbarDeco"></div>
     <div class="topbar-inner">
       <div class="brand">
-        <img
-          class="brand-logo"
-          src="icon-192.png"
-          alt="KTP Logo"
-          onerror="this.outerHTML='<div class=&quot;brand-logo brand-logo-fallback&quot;>KTP</div>';"
-        />
+        <div class="logo-wrap">
+          <!-- Christmas Santa Hat SVG (auto-shown in December) -->
+          <svg class="santa-hat-svg" viewBox="0 0 64 48" aria-hidden="true">
+            <path d="M12 36 C16 14, 38 4, 54 14 C46 18, 44 26, 46 36 Z" fill="#dc2626"/>
+            <rect x="8" y="33" width="42" height="10" rx="5" fill="#ffffff"/>
+            <circle cx="55" cy="15" r="6" fill="#ffffff"/>
+          </svg>
+          <img
+            class="brand-logo"
+            src="logo.png"
+            alt="KTP Logo"
+            onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='icon-192.png';}else{this.outerHTML='<div class=&quot;brand-logo-fallback&quot;>KTP</div>';}"
+          />
+        </div>
         <div>
           <h1>KTP LAWIPU VENG BRANCH</h1>
-          <p id="headerSub">PROGRAM CALENDAR — KUM 2027</p>
+          <p id="headerSub">PROGRAM CALENDAR</p>
         </div>
       </div>
-      <button type="button" class="auth-pill" id="authBtn" onclick="openLoginOrLogout()">Admin Login</button>
+
+      <div class="header-right">
+        <!-- Interactive Sports Football Trigger (auto-shown near KTP Sports) -->
+        <div class="sports-dock" id="sportsDock">
+          <button type="button" class="sports-ball-trigger" title="Tap to kick!" onclick="spawnBouncingBall(this, '⚽')">⚽</button>
+        </div>
+
+        <!-- Compact Profile Icon & Dropdown -->
+        <button type="button" class="profile-btn" id="profileBtn" title="Admin Login" onclick="onProfileBtnClick(event)" aria-label="Account">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="profile-user-head">
+            <div class="profile-user-name" id="profileUserName">Admin</div>
+            <span class="profile-user-role">Branch Admin</span>
+          </div>
+          <div class="profile-theme-box">
+            <label for="themePreviewSelect">Theme Preview</label>
+            <select id="themePreviewSelect" onchange="onThemePreviewChange(this.value)">
+              <option value="auto">Auto (By Date / Program)</option>
+              <option value="default">Default Navy</option>
+              <option value="christmas">Christmas (Santa Hat)</option>
+              <option value="goodfriday">Good Friday (3 Crosses)</option>
+              <option value="easter">Easter (Eggs)</option>
+              <option value="sports">KTP Sports (⚽)</option>
+              <option value="evangelical">Evangelical (Gold Glow)</option>
+            </select>
+          </div>
+          <button type="button" class="profile-logout-btn" onclick="logoutAdmin()">Log Out</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -496,7 +755,6 @@
         <button type="button" class="pill-btn" onclick="openPdfModal()">⬇ Download PDF</button>
       </div>
 
-      <!-- Shown automatically only when a phone/small screen is rotated to landscape -->
       <div class="landscape-banner" id="landscapeBanner">
         <span id="landscapeBannerText">Landscape mode detected — switch to PC View?</span>
         <button type="button" class="btn-sm btn-edit" id="landscapeToggleBtn" onclick="toggleLandscapePCView()">Switch to PC View</button>
@@ -655,7 +913,7 @@
     </section>
   </div>
 
-  <!-- App Footer (Visible to both Normal Users and Admins) -->
+  <!-- App Footer -->
   <footer class="app-footer">
     <div><strong>KTP Lawipu Veng Branch — Program Calendar</strong></div>
     <div>Created in 2026 • Developed by <strong>Lalchhuanawma</strong></div>
@@ -672,7 +930,7 @@
       <h3 style="color:var(--navy);margin-bottom:8px;">About Us</h3>
       <div class="info-modal-body">
         <p>
-          The <strong>KTP Lawipu Veng Branch Program Calendar</strong> hi Programme Sub-Committee te leh Member ten awlsam taka thla tin program mahni phone ngei atang a kan en theih nan a duan a ni a, member leh Programme Sub-Committee ten tangkai taka an hman kan beisei in duhsakna kan hlan e.
+          The <strong>KTP Lawipu Veng Branch Program Calendar</strong> is a digital schedule application created to help branch members view weekly programs, monthly duties, and printable schedules easily on any device.
         </p>
         <div class="info-meta-box">
           <div><strong>App Name:</strong> KTP Program Calendar</div>
@@ -681,9 +939,7 @@
           <div><strong>Creator / Developer:</strong> Lalchhuanawma</div>
           <div><strong>Version:</strong> 1.0</div>
         </div>
-        <p style="font-size:12px;color:var(--muted);">
-          Built for non-commercial church and fellowship use.
-        </p>
+        <p style="font-size:12px;color:var(--muted);">Built for non-commercial church and fellowship use.</p>
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:12px;">
         <button type="button" class="btn btn-primary" onclick="closeModal('aboutModal')">Close</button>
@@ -734,7 +990,7 @@
     <div class="modal">
       <h3 style="color:var(--navy);margin-bottom:12px;">Admin Login</h3>
       <div id="recentAccountsWrap" class="recent-wrap" style="display:none;">
-        <div class="recent-label">Saved on this device</div>
+        <div class="recent-label">Saved on this device (Tap to Login)</div>
         <div id="recentAccountsList" class="recent-list"></div>
       </div>
       <form id="loginForm" onsubmit="submitLogin(event)" novalidate>
@@ -885,16 +1141,14 @@
     </div>
   </div>
 
-  <!-- Dedicated Print/PDF Container -->
   <div id="printArea"></div>
-
   <div class="toast" id="toast"></div>
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbzOGz4-Kf2iDFg02_OX_o2xjmkCHTUZJUR1i9rP_pSHbuR-P3ZIwXsfsJhar8PwLAHdnA/exec";
 
   const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
-  const COMMON_PROGRAMS = ["Thuhril Inkhawm","Bible Study","Rilru Sawi","Thupuan Inkhawm","Fellowship","Sports","Special Program","Zaipawl Hla Zir","KTP Day"];
+  const COMMON_PROGRAMS = ["Thuhril Inkhawm","Bible Study","Rilru Sawi","Thupuan Inkhawm","Fellowship","Sports","Evangelical Night","Evangelical Week","Special Program","Zaipawl Hla Zir","KTP Day"];
   const DEFAULT_DUTY_ROLES = ["Keyboardist","Khuangpu","Hla Hriltu","Zai Hruaitu","Cajon","Guitar","Drums","Bass Guitar","Sound Duty"];
   const DEFAULT_VENUES = ["Biak In", "Kohhran Hall"];
 
@@ -914,6 +1168,7 @@
 
   let appData = null;
   let isAdmin = false;
+  let adminDisplayName = "";
   let activeToken = "";
   let autoLoginChecked = false;
   let currentAdminTab = "calendar";
@@ -924,6 +1179,233 @@
   let deferredInstallPrompt = null;
   let landscapePCEnabled = false;
   let landscapeDismissed = false;
+  let themePreviewOverride = "auto";
+
+  /* ---------- SPLASH SCREEN + BACKGROUND SYNC ---------- */
+  let splashDataReady = false;
+  let splashVideoDone = false;
+
+  function forceHideSplash() {
+    const el = document.getElementById("splashScreen");
+    if (el) el.classList.add("hide");
+  }
+
+  function tryHideSplash() {
+    if (splashDataReady) {
+      const st = document.getElementById("splashStatus");
+      if (st) st.textContent = "Ready!";
+    }
+    if (splashDataReady && splashVideoDone) {
+      forceHideSplash();
+    }
+  }
+
+  (function initSplash() {
+    const vid = document.getElementById("splashVideo");
+    if (!vid) { splashVideoDone = true; return; }
+    vid.addEventListener("ended", () => { splashVideoDone = true; tryHideSplash(); });
+    vid.addEventListener("error", () => { splashVideoDone = true; tryHideSplash(); });
+    setTimeout(() => { splashVideoDone = true; tryHideSplash(); }, 7000);
+  })();
+
+  /* ---------- AUTOMATIC FESTIVAL & SPECIAL EVENT THEMES ---------- */
+  function getEasterDate(year) {
+    const a = year % 19;
+    const b = Math.floor(year / 100);
+    const c = year % 100;
+    const d = Math.floor(b / 4);
+    const e = b % 4;
+    const f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4);
+    const k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(year, month, day);
+  }
+
+  function isEventInActiveWindow(eventDateISO, today) {
+    if (!eventDateISO) return false;
+    const parts = eventDateISO.split("-").map(Number);
+    const ev = new Date(parts[0], parts[1] - 1, parts[2]);
+    const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (todayMid > ev) return false;
+    // Same month: active from 1st day of the month until the event ends
+    if (todayMid.getFullYear() === ev.getFullYear() && todayMid.getMonth() === ev.getMonth()) {
+      return true;
+    }
+    // Cross-month preview: active up to 7 days before the event
+    const diffDays = Math.ceil((ev - todayMid) / 86400000);
+    return diffDays >= 0 && diffDays <= 7;
+  }
+
+  function detectAutoTheme() {
+    const now = new Date();
+    const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    // 1. December -> Christmas
+    if (now.getMonth() === 11) return "christmas";
+
+    // 2. Good Friday & Easter (auto-calculated for current year)
+    const easter = getEasterDate(now.getFullYear());
+    const goodFriday = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() - 2);
+    const diffToEaster = Math.round((easter - todayMid) / 86400000);
+    const diffToGF = Math.round((goodFriday - todayMid) / 86400000);
+
+    if (diffToEaster >= -1 && diffToEaster <= 1) return "easter";
+    if (diffToGF >= 0 && diffToGF <= 6) return "goodfriday";
+
+    // 3. Program-based themes from Google Sheet (Evangelical & Sports)
+    if (appData && Array.isArray(appData.programList)) {
+      const hasEvangelical = appData.programList.some(p => {
+        if (/^cancelled$/i.test(String(p.program || "").trim())) return false;
+        const txt = (String(p.program || "") + " " + String(p.programHming || "")).toLowerCase();
+        return /evangelical|beihrual|crusade/.test(txt) && isEventInActiveWindow(p.date, now);
+      });
+      if (hasEvangelical) return "evangelical";
+
+      const hasSports = appData.programList.some(p => {
+        if (/^cancelled$/i.test(String(p.program || "").trim())) return false;
+        const txt = (String(p.program || "") + " " + String(p.programHming || "")).toLowerCase();
+        return /sport/.test(txt) && isEventInActiveWindow(p.date, now);
+      });
+      if (hasSports) return "sports";
+    }
+
+    return "default";
+  }
+
+  function applyHeaderTheme() {
+    const header = document.getElementById("appHeader");
+    const deco = document.getElementById("topbarDeco");
+    if (!header || !deco) return;
+
+    const theme = themePreviewOverride === "auto" ? detectAutoTheme() : themePreviewOverride;
+    header.classList.remove("theme-christmas", "theme-goodfriday", "theme-easter", "theme-sports", "theme-evangelical");
+    deco.innerHTML = "";
+
+    if (theme !== "default") header.classList.add("theme-" + theme);
+
+    if (theme === "christmas") {
+      let flakes = "";
+      for (let i = 0; i < 16; i++) {
+        const left = (i * 6.5 + 2) % 98;
+        const dur = (3.5 + (i % 4) * 1.1).toFixed(1);
+        const del = ((i % 5) * 0.7).toFixed(1);
+        flakes += `<span class="snowflake" style="left:${left}%;animation-duration:${dur}s;animation-delay:${del}s;"></span>`;
+      }
+      deco.innerHTML = flakes;
+    } else if (theme === "goodfriday") {
+      deco.innerHTML = `
+        <svg class="gf-hill-svg" viewBox="0 0 220 90" aria-hidden="true">
+          <path d="M0 90 Q110 22 220 90 Z" fill="#0f0514"/>
+          <rect x="107" y="10" width="6" height="44" fill="#e9d5ff"/>
+          <rect x="95" y="21" width="30" height="5" fill="#e9d5ff"/>
+          <rect x="68" y="26" width="4" height="32" fill="#d8b4fe"/>
+          <rect x="60" y="34" width="20" height="4" fill="#d8b4fe"/>
+          <rect x="148" y="26" width="4" height="32" fill="#d8b4fe"/>
+          <rect x="140" y="34" width="20" height="4" fill="#d8b4fe"/>
+        </svg>
+      `;
+    } else if (theme === "easter") {
+      deco.innerHTML = `
+        <svg class="easter-eggs-svg" viewBox="0 0 120 50" aria-hidden="true">
+          <ellipse cx="22" cy="30" rx="11" ry="15" fill="#f9a8d4"/>
+          <path d="M12 30 Q22 24 32 30" stroke="#fff" stroke-width="2" fill="none"/>
+          <ellipse cx="56" cy="26" rx="12" ry="16" fill="#93c5fd"/>
+          <path d="M45 26 L67 26" stroke="#fde047" stroke-width="2.5"/>
+          <ellipse cx="90" cy="31" rx="11" ry="15" fill="#86efac"/>
+          <circle cx="90" cy="28" r="3" fill="#fff"/>
+        </svg>
+      `;
+    }
+  }
+
+  function onThemePreviewChange(val) {
+    themePreviewOverride = val;
+    applyHeaderTheme();
+    showToast("Theme: " + val.toUpperCase());
+  }
+
+  /* ---------- INTERACTIVE BOUNCING FOOTBALL PHYSICS ---------- */
+  const activeBalls = [];
+  let ballLoopRunning = false;
+
+  function spawnBouncingBall(btnEl, emoji) {
+    const stage = document.getElementById("ballStage");
+    if (!stage) return;
+    if (activeBalls.length >= 6) {
+      const old = activeBalls.shift();
+      if (old && old.el) old.el.remove();
+    }
+    const rect = btnEl.getBoundingClientRect();
+    const el = document.createElement("div");
+    el.className = "physics-ball";
+    el.textContent = emoji || "⚽";
+    stage.appendChild(el);
+
+    const ball = {
+      el: el,
+      x: rect.left,
+      y: rect.top,
+      vx: (Math.random() > 0.5 ? 1 : -1) * (4 + Math.random() * 4),
+      vy: -(6 + Math.random() * 4),
+      rot: 0,
+      born: Date.now()
+    };
+
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      ball.vy = -(11 + Math.random() * 4);
+      ball.vx = (Math.random() - 0.5) * 14;
+      ball.born = Date.now();
+    });
+
+    activeBalls.push(ball);
+    if (!ballLoopRunning) {
+      ballLoopRunning = true;
+      requestAnimationFrame(stepBalls);
+    }
+  }
+
+  function stepBalls() {
+    const W = window.innerWidth - 38;
+    const H = window.innerHeight - 38;
+    const now = Date.now();
+
+    for (let i = activeBalls.length - 1; i >= 0; i--) {
+      const b = activeBalls[i];
+      b.vy += 0.48;
+      b.x += b.vx;
+      b.y += b.vy;
+      b.rot += b.vx * 3;
+
+      if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx) * 0.82; }
+      if (b.x > W) { b.x = W; b.vx = -Math.abs(b.vx) * 0.82; }
+      if (b.y > H) {
+        b.y = H;
+        b.vy = -Math.abs(b.vy) * 0.72;
+        b.vx *= 0.94;
+        if (Math.abs(b.vy) < 1.2) b.vy = 0;
+      }
+
+      b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0) rotate(${b.rot}deg)`;
+
+      if (now - b.born > 8500) {
+        b.el.remove();
+        activeBalls.splice(i, 1);
+      }
+    }
+
+    if (activeBalls.length > 0) {
+      requestAnimationFrame(stepBalls);
+    } else {
+      ballLoopRunning = false;
+    }
+  }
 
   /* ---------- PWA SERVICE WORKER & INSTALL BUTTON ---------- */
   if ("serviceWorker" in navigator) {
@@ -974,7 +1456,6 @@
     if (!grid || !banner) return;
 
     const isMobileLandscape = window.innerWidth > window.innerHeight && window.innerWidth <= 980 && window.innerHeight <= 560;
-
     if (isMobileLandscape) {
       if (!landscapeDismissed) banner.classList.add("show");
       if (landscapePCEnabled) {
@@ -987,7 +1468,6 @@
         btn.textContent = "Switch to PC View";
       }
     } else {
-      // Back to portrait or full desktop: reset automatically
       landscapePCEnabled = false;
       landscapeDismissed = false;
       grid.classList.remove("pc-forced");
@@ -995,16 +1475,8 @@
     }
   }
 
-  function toggleLandscapePCView() {
-    landscapePCEnabled = !landscapePCEnabled;
-    checkOrientationLayout();
-  }
-
-  function dismissLandscapeBanner() {
-    landscapeDismissed = true;
-    document.getElementById("landscapeBanner").classList.remove("show");
-  }
-
+  function toggleLandscapePCView() { landscapePCEnabled = !landscapePCEnabled; checkOrientationLayout(); }
+  function dismissLandscapeBanner() { landscapeDismissed = true; document.getElementById("landscapeBanner").classList.remove("show"); }
   window.addEventListener("resize", checkOrientationLayout);
   window.addEventListener("orientationchange", () => setTimeout(checkOrientationLayout, 120));
 
@@ -1020,6 +1492,7 @@
     const p = String(prog || "").trim();
     if (/^cancelled$/i.test(p)) return "pcolor-cancelled";
     const combined = (p + " " + String(hming || "")).toLowerCase();
+    if (/evangelical|beihrual|crusade/.test(combined)) return "pcolor-evangelical";
     if (/thuhril/.test(combined)) return "pcolor-thuhril";
     if (/fellowship/.test(combined)) return "pcolor-fellowship";
     if (/sport/.test(combined)) return "pcolor-sports";
@@ -1118,16 +1591,65 @@
     return json.result;
   }
 
+  function renderProfileButton() {
+    const btn = document.getElementById("profileBtn");
+    if (!btn) return;
+    if (isAdmin) {
+      const initial = (adminDisplayName || "A").trim().charAt(0).toUpperCase();
+      btn.classList.add("logged-in");
+      btn.title = adminDisplayName;
+      btn.innerHTML = esc(initial);
+      document.getElementById("profileUserName").textContent = adminDisplayName || "Admin";
+    } else {
+      btn.classList.remove("logged-in");
+      btn.title = "Admin Login";
+      btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+    }
+  }
+
+  function onProfileBtnClick(e) {
+    if (e) e.stopPropagation();
+    const dd = document.getElementById("profileDropdown");
+    if (isAdmin) {
+      dd.classList.toggle("open");
+    } else {
+      document.getElementById("loginError").textContent = "";
+      renderRecentAccounts();
+      document.getElementById("loginModal").classList.add("open");
+      if (!getRecentAccounts().length) document.getElementById("loginUser").focus();
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const dd = document.getElementById("profileDropdown");
+    const btn = document.getElementById("profileBtn");
+    if (dd && dd.classList.contains("open") && !dd.contains(e.target) && !btn.contains(e.target)) {
+      dd.classList.remove("open");
+    }
+  });
+
   function forceGuestState_(toastMsg) {
     activeToken = "";
+    adminDisplayName = "";
     clearToken();
     isAdmin = false;
-    document.getElementById("authBtn").textContent = "Admin Login";
-    document.getElementById("headerSub").textContent = `PROGRAM CALENDAR — KUM ${appData ? appData.year : 2027}`;
+    themePreviewOverride = "auto";
+    const sel = document.getElementById("themePreviewSelect");
+    if (sel) sel.value = "auto";
+    document.getElementById("profileDropdown").classList.remove("open");
+    document.getElementById("headerSub").textContent = "PROGRAM CALENDAR";
     document.getElementById("adminNav").classList.remove("show");
+    renderProfileButton();
+    applyHeaderTheme();
     if (appData) renderCalendar();
     switchAdminView("calendar");
     if (toastMsg) showToast(toastMsg);
+  }
+
+  function logoutAdmin() {
+    const tok = activeToken || getToken();
+    if (tok) callApi("logoutSessionToken", { token: tok }).catch(() => {});
+    forceGuestState_("Logged out");
   }
 
   function showToast(msg) {
@@ -1137,7 +1659,7 @@
     setTimeout(() => { t.style.display = "none"; }, 2800);
   }
 
-  /* ---------- DEVICE TOKEN & SAVED ACCOUNT CHIPS ---------- */
+  /* ---------- DEVICE TOKEN & 1-TAP SAVED ACCOUNTS ---------- */
   function saveToken(t) { try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {} }
   function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
   function clearToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
@@ -1149,13 +1671,14 @@
     } catch (e) { return []; }
   }
 
-  function saveRecentAccount(username, gmail) {
+  function saveRecentAccount(username, password, gmail) {
     try {
       const u = String(username || "").trim();
+      const p = String(password || "");
       const g = String(gmail || "").trim().toLowerCase();
       if (!u) return;
       const list = getRecentAccounts().filter(a => String(a.username || "").toLowerCase() !== u.toLowerCase());
-      list.unshift({ username: u, gmail: g });
+      list.unshift({ username: u, password: p, gmail: g });
       localStorage.setItem(RECENT_ACCOUNTS_KEY, JSON.stringify(list.slice(0, MAX_RECENT_ACCOUNTS)));
     } catch (e) {}
   }
@@ -1183,7 +1706,7 @@
       <div class="recent-chip">
         <button type="button" class="recent-chip-main" onclick="useRecentAccount(${i})">
           <strong>${esc(acc.username)}</strong>
-          <span>${acc.gmail ? esc(acc.gmail) : "Basic Admin"}</span>
+          <span>${acc.gmail ? esc(acc.gmail) : "Basic Admin"}${acc.password ? " • 1-Tap Login" : ""}</span>
         </button>
         <button type="button" class="recent-chip-x" title="Remove" onclick="removeRecentAccount(${i})">×</button>
       </div>
@@ -1194,9 +1717,15 @@
     const acc = getRecentAccounts()[idx];
     if (!acc) return;
     document.getElementById("loginUser").value = acc.username || "";
+    document.getElementById("loginPass").value = acc.password || "";
     document.getElementById("loginGmail").value = acc.gmail || "";
+    document.getElementById("rememberMe").checked = true;
     document.getElementById("loginError").textContent = "";
-    document.getElementById("loginPass").focus();
+    if (acc.username && acc.password) {
+      submitLogin();
+    } else {
+      document.getElementById("loginPass").focus();
+    }
   }
 
   /* ---------- LOAD DATA ---------- */
@@ -1214,10 +1743,11 @@
       }
 
       document.getElementById("headerSub").textContent = isAdmin
-        ? `PROGRAM CALENDAR — ADMIN PORTAL (${appData.year})`
-        : `PROGRAM CALENDAR — KUM ${appData.year}`;
+        ? "PROGRAM CALENDAR — ADMIN PORTAL"
+        : "PROGRAM CALENDAR";
       initQueueMonthDropdown();
       renderCalendar();
+      applyHeaderTheme();
       checkOrientationLayout();
       if (isAdmin && currentAdminTab === "entry") {
         const curDate = document.getElementById("entryDatePicker").value;
@@ -1230,10 +1760,14 @@
         autoLoginChecked = true;
         tryAutoLogin();
       }
+      splashDataReady = true;
+      tryHideSplash();
     } catch (err) {
       document.getElementById("calendarGrid").innerHTML =
         `<p style="grid-column:1/-1;text-align:center;padding:30px;color:#b91c1c;font-weight:600;">Could not load calendar: ${esc(err.message)}</p>`;
       showToast("Error: " + err.message);
+      splashDataReady = true;
+      tryHideSplash();
     }
   }
 
@@ -1546,9 +2080,10 @@
   /* ---------- ADMIN LOGIN & SESSION ---------- */
   function applyAdminUI(label) {
     isAdmin = true;
-    document.getElementById("authBtn").textContent = "Logged in: " + label + " • Log Out";
-    document.getElementById("headerSub").textContent = `PROGRAM CALENDAR — ADMIN PORTAL (${appData ? appData.year : 2027})`;
+    adminDisplayName = label || "Admin";
+    document.getElementById("headerSub").textContent = "PROGRAM CALENDAR — ADMIN PORTAL";
     document.getElementById("adminNav").classList.add("show");
+    renderProfileButton();
     if (appData) renderCalendar();
   }
 
@@ -1566,19 +2101,6 @@
         }
       })
       .catch(() => {});
-  }
-
-  function openLoginOrLogout() {
-    if (isAdmin) {
-      const tok = activeToken || getToken();
-      if (tok) callApi("logoutSessionToken", { token: tok }).catch(() => {});
-      forceGuestState_("Logged out");
-    } else {
-      document.getElementById("loginError").textContent = "";
-      renderRecentAccounts();
-      document.getElementById("loginModal").classList.add("open");
-      if (!getRecentAccounts().length) document.getElementById("loginUser").focus();
-    }
   }
 
   function submitLogin(e) {
@@ -1604,9 +2126,9 @@
         btn.textContent = "Login";
         if (res && res.ok) {
           activeToken = res.token || "";
-          if (remember && activeToken) {
-            saveToken(activeToken);
-            saveRecentAccount(res.user, res.gmail !== undefined ? res.gmail : g);
+          if (remember) {
+            if (activeToken) saveToken(activeToken);
+            saveRecentAccount(u, p, res.gmail !== undefined ? res.gmail : g);
           } else {
             clearToken();
           }
@@ -1704,7 +2226,6 @@
       renderSlotForms([], false);
       return;
     }
-
     const skipped = new Set(appData.skippedDates || []);
     const nextItem = appData.programList.find(p => !p.program && !p.programHming && !skipped.has(p.date)) || appData.programList[0];
     document.getElementById("entryDatePicker").value = nextItem.date;
@@ -1951,9 +2472,7 @@
       });
   }
 
-  function openRosterForActiveMonth() {
-    switchAdminView("roster");
-  }
+  function openRosterForActiveMonth() { switchAdminView("roster"); }
 
   function getBaseFields() {
     if (appData && appData.entryFields && appData.entryFields.length) return appData.entryFields;
@@ -1986,12 +2505,8 @@
 
   function onVenueSelectChange(sel) {
     const customInp = sel.parentElement.querySelector(".f-hmun-custom");
-    if (sel.value === "__other__") {
-      customInp.style.display = "block";
-      customInp.focus();
-    } else {
-      customInp.style.display = "none";
-    }
+    if (sel.value === "__other__") { customInp.style.display = "block"; customInp.focus(); }
+    else { customInp.style.display = "none"; }
   }
 
   function onSlotCountChange() {
@@ -2195,6 +2710,7 @@
         btn.textContent = "Ok to Upload";
         closeModal("finalModal");
         renderCalendar();
+        applyHeaderTheme();
         if (wasFilled) {
           document.getElementById("entryDatePicker").value = savedDate;
           onDateChange();
@@ -2242,6 +2758,7 @@
         appData = res.data;
         closeModal("addDateModal");
         renderCalendar();
+        applyHeaderTheme();
         if (openNow) {
           document.getElementById("entryDatePicker").value = dateISO;
           onDateChange();
@@ -2278,6 +2795,7 @@
         ["delBtnCancel", "delBtnClear", "delBtnDelete"].forEach(id => { document.getElementById(id).disabled = false; });
         closeModal("deleteModal");
         renderCalendar();
+        applyHeaderTheme();
         if (currentAdminTab === "entry") {
           if (mode === "delete_row") initNextQueueDate();
           else { document.getElementById("entryDatePicker").value = targetDate; onDateChange(); }
@@ -2634,6 +3152,7 @@
   }
 
   loadLocalDirectory();
+  applyHeaderTheme();
   loadData();
 </script>
 </body>
