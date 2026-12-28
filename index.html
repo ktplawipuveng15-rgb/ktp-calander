@@ -13,186 +13,81 @@
   <meta name="apple-mobile-web-app-title" content="KTP Calendar" />
   <style>
     :root {
-      --navy: #102a54;
-      --navy-dark: #0a1d3d;
-      --gold: #d4af37;
-      --bg: #eef2f6;
-      --card: #ffffff;
-      --border: #dce3ec;
-      --text: #1e293b;
-      --muted: #64748b;
-      --blue-btn: #1d4ed8;
-      --green: #15803d;
-      --red: #b91c1c;
-      --gold-bg: #fef9e7;
+      --navy: #102a54; --navy-dark: #0a1d3d; --gold: #d4af37; --bg: #eef2f6;
+      --card: #ffffff; --border: #dce3ec; --text: #1e293b; --muted: #64748b;
+      --blue-btn: #1d4ed8; --green: #15803d; --red: #b91c1c; --gold-bg: #fef9e7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 32px; }
 
-    /* Animated Video Splash Screen */
-    #splashScreen {
-      position: fixed; inset: 0; z-index: 9999;
-      background: radial-gradient(circle at center, #c8b272 0%, #8e7640 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
+    #splashScreen { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at center, #c8b272 0%, #8e7640 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.45s ease, visibility 0.45s ease; }
     #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     #splashVideo { width: 100%; max-width: 720px; height: auto; max-height: 100vh; object-fit: contain; }
-    .splash-skip {
-      position: absolute; top: 18px; right: 18px;
-      background: rgba(10, 29, 61, 0.55); color: #fff;
-      border: 1px solid rgba(255,255,255,0.35); padding: 6px 14px;
-      border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .splash-status {
-      position: absolute; bottom: 26px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
-      color: #fff; background: rgba(16, 42, 84, 0.6); padding: 6px 14px; border-radius: 999px;
-    }
+    .splash-skip { position: absolute; top: 18px; right: 18px; background: rgba(10, 29, 61, 0.55); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .splash-status { position: absolute; bottom: 26px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: #fff; background: rgba(16, 42, 84, 0.6); padding: 6px 14px; border-radius: 999px; }
 
-    /* Header + Dynamic Festival Themes */
-    .topbar {
-      position: relative;
-      background: linear-gradient(90deg, var(--navy-dark) 0%, var(--navy) 100%);
-      color: #fff; border-bottom: 3px solid var(--gold); padding: 14px 18px;
-      overflow: visible; transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
-    }
+    .topbar { position: relative; background: linear-gradient(90deg, var(--navy-dark) 0%, var(--navy) 100%); color: #fff; border-bottom: 3px solid var(--gold); padding: 14px 18px; overflow: visible; transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease; }
     .topbar.theme-christmas { background: linear-gradient(120deg, #0b2948 0%, #143d66 55%, #164e3f 100%); border-bottom-color: #ef4444; }
     .topbar.theme-goodfriday { background: linear-gradient(120deg, #1f0a1d 0%, #3b0d2c 55%, #23112b 100%); border-bottom-color: #a855f7; }
     .topbar.theme-easter { background: linear-gradient(120deg, #1b2f6e 0%, #3b4f99 55%, #b4832c 100%); border-bottom-color: #fde047; }
     .topbar.theme-sports { background: linear-gradient(120deg, #0f2d52 0%, #14532d 100%); border-bottom-color: #22c55e; }
-    .topbar.theme-evangelical {
-      background: linear-gradient(120deg, #1c1917 0%, #5c3d0e 55%, #854d0e 100%);
-      border-bottom-color: #facc15; box-shadow: 0 4px 20px rgba(250, 204, 21, 0.38);
-    }
+    .topbar.theme-evangelical { background: linear-gradient(120deg, #1c1917 0%, #5c3d0e 55%, #854d0e 100%); border-bottom-color: #facc15; box-shadow: 0 4px 20px rgba(250, 204, 21, 0.38); }
     .topbar-deco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-    .topbar-inner {
-      position: relative; z-index: 2; max-width: 1260px; margin: 0 auto;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    }
+    .topbar-inner { position: relative; z-index: 2; max-width: 1260px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .logo-wrap { position: relative; width: 52px; height: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-    .brand-logo {
-      width: 50px; height: 50px; object-fit: contain; background: transparent; border: none;
-      filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 6px rgba(212, 175, 55, 0.35));
-      transition: transform 0.25s ease;
-    }
+    .brand-logo { width: 50px; height: 50px; object-fit: contain; background: transparent; border: none; filter: drop-shadow(0 5px 7px rgba(0,0,0,0.48)) drop-shadow(0 0 6px rgba(212,175,55,0.35)); transition: transform 0.25s ease; }
     .brand-logo:hover { transform: translateY(-2px) scale(1.04); }
-    .brand-logo-fallback {
-      width: 48px; height: 48px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #f5d76e, #b8860b);
-      color: var(--navy-dark); font-weight: 900; font-size: 13px;
-      display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.4);
-    }
-    .santa-hat-svg {
-      display: none; position: absolute; top: -15px; left: 5px; width: 38px; height: 30px;
-      pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45)); transform: rotate(-10deg); z-index: 4;
-    }
+    .brand-logo-fallback { width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #f5d76e, #b8860b); color: var(--navy-dark); font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
+    .santa-hat-svg { display: none; position: absolute; top: -15px; left: 5px; width: 38px; height: 30px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45)); transform: rotate(-10deg); z-index: 4; }
     .topbar.theme-christmas .santa-hat-svg { display: block; }
     .brand h1 { font-size: clamp(15px, 4vw, 18px); font-weight: 800; letter-spacing: 0.3px; line-height: 1.2; }
     .brand p { font-size: 11px; color: #cbd5e1; letter-spacing: 0.6px; margin-top: 2px; }
 
-    .snowflake {
-      position: absolute; top: -10px; width: 6px; height: 6px;
-      background: rgba(255,255,255,0.85); border-radius: 50%; animation: snowFall linear infinite;
-    }
-    @keyframes snowFall {
-      0% { transform: translateY(-10px) translateX(0); opacity: 0.9; }
-      100% { transform: translateY(90px) translateX(14px); opacity: 0.1; }
-    }
+    .snowflake { position: absolute; top: -10px; width: 6px; height: 6px; background: rgba(255,255,255,0.85); border-radius: 50%; animation: snowFall linear infinite; }
+    @keyframes snowFall { 0% { transform: translateY(-10px) translateX(0); opacity: 0.9; } 100% { transform: translateY(90px) translateX(14px); opacity: 0.1; } }
     .gf-hill-svg { position: absolute; right: 12px; bottom: -2px; height: 68px; opacity: 0.38; }
     .easter-eggs-svg { position: absolute; right: 54px; bottom: 2px; height: 44px; opacity: 0.65; }
 
-    /* Interactive Sports Balls */
     .sports-dock { display: none; align-items: center; gap: 6px; }
     .topbar.theme-sports .sports-dock { display: flex; }
-    .sports-ball-trigger {
-      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 50%; width: 34px; height: 34px; font-size: 18px;
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-      animation: gentleBounce 2.2s ease-in-out infinite;
-    }
+    .sports-ball-trigger { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; width: 34px; height: 34px; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; animation: gentleBounce 2.2s ease-in-out infinite; }
     @keyframes gentleBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     #ballStage { position: fixed; inset: 0; pointer-events: none; z-index: 9000; overflow: hidden; }
-    .physics-ball {
-      position: absolute; font-size: 34px; line-height: 1; user-select: none; cursor: pointer;
-      pointer-events: auto; filter: drop-shadow(0 5px 6px rgba(0,0,0,0.35)); will-change: transform;
-    }
+    .physics-ball { position: absolute; font-size: 34px; line-height: 1; user-select: none; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 5px 6px rgba(0,0,0,0.35)); will-change: transform; }
 
-    /* Header Right: Inbox Badge + Compact Profile Icon */
     .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; position: relative; }
-    .inbox-btn {
-      display: none; position: relative; width: 40px; height: 40px; border-radius: 50%;
-      background: rgba(255,255,255,0.14); color: #fff; border: 1.5px solid rgba(255,255,255,0.35);
-      align-items: center; justify-content: center; cursor: pointer; font-size: 17px;
-    }
+    .inbox-btn { display: none; position: relative; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.14); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); align-items: center; justify-content: center; cursor: pointer; font-size: 17px; }
     .inbox-btn.show { display: inline-flex; }
-    .inbox-badge {
-      position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px;
-      border-radius: 999px; background: #ef4444; color: #fff; font-size: 10.5px; font-weight: 800;
-      display: none; align-items: center; justify-content: center; border: 2px solid var(--navy-dark);
-    }
+    .inbox-badge { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 10.5px; font-weight: 800; display: none; align-items: center; justify-content: center; border: 2px solid var(--navy-dark); }
     .inbox-badge.show { display: inline-flex; }
 
-    .profile-btn {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: rgba(255,255,255,0.14); color: #fff; border: 1.5px solid rgba(255,255,255,0.35);
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-      font-size: 16px; font-weight: 800; transition: background 0.15s;
-    }
+    .profile-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.14); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; font-weight: 800; transition: background 0.15s; }
     .profile-btn:hover { background: rgba(255,255,255,0.24); }
-    .profile-btn.logged-in {
-      background: linear-gradient(135deg, #1d4ed8, #102a54);
-      border: 2px solid var(--gold); box-shadow: 0 0 0 2px rgba(212,175,55,0.25);
-    }
-    .profile-dropdown {
-      display: none; position: absolute; top: 48px; right: 0; width: 236px;
-      background: #fff; color: var(--text); border: 1px solid var(--border);
-      border-radius: 12px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22); padding: 12px; z-index: 150;
-    }
+    .profile-btn.logged-in { background: linear-gradient(135deg, #1d4ed8, #102a54); border: 2px solid var(--gold); box-shadow: 0 0 0 2px rgba(212,175,55,0.25); }
+    .profile-dropdown { display: none; position: absolute; top: 48px; right: 0; width: 236px; background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 28px rgba(15,23,42,0.22); padding: 12px; z-index: 150; }
     .profile-dropdown.open { display: block; }
     .profile-user-head { padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
     .profile-user-name { font-size: 14px; font-weight: 800; color: var(--navy); }
-    .profile-user-role {
-      display: inline-block; margin-top: 3px; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
-      background: #eff6ff; color: var(--blue-btn); padding: 2px 7px; border-radius: 999px;
-    }
+    .profile-user-role { display: inline-block; margin-top: 3px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; background: #eff6ff; color: var(--blue-btn); padding: 2px 7px; border-radius: 999px; }
     .profile-theme-box { margin-bottom: 10px; }
     .profile-theme-box label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
     .profile-theme-box select { padding: 6px 8px; font-size: 12.5px; }
-    .profile-logout-btn {
-      width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #fca5a5;
-      background: #fef2f2; color: var(--red); font-size: 13px; font-weight: 700; cursor: pointer;
-    }
+    .profile-logout-btn { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #fca5a5; background: #fef2f2; color: var(--red); font-size: 13px; font-weight: 700; cursor: pointer; }
 
-    .admin-nav {
-      display: none; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 10px 16px;
-      background: #e2e8f0; border-bottom: 1px solid #cbd5e1;
-    }
+    .admin-nav { display: none; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: #e2e8f0; border-bottom: 1px solid #cbd5e1; }
     .admin-nav.show { display: flex; }
-    .nav-btn {
-      background: #fff; color: var(--navy); border: 1px solid #cbd5e1;
-      padding: 7px 15px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
+    .nav-btn { background: #fff; color: var(--navy); border: 1px solid #cbd5e1; padding: 7px 15px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .nav-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
     .wrap { max-width: 1260px; margin: 18px auto; padding: 0 16px; }
     .cal-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-bottom: 14px; }
-    .pill-btn {
-      background: #fff; color: var(--text); border: 1px solid var(--border);
-      padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
-    }
+    .pill-btn { background: #fff; color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .pill-install { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .year-badge-pill {
-      background: var(--navy); color: #fff; padding: 6px 14px; border-radius: 999px;
-      font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px;
-    }
+    .year-badge-pill { background: var(--navy); color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.4px; }
     .year-badge-pill.archive { background: #475569; }
 
-    .landscape-banner {
-      display: none; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
-      background: #eff6ff; border: 1px solid #93c5fd; color: var(--navy);
-      padding: 8px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 12.5px; font-weight: 600;
-    }
+    .landscape-banner { display: none; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; background: #eff6ff; border: 1px solid #93c5fd; color: var(--navy); padding: 8px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 12.5px; font-weight: 600; }
     .landscape-banner.show { display: flex; }
 
     .calendar-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
@@ -201,15 +96,8 @@
     @media (max-width: 980px) { .calendar-grid.auto-mode { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 640px) { .calendar-grid.auto-mode { grid-template-columns: 1fr; } }
 
-    .month-card {
-      background: var(--card); border-radius: 12px; border: 1px solid var(--border);
-      overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
-    }
-    .month-head {
-      width: 100%; border: none; text-align: left; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 12px 15px; background: #f8fafc; border-bottom: 1px solid var(--border);
-    }
+    .month-card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+    .month-head { width: 100%; border: none; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 15px; background: #f8fafc; border-bottom: 1px solid var(--border); }
     .month-card.status-progressing { border-color: #86efac; }
     .month-card.status-progressing .month-head { background: #ecfdf5; border-left: 5px solid #16a34a; }
     .month-card.status-progressing .month-title { color: #166534; }
@@ -236,10 +124,7 @@
     .day-badge { background: var(--navy); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
 
     .duty-bar { background: #eff6ff; border-bottom: 1px solid #dbeafe; }
-    .duty-toggle {
-      width: 100%; background: none; border: none; padding: 9px 15px; text-align: left;
-      font-size: 12.5px; font-weight: 700; color: var(--navy); display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
-    }
+    .duty-toggle { width: 100%; background: none; border: none; padding: 9px 15px; text-align: left; font-size: 12.5px; font-weight: 700; color: var(--navy); display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
     .duty-body { display: none; padding: 0 15px 12px; font-size: 12.5px; line-height: 1.55; color: #334155; }
     .duty-body.open { display: block; }
     .duty-ol { margin: 3px 0 8px 18px; }
@@ -250,30 +135,15 @@
     .prog-row:last-child { border-bottom: none; }
     .prog-row.pcolor-thuhril { border-left: 4px solid #16a34a; background: #f0fdf4; }
     .prog-row.pcolor-fellowship { border-left: 4px solid #eab308; background: #fefce8; }
-    .prog-row.pcolor-sports {
-      border-left: 4px solid transparent;
-      border-image: linear-gradient(180deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6) 1;
-      background: linear-gradient(90deg, rgba(239,68,68,0.04), rgba(59,130,246,0.04), rgba(16,185,129,0.04));
-    }
+    .prog-row.pcolor-sports { border-left: 4px solid transparent; border-image: linear-gradient(180deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6) 1; background: linear-gradient(90deg, rgba(239,68,68,0.04), rgba(59,130,246,0.04), rgba(16,185,129,0.04)); }
     .prog-row.pcolor-bible { border-left: 4px solid #2563eb; background: #eff6ff; }
     .prog-row.pcolor-rilru { border-left: 4px solid #0d9488; background: #f0fdfa; }
     .prog-row.pcolor-thupuan { border-left: 4px solid #4f46e5; background: #eef2ff; }
     .prog-row.pcolor-zaipawl { border-left: 4px solid #9333ea; background: #faf5ff; }
     .prog-row.pcolor-special { border-left: 4px solid var(--gold); background: var(--gold-bg); }
     .prog-row.pcolor-cancelled { border-left: 4px solid #dc2626; background: #fef2f2; }
-    .prog-row.pcolor-evangelical {
-      border-left: 4px solid #eab308;
-      background: linear-gradient(135deg, #fefce8 0%, #fef08a 100%);
-      box-shadow: inset 0 0 14px rgba(234, 179, 8, 0.35), 0 0 12px rgba(250, 204, 21, 0.4);
-      animation: evangelicalPulse 2.8s ease-in-out infinite;
-    }
-    @keyframes evangelicalPulse {
-      0%, 100% { box-shadow: inset 0 0 12px rgba(234, 179, 8, 0.3), 0 0 8px rgba(250, 204, 21, 0.35); }
-      50% { box-shadow: inset 0 0 18px rgba(234, 179, 8, 0.5), 0 0 16px rgba(250, 204, 21, 0.65); }
-    }
-    .prog-row.pcolor-evangelical .prog-head { -webkit-tap-highlight-color: rgba(234, 179, 8, 0.45); }
-    .prog-row.pcolor-evangelical .prog-head:active,
-    .prog-row.pcolor-evangelical .prog-head:focus { background: rgba(250, 204, 21, 0.32); outline: none; }
+    .prog-row.pcolor-evangelical { border-left: 4px solid #eab308; background: linear-gradient(135deg, #fefce8 0%, #fef08a 100%); box-shadow: inset 0 0 14px rgba(234,179,8,0.35), 0 0 12px rgba(250,204,21,0.4); animation: evangelicalPulse 2.8s ease-in-out infinite; }
+    @keyframes evangelicalPulse { 0%, 100% { box-shadow: inset 0 0 12px rgba(234,179,8,0.3), 0 0 8px rgba(250,204,21,0.35); } 50% { box-shadow: inset 0 0 18px rgba(234,179,8,0.5), 0 0 16px rgba(250,204,21,0.65); } }
     .prog-row.pcolor-evangelical .slot-box { background: #fffbeb; border-color: #fde047; }
     .prog-row.pcolor-evangelical .field-line strong { color: #854d0e; }
 
@@ -289,43 +159,26 @@
     .prog-tag.pcolor-evangelical { background: linear-gradient(90deg, #ca8a04, #eab308); color: #fff; box-shadow: 0 0 8px rgba(234,179,8,0.6); }
     .prog-tag.pcolor-cancelled { background: #dc2626; }
 
-    .prog-head {
-      width: 100%; background: none; border: none; padding: 11px 15px; text-align: left;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
-    }
+    .prog-head { width: 100%; background: none; border: none; padding: 11px 15px; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
     .prog-date { font-size: 12px; color: var(--muted); }
     .prog-name { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .prog-detail { display: none; padding: 0 15px 13px; font-size: 13px; color: #334155; }
     .prog-detail.open { display: block; }
     .slot-box { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; margin-top: 8px; overflow: hidden; }
-    .field-line {
-      display: grid; grid-template-columns: 82px 8px 1fr; align-items: start; gap: 2px;
-      margin-bottom: 6px; font-size: clamp(11.5px, 3.2vw, 13px); line-height: 1.4;
-    }
+    .field-line { display: grid; grid-template-columns: 82px 8px 1fr; align-items: start; gap: 2px; margin-bottom: 6px; font-size: clamp(11.5px, 3.2vw, 13px); line-height: 1.4; }
     .field-line strong { color: var(--navy); word-break: break-word; }
     .field-val { min-width: 0; overflow-wrap: break-word; word-break: break-word; }
     .wa-btn { margin-top: 8px; background: #16a34a; color: #fff; border: none; padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
-    /* Bottom Full Calendar Overview & Year Switcher Bar */
-    .full-cal-card {
-      margin-top: 20px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
-    }
+    .full-cal-card { margin-top: 20px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
     .full-cal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; padding: 14px 16px; }
     .full-cal-month h4 { font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
-    .full-cal-item {
-      display: grid; grid-template-columns: 54px 10px 1fr; align-items: start;
-      font-size: clamp(11.5px, 3.1vw, 12.5px); padding: 4px; border-radius: 6px; cursor: pointer; line-height: 1.4;
-    }
+    .full-cal-item { display: grid; grid-template-columns: 54px 10px 1fr; align-items: start; font-size: clamp(11.5px, 3.1vw, 12.5px); padding: 4px; border-radius: 6px; cursor: pointer; line-height: 1.4; }
     .full-cal-item:hover { background: #f1f5f9; }
     .full-cal-date, .full-cal-colon { color: var(--muted); font-weight: 600; }
     .full-cal-title { min-width: 0; overflow-wrap: break-word; }
 
-    .year-nav-footer {
-      display: flex; justify-content: center; flex-wrap: wrap; gap: 10px;
-      margin-top: 18px;
-    }
-
+    .year-nav-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
     .admin-row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; padding-top: 8px; border-top: 1px dashed #cbd5e1; }
     .btn-sm { padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: var(--navy); }
     .btn-edit { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
@@ -334,28 +187,15 @@
     .view-section { display: none; }
     .view-section.show { display: block; }
 
-    .queue-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); touch-action: pan-y;
-    }
+    .queue-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); touch-action: pan-y; }
     .queue-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
     .queue-header-stack { display: flex; flex-direction: column; gap: 8px; }
     .queue-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .queue-title-label { font-size: 13.5px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.4px; }
-    .queue-month-select {
-      width: auto !important; padding: 5px 10px !important; font-size: 13.5px !important;
-      font-weight: 800; color: var(--navy); border-color: #93c5fd !important; background: #eff6ff !important; cursor: pointer;
-    }
-    .next-year-chk-label {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700;
-      color: var(--navy); background: #f8fafc; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 8px; cursor: pointer;
-    }
+    .queue-month-select { width: auto !important; padding: 5px 10px !important; font-size: 13.5px !important; font-weight: 800; color: var(--navy); border-color: #93c5fd !important; background: #eff6ff !important; cursor: pointer; }
+    .next-year-chk-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--navy); background: #f8fafc; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 8px; cursor: pointer; }
     .queue-swipe-row { display: flex; align-items: center; gap: 10px; }
-    .month-nav-btn {
-      width: 30px; height: 28px; border-radius: 7px; border: 1px solid #cbd5e1;
-      background: #f8fafc; color: var(--navy); font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
-    }
+    .month-nav-btn { width: 30px; height: 28px; border-radius: 7px; border: 1px solid #cbd5e1; background: #f8fafc; color: var(--navy); font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
     .swipe-hint { font-size: 12px; color: var(--muted); font-weight: 600; }
     .queue-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .queue-body { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
@@ -377,10 +217,7 @@
 
     .section-heading { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
     .white-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); margin-bottom: 18px; }
-    .role-notice {
-      background: #fffbeb; border: 1px solid #fde047; color: #854d0e;
-      padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; margin-bottom: 14px;
-    }
+    .role-notice { background: #fffbeb; border: 1px solid #fde047; color: #854d0e; padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; margin-bottom: 14px; }
 
     .date-banner { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; margin: 12px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .edit-status { font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; margin-left: 6px; }
@@ -388,16 +225,32 @@
 
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
-    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; position: relative; }
     .field-group label { font-size: 12.5px; font-weight: 700; color: #334155; }
     .wb-label-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .wb-clear-btn { background: none; border: none; color: #64748b; font-size: 11.5px; font-weight: 700; cursor: pointer; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
     .wb-clear-btn:hover { background: #fee2e2; color: var(--red); }
     .wb-tag-extra { font-size: 10.5px; font-weight: 600; color: var(--blue-btn); }
 
-    input[type="text"], input[type="email"], input[type="password"], input[type="date"], select, textarea {
-      width: 100%; padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13.5px; background: #fff;
+    input[type="text"], input[type="email"], input[type="password"], input[type="date"], select, textarea { width: 100%; padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13.5px; background: #fff; }
+
+    /* Vertical Live-Search Suggestion Dropdown */
+    .ac-wrap { position: relative; width: 100%; }
+    .ac-list {
+      display: none; position: absolute; left: 0; right: 0; top: calc(100% + 2px);
+      background: #fff; border: 1px solid #93c5fd; border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18); max-height: 215px;
+      overflow-y: auto; z-index: 80;
     }
+    .ac-list.open { display: block; }
+    .ac-item {
+      padding: 9px 11px; cursor: pointer; border-bottom: 1px solid #f1f5f9;
+      display: flex; flex-direction: column; gap: 2px; text-align: left;
+    }
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover, .ac-item:active { background: #eff6ff; }
+    .ac-name { font-size: 13.5px; font-weight: 700; color: var(--navy); }
+    .ac-sub { font-size: 11px; color: var(--muted); }
 
     .word-box { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 14px; background: #fafcff; }
     .word-box-title { font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
@@ -423,13 +276,9 @@
     .duty-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12.5px; flex-wrap: wrap; }
     .link-btn { background: none; border: none; color: var(--blue-btn); font-weight: 700; cursor: pointer; font-size: 12.5px; }
 
-    /* Roster, Inbox & Users Panels */
     .roster-panel { max-width: 860px; margin: 0 auto; }
     .roster-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; }
-    .roster-subheading-banner {
-      font-size: 13px; font-weight: 800; color: var(--navy); text-transform: uppercase;
-      letter-spacing: 0.4px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 12px; margin: 14px 0 10px;
-    }
+    .roster-subheading-banner { font-size: 13px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.4px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 12px; margin: 14px 0 10px; }
     .roster-role { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff; }
     .roster-role-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .roster-role label { font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; }
@@ -437,10 +286,7 @@
     .tk-group-box { border: 1px dashed #cbd5e1; padding: 8px; border-radius: 8px; margin-top: 6px; }
     .tk-group-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 12px; font-weight: 700; }
     .name-row { display: flex; align-items: center; gap: 6px; }
-    .dir-row {
-      display: grid; grid-template-columns: 1.4fr 1.2fr 0.7fr auto; gap: 6px; align-items: center;
-      padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #f8fafc;
-    }
+    .dir-row { display: grid; grid-template-columns: 1.4fr 1.2fr 0.7fr auto; gap: 6px; align-items: center; padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #f8fafc; }
     @media (max-width: 640px) { .dir-row { grid-template-columns: 1fr; } }
 
     .inbox-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fff; }
@@ -453,10 +299,7 @@
     .status-pill.approved { background: #dcfce7; color: #166534; }
     .status-pill.denied { background: #fee2e2; color: #991b1b; }
 
-    .user-row {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      padding: 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; background: #f8fafc;
-    }
+    .user-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; background: #f8fafc; }
     .user-row.pending-user { background: #fffbeb; border-color: #fde047; }
 
     .del-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
@@ -473,8 +316,6 @@
     .legal-scroll { padding: 16px 20px; overflow-y: auto; font-size: 13px; color: #334155; line-height: 1.6; }
     .legal-scroll h4 { color: var(--navy); font-size: 13.5px; margin: 14px 0 6px; font-weight: 800; }
     .legal-scroll p { margin-bottom: 8px; }
-    .legal-scroll ul, .legal-scroll ol { padding-left: 20px; margin-bottom: 10px; }
-    .legal-scroll li { margin-bottom: 5px; }
     .legal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; background: #f8fafc; }
 
     .auth-tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #f1f5f9; padding: 4px; border-radius: 8px; }
@@ -483,22 +324,13 @@
 
     .modal .pass-wrap { position: relative; display: flex; align-items: center; }
     .modal .pass-wrap input { padding-right: 40px; }
-    .pass-toggle-btn {
-      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-      background: none; border: none; color: var(--muted); cursor: pointer;
-      width: 30px; height: 30px; display: inline-flex; align-items: center;
-      justify-content: center; border-radius: 6px; padding: 0;
-    }
+    .pass-toggle-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; padding: 0; }
     .pass-toggle-btn:hover { background: #f1f5f9; color: var(--navy); }
 
     .arrange-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; font-size: 13px; gap: 8px; }
-    .arrange-slot-title { font-size: 12px; font-weight: 800; color: var(--blue-btn); margin: 8px 0 4px; text-transform: uppercase; }
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; display: none; z-index: 120; max-width: 90vw; text-align: center; }
 
-    .app-footer {
-      max-width: 1260px; margin: 28px auto 0; padding: 18px 16px 8px;
-      border-top: 1px solid var(--border); text-align: center; font-size: 12px; color: var(--muted); line-height: 1.6;
-    }
+    .app-footer { max-width: 1260px; margin: 28px auto 0; padding: 18px 16px 8px; border-top: 1px solid var(--border); text-align: center; font-size: 12px; color: var(--muted); line-height: 1.6; }
     .app-footer strong { color: var(--navy); }
     .footer-links { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
     .footer-link-btn { background: none; border: none; color: var(--navy); font-size: 12px; font-weight: 700; cursor: pointer; padding: 2px 4px; }
@@ -509,7 +341,6 @@
     .info-meta-box div { margin-bottom: 4px; }
     .info-meta-box div:last-child { margin-bottom: 0; }
 
-    /* Dedicated Clean Print / PDF View */
     #printArea { display: none; }
     @media print {
       @page { size: A4; margin: 14mm; }
@@ -519,43 +350,63 @@
       .pdf-month-block { page-break-after: always; }
       .pdf-month-block:last-child { page-break-after: auto; }
       .pdf-header { text-align: center; border-bottom: 2px solid #102a54; padding-bottom: 8px; margin-bottom: 14px; }
-      .pdf-header h1 { font-size: 17px; color: #102a54; letter-spacing: 0.4px; }
+      .pdf-header h1 { font-size: 17px; color: #102a54; }
       .pdf-header h2 { font-size: 13.5px; color: #334155; margin-top: 3px; }
       .pdf-prog-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; break-inside: avoid; }
       .pdf-prog-date { font-size: 12.5px; font-weight: 800; color: #102a54; margin-bottom: 4px; }
       .pdf-prog-title { font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
       .pdf-grid { display: grid; grid-template-columns: 145px 10px 1fr; row-gap: 3px; }
-      .pdf-grid strong { color: #1e293b; }
       .pdf-duty-box { margin-top: 14px; border: 1.5px solid #102a54; border-radius: 8px; padding: 12px 14px; background: #f8fafc; break-inside: avoid; }
       .pdf-duty-box h3 { font-size: 13px; color: #102a54; text-transform: uppercase; margin-bottom: 8px; }
     }
   </style>
-   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
+  <!-- OneSignal Web Push (Merged with sw.js) -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.init({
         appId: "f79a0545-61f9-411f-b93b-2db5371cdf01",
-        serviceWorkerPath: "ktp-calander/push/onesignal/OneSignalSDKWorker.js",
-        serviceWorkerParam: { scope: "/ktp-calander/push/onesignal/" },
-        notifyButton: { enable: true }
+        serviceWorkerPath: "ktp-calander/sw.js",
+        serviceWorkerParam: { scope: "/ktp-calander/" },
+        notifyButton: { enable: false }
       });
-    });
-  </script>
 
+      setTimeout(() => {
+        const supported = OneSignal.Notifications.isPushSupported();
+        const alreadyGranted = OneSignal.Notifications.permission;
+        const dismissed = localStorage.getItem("ktp_notif_dismissed") === "1";
+        if (supported && !alreadyGranted && !dismissed) {
+          const modal = document.getElementById("notifPromptModal");
+          if (modal) modal.classList.add("open");
+        }
+      }, 2500);
+    });
+
+    function acceptNotifPrompt() {
+      const modal = document.getElementById("notifPromptModal");
+      if (modal) modal.classList.remove("open");
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.Notifications.requestPermission();
+      });
+    }
+
+    function declineNotifPrompt() {
+      localStorage.setItem("ktp_notif_dismissed", "1");
+      const modal = document.getElementById("notifPromptModal");
+      if (modal) modal.classList.remove("open");
+    }
+  </script>
 </head>
 <body>
 
-  <!-- Animated Video Splash Screen -->
   <div id="splashScreen">
     <button type="button" class="splash-skip" onclick="forceHideSplash()">Skip</button>
-    <video id="splashVideo" autoplay muted playsinline preload="auto">
-      <source src="splash.mp4" type="video/mp4" />
-    </video>
+    <video id="splashVideo" autoplay muted playsinline preload="auto"><source src="splash.mp4" type="video/mp4" /></video>
     <div class="splash-status" id="splashStatus">Loading KTP Calendar...</div>
   </div>
 
-  <!-- Interactive Bouncing Sports Ball Stage -->
   <div id="ballStage"></div>
 
   <header class="topbar" id="appHeader">
@@ -568,12 +419,7 @@
             <rect x="8" y="33" width="42" height="10" rx="5" fill="#ffffff"/>
             <circle cx="55" cy="15" r="6" fill="#ffffff"/>
           </svg>
-          <img
-            class="brand-logo"
-            src="logo.png"
-            alt="KTP Logo"
-            onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='icon-192.png';}else{this.outerHTML='<div class=&quot;brand-logo-fallback&quot;>KTP</div>';}"
-          />
+          <img class="brand-logo" src="logo.png" alt="KTP Logo" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='icon-192.png';}else{this.outerHTML='<div class=&quot;brand-logo-fallback&quot;>KTP</div>';}" />
         </div>
         <div>
           <h1>KTP LAWIPU VENG BRANCH</h1>
@@ -585,19 +431,12 @@
         <div class="sports-dock" id="sportsDock">
           <button type="button" class="sports-ball-trigger" title="Tap to kick!" onclick="spawnBouncingBall(this, '⚽')">⚽</button>
         </div>
-
         <button type="button" class="inbox-btn" id="inboxHeaderBtn" title="Approval Inbox" onclick="switchAdminView('inbox')">
-          ✉
-          <span class="inbox-badge" id="inboxBadge">0</span>
+          ✉ <span class="inbox-badge" id="inboxBadge">0</span>
         </button>
-
         <button type="button" class="profile-btn" id="profileBtn" title="Admin Login" onclick="onProfileBtnClick(event)" aria-label="Account">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </button>
-
         <div class="profile-dropdown" id="profileDropdown">
           <div class="profile-user-head">
             <div class="profile-user-name" id="profileUserName">Admin</div>
@@ -638,25 +477,18 @@
         <button type="button" class="pill-btn pill-install" id="installBtn" style="display:none;" onclick="handleInstallClick()">📲 Install App</button>
         <button type="button" class="pill-btn" onclick="openPdfModal()">⬇ Download PDF</button>
       </div>
-
       <div class="landscape-banner" id="landscapeBanner">
         <span id="landscapeBannerText">Landscape mode detected — switch to PC View?</span>
         <button type="button" class="btn-sm btn-edit" id="landscapeToggleBtn" onclick="toggleLandscapePCView()">Switch to PC View</button>
         <button type="button" class="btn-sm" onclick="dismissLandscapeBanner()">Dismiss</button>
       </div>
-
       <div class="calendar-grid auto-mode" id="calendarGrid">
         <p style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b;">Loading KTP Program Calendar...</p>
       </div>
-
       <div class="full-cal-card" id="fullCalOverview" style="display:none;">
-        <div class="month-head" style="cursor:default;">
-          <div class="month-title" id="fullCalTitle">2027 FULL PROGRAM CALENDAR</div>
-          <span class="day-badge">Overview</span>
-        </div>
+        <div class="month-head" style="cursor:default;"><div class="month-title" id="fullCalTitle">2027 FULL PROGRAM CALENDAR</div><span class="day-badge">Overview</span></div>
         <div class="full-cal-grid" id="fullCalGrid"></div>
       </div>
-
       <div class="year-nav-footer" id="yearNavFooter"></div>
     </section>
 
@@ -665,7 +497,6 @@
       <div class="role-notice" id="adminRoleNotice" style="display:none;">
         You are logged in as <strong>Admin</strong>. You can draft and edit programs here, and clicking <strong>Submit for Approval</strong> will send them to the Program Secretary / Developer Inbox.
       </div>
-
       <div class="queue-card" id="queueSwipeCard">
         <div class="queue-top">
           <div class="queue-header-stack">
@@ -703,25 +534,16 @@
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <label style="font-size:13px;font-weight:700;">Program Awm Zat:</label>
               <select id="slotCount" style="width:auto;" onchange="onSlotCountChange()">
-                <option value="1">1</option><option value="2">2</option><option value="3">3</option>
-                <option value="4">4</option><option value="5">5</option><option value="6">6</option>
-                <option value="7">7</option><option value="8">8</option><option value="9">9</option>
-                <option value="10">10</option>
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+                <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
               </select>
               <span style="font-size:12px;color:var(--muted);">(1 to 10 stacked programs on this date)</span>
             </div>
-
             <div class="date-banner">
-              <div>
-                <strong id="activeDateLabel" style="font-size:14px;color:var(--navy);">📅 Select Date</strong>
-                <span id="activeDateStatus"></span>
-              </div>
+              <div><strong id="activeDateLabel" style="font-size:14px;color:var(--navy);">📅 Select Date</strong><span id="activeDateStatus"></span></div>
               <input type="date" id="entryDatePicker" style="width:auto;" onchange="onDateChange()" />
             </div>
-
-            <datalist id="memberDirectoryList"></datalist>
             <div id="slotsContainer"></div>
-
             <div class="action-bar">
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn" id="skipBtn" onclick="skipCurrentDate()">⇄ Skip This Date</button>
@@ -743,12 +565,8 @@
             </div>
           </div>
           <div class="white-card">
-            <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
-              Pick from Master Roster dropdowns or swipe ← / → to schedule other months.
-            </div>
-            <div class="duty-card-inner" id="dutySideBody">
-              <em style="color:var(--muted);">Loading monthly duty...</em>
-            </div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Pick from Master Roster dropdowns or swipe ← / → to schedule other months.</div>
+            <div class="duty-card-inner" id="dutySideBody"><em style="color:var(--muted);">Loading monthly duty...</em></div>
             <div class="duty-footer">
               <button type="button" class="btn btn-primary" style="padding:6px 12px;font-size:12px;" id="saveSideDutyBtn" onclick="saveSidebarDuty()">Save Duty</button>
               <button type="button" class="link-btn" onclick="switchAdminView('roster')">✎ Master Roster</button>
@@ -776,6 +594,7 @@
 
         <div class="white-card">
           <div class="section-heading">2. Office Bearers &amp; Branch Committee Members</div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Names auto-add <strong>Tv.</strong> / <strong>Nl.</strong> on save unless you write Pu / Pi / Upa / T. Upa. Bial is optional.</p>
           <div id="committeeDirectoryList"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
             <button type="button" class="btn btn-sm btn-edit" onclick="addDirectoryRow('committee')">+ Add OB / Committee Member</button>
@@ -785,6 +604,7 @@
 
         <div class="white-card">
           <div class="section-heading">3. Member Roster</div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Add roles like <em>Tantu, Bible Chhiar Rual Hruaitu</em> in the middle box to filter suggestions. Bial is optional.</p>
           <div id="memberRosterList"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
             <button type="button" class="btn btn-sm btn-edit" onclick="addDirectoryRow('member')">+ Add Member</button>
@@ -815,16 +635,13 @@
             <div class="section-heading" style="margin-bottom:0;">Developer — User &amp; Rank Management</div>
             <button type="button" class="btn btn-sm" onclick="loadAllUsers()">↻ Refresh Users</button>
           </div>
-          <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
-            Approve new admin signups and change ranks anytime (e.g., promote the incoming Program Secretary and demote the outgoing one to Admin).
-          </p>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Approve new admin signups and change ranks anytime.</p>
           <div id="usersList"><em style="color:var(--muted);">Loading users...</em></div>
         </div>
       </div>
     </section>
   </div>
 
-  <!-- App Footer -->
   <footer class="app-footer">
     <div><strong>KTP Lawipu Veng Branch — Program Calendar</strong></div>
     <div>Created in 2026 • Active from 2027 • Developed by <strong>Lalchhuanawma</strong></div>
@@ -837,7 +654,7 @@
     </div>
   </footer>
 
-  <!-- About Us Modal -->
+  <!-- Modals -->
   <div class="modal-bg" id="aboutModal">
     <div class="modal">
       <h3 style="color:var(--navy);margin-bottom:8px;">About Us</h3>
@@ -848,94 +665,46 @@
           <div><strong>Organization:</strong> Kristian Thalai Pawl, Lawipu Veng Branch</div>
           <div><strong>Year Created:</strong> 2026 (Active from 2027)</div>
           <div><strong>Creator / Developer:</strong> Lalchhuanawma</div>
-          <div><strong>Version:</strong> 2.1 (Firebase)</div>
         </div>
-        <p style="font-size:12px;color:var(--muted);">Built for non-commercial church and fellowship use.</p>
       </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:12px;">
-        <button type="button" class="btn btn-primary" onclick="closeModal('aboutModal')">Close</button>
-      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;"><button type="button" class="btn btn-primary" onclick="closeModal('aboutModal')">Close</button></div>
     </div>
   </div>
 
-  <!-- Terms & Conditions Modal -->
   <div class="modal-bg" id="termsModal">
     <div class="modal modal-legal">
-      <div class="legal-head">
-        <h3>KTP Program Calendar — Terms &amp; Conditions</h3>
-        <button type="button" class="legal-close-x" onclick="closeModal('termsModal')" aria-label="Close">×</button>
-      </div>
+      <div class="legal-head"><h3>KTP Program Calendar — Terms &amp; Conditions</h3><button type="button" class="legal-close-x" onclick="closeModal('termsModal')">×</button></div>
       <div class="legal-scroll">
-        <div class="info-meta-box">
-          <div><strong>Version:</strong> 1.0</div>
-          <div><strong>Effective date:</strong> [Date of adoption and publication]</div>
-          <div><strong>Developer and copyright owner:</strong> Lalchhuanawma</div>
-          <div><strong>Email:</strong> lalchhuanawmachhuana@gmail.com</div>
-          <div><strong>Contact:</strong> 9774460946</div>
-          <div><strong>Address:</strong> Lawipu Veng, Aizawl, Mizoram, India</div>
-        </div>
-        <h4>1. Introduction and status</h4>
-        <p>KTP Program Calendar ("the App") is an application independently developed by Lalchhuanawma ("the Developer") for organizing and displaying programs and schedules of KTP Lawipu Veng Branch ("the Branch"). The App was developed voluntarily and is provided free of charge, subject to these Terms and Conditions.</p>
-        <h4>2. Acceptance &amp; Purpose</h4>
-        <p>By downloading, installing, accessing, or using the App, users acknowledge these Terms. The App displays programs, assigned duties, and shareable program sheets, and does not replace official decisions issued by the Branch Committee.</p>
-        <h4>3. Ownership &amp; Restrictions</h4>
-        <p>The Developer retains ownership of the original source code and design. Without prior written consent, no person or organization may sell, commercially license, rebrand, or redistribute the App or its source code for another organization.</p>
-        <h4>4. Administrator Access &amp; Security</h4>
-        <p>Only persons authorized by the Branch may use administrative functions. Administrators must protect their credentials and enter accurate, authorized program information.</p>
-        <h4>5. Disclaimer &amp; Governing Law</h4>
-        <p>The App is provided free of charge as an organizational aid. Official Branch Committee announcements take precedence in case of conflict. These Terms are governed by the laws of India.</p>
+        <div class="info-meta-box"><div><strong>Developer:</strong> Lalchhuanawma • lalchhuanawmachhuana@gmail.com • 9774460946</div><div><strong>Address:</strong> Lawipu Veng, Aizawl, Mizoram, India</div></div>
+        <h4>1. Status &amp; Free Use</h4><p>Independently developed by Lalchhuanawma and provided free of charge to KTP Lawipu Veng Branch for internal scheduling. Ownership of the original source code remains with the Developer.</p>
+        <h4>2. Restrictions</h4><p>No person or organization may sell, commercially license, rebrand, or redistribute the App or source code without prior written consent.</p>
+        <h4>3. Accuracy &amp; Governing Law</h4><p>Official Branch Committee announcements take precedence in case of conflict. Governed by the laws of India.</p>
       </div>
-      <div class="legal-foot">
-        <button type="button" class="btn btn-primary" onclick="closeModal('termsModal')">I Understand</button>
-      </div>
+      <div class="legal-foot"><button type="button" class="btn btn-primary" onclick="closeModal('termsModal')">I Understand</button></div>
     </div>
   </div>
 
-  <!-- Privacy Policy Modal -->
   <div class="modal-bg" id="privacyModal">
     <div class="modal modal-legal">
-      <div class="legal-head">
-        <h3>KTP Program Calendar — Privacy Policy</h3>
-        <button type="button" class="legal-close-x" onclick="closeModal('privacyModal')" aria-label="Close">×</button>
-      </div>
+      <div class="legal-head"><h3>KTP Program Calendar — Privacy Policy</h3><button type="button" class="legal-close-x" onclick="closeModal('privacyModal')">×</button></div>
       <div class="legal-scroll">
-        <div class="info-meta-box">
-          <div><strong>Version:</strong> 1.0</div>
-          <div><strong>Developer:</strong> Lalchhuanawma</div>
-          <div><strong>Email:</strong> lalchhuanawmachhuana@gmail.com</div>
-          <div><strong>Phone:</strong> 9774460946</div>
-          <div><strong>Address:</strong> Lawipu Veng, Aizawl, Mizoram, India</div>
-        </div>
-        <h4>1. Information Handled</h4>
-        <p>The App displays Branch program dates, venues, participant names, and assigned duties. Ordinary members do not need an account. Authorized administrators sign in with username/email and password via Firebase Authentication.</p>
-        <h4>2. Data Storage &amp; 1-Year Rolling Archive</h4>
-        <p>Program schedules and rosters are stored in Google Firebase Cloud Firestore, and static app files are hosted on GitHub Pages. To minimize data retention, schedules older than the previous calendar year are automatically removed.</p>
-        <h4>3. Correction &amp; Removal Requests</h4>
-        <p>Any member may request correction or removal of their name or personal details by contacting the Developer or Branch representative using the contact information above.</p>
+        <div class="info-meta-box"><div><strong>Developer:</strong> Lalchhuanawma • lalchhuanawmachhuana@gmail.com • 9774460946</div></div>
+        <h4>1. Data Handled</h4><p>Displays Branch program dates, venues, participant names, and assigned duties. Ordinary members do not need an account. Admins sign in via Firebase Authentication.</p>
+        <h4>2. Storage &amp; Notifications</h4><p>Schedules are stored in Google Firebase Firestore. Optional push notifications are delivered via OneSignal. Schedules older than the previous calendar year are automatically removed.</p>
+        <h4>3. Correction &amp; Removal</h4><p>Members may request correction or removal of their details by contacting the Developer or Branch representative.</p>
       </div>
-      <div class="legal-foot">
-        <button type="button" class="btn btn-primary" onclick="closeModal('privacyModal')">Close</button>
-      </div>
+      <div class="legal-foot"><button type="button" class="btn btn-primary" onclick="closeModal('privacyModal')">Close</button></div>
     </div>
   </div>
 
-  <!-- Download PDF Modal -->
   <div class="modal-bg" id="pdfModal">
     <div class="modal">
       <h3 style="color:var(--navy);margin-bottom:6px;">Download Program PDF</h3>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Generates a clean A4 program sheet for the selected month or full year.</p>
-      <div class="field-group" style="margin-bottom:14px;">
-        <label for="pdfMonthSelect">Select Month to Download</label>
-        <select id="pdfMonthSelect"></select>
-      </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" class="btn" onclick="closeModal('pdfModal')">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="generateAndPrintPDF()">⬇ Save / Print PDF</button>
-      </div>
+      <div class="field-group" style="margin-bottom:14px;"><label for="pdfMonthSelect">Select Month to Download</label><select id="pdfMonthSelect"></select></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal('pdfModal')">Cancel</button><button type="button" class="btn btn-primary" onclick="generateAndPrintPDF()">⬇ Save / Print PDF</button></div>
     </div>
   </div>
 
-  <!-- Admin Login / Request Access Modal -->
   <div class="modal-bg" id="loginModal">
     <div class="modal">
       <div class="auth-tabs">
@@ -943,36 +712,23 @@
         <button type="button" class="auth-tab" id="authTabSignup" onclick="setAuthMode('signup')">Request Admin Access</button>
       </div>
       <form id="loginForm" onsubmit="submitAuth(event)" novalidate>
-        <div class="field-group" id="signupNameWrap" style="display:none;margin-bottom:10px;">
-          <label for="authName">Full Name</label>
-          <input type="text" id="authName" placeholder="Enter your full name" />
-        </div>
-        <div class="field-group" style="margin-bottom:10px;">
-          <label for="authEmail">Username or Gmail</label>
-          <input type="text" id="authEmail" autocomplete="username" placeholder="e.g. Lalchhuanawma or you@gmail.com" />
-        </div>
+        <div class="field-group" id="signupNameWrap" style="display:none;margin-bottom:10px;"><label for="authName">Full Name</label><input type="text" id="authName" placeholder="Enter your full name" /></div>
+        <div class="field-group" style="margin-bottom:10px;"><label for="authEmail">Username or Gmail</label><input type="text" id="authEmail" autocomplete="username" placeholder="e.g. Lalchhuanawma or you@gmail.com" /></div>
         <div class="field-group" style="margin-bottom:10px;">
           <label for="authPass">Password</label>
           <div class="pass-wrap">
             <input type="password" id="authPass" autocomplete="current-password" placeholder="Minimum 6 characters" />
             <button type="button" class="pass-toggle-btn" id="togglePassBtn" onclick="togglePasswordVisibility()" aria-label="Show password" title="Show password">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
             </button>
           </div>
         </div>
         <div id="loginError" style="color:var(--red);font-size:12.5px;font-weight:600;min-height:18px;margin-bottom:8px;"></div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;">
-          <button type="button" class="btn" onclick="closeModal('loginModal')">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Sign In</button>
-        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal('loginModal')">Cancel</button><button type="submit" class="btn btn-primary" id="loginSubmitBtn">Sign In</button></div>
       </form>
     </div>
   </div>
 
-  <!-- FINAL? Confirmation Popup -->
   <div class="modal-bg" id="finalModal">
     <div class="modal">
       <h3 style="color:var(--navy);margin-bottom:6px;" id="finalModalTitle">FINAL?</h3>
@@ -986,70 +742,49 @@
     </div>
   </div>
 
-  <!-- Delete / Cancel Date Modal -->
   <div class="modal-bg" id="deleteModal">
     <div class="modal">
       <h3 style="color:var(--red);margin-bottom:6px;">Delete or Cancel Date</h3>
       <p style="font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:10px;" id="delDateTitle"></p>
-      <div class="field-group" style="margin-bottom:4px;">
-        <label for="delCancelReason">Cancellation Reason <span style="font-weight:400;color:var(--muted);">(Optional)</span></label>
-        <input type="text" id="delCancelReason" placeholder="e.g. Cancelled — Heavy Rain / Holiday" />
-      </div>
+      <div class="field-group" style="margin-bottom:4px;"><label for="delCancelReason">Cancellation Reason (Optional)</label><input type="text" id="delCancelReason" placeholder="e.g. Cancelled — Heavy Rain" /></div>
       <div class="del-actions">
-        <div>
-          <button type="button" class="btn btn-amber" style="width:100%;" id="delBtnCancel" onclick="confirmDeleteDate('cancel')">Mark as Cancelled</button>
-          <div class="del-option-note">Keeps date visible with a CANCELLED badge.</div>
-        </div>
-        <div>
-          <button type="button" class="btn" style="width:100%;" id="delBtnClear" onclick="confirmDeleteDate('clear_only')">Clear Program Only (Keep Date)</button>
-          <div class="del-option-note">Leaves the date blank to fill later.</div>
-        </div>
-        <div>
-          <button type="button" class="btn btn-danger" style="width:100%;" id="delBtnDelete" onclick="confirmDeleteDate('delete_row')">Delete Date Completely</button>
-          <div class="del-option-note">Removes this date from the year schedule.</div>
-        </div>
+        <div><button type="button" class="btn btn-amber" style="width:100%;" onclick="confirmDeleteDate('cancel')">Mark as Cancelled</button></div>
+        <div><button type="button" class="btn" style="width:100%;" onclick="confirmDeleteDate('clear_only')">Clear Program Only (Keep Date)</button></div>
+        <div><button type="button" class="btn btn-danger" style="width:100%;" onclick="confirmDeleteDate('delete_row')">Delete Date Completely</button></div>
       </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
-        <button type="button" class="btn" onclick="closeModal('deleteModal')">Close</button>
-      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;"><button type="button" class="btn" onclick="closeModal('deleteModal')">Close</button></div>
     </div>
   </div>
 
-  <!-- Add Date Between Modal -->
   <div class="modal-bg" id="addDateModal">
     <div class="modal">
       <h3 style="color:var(--navy);margin-bottom:6px;">Add Date Between Dates</h3>
-      <div class="field-group" style="margin-bottom:10px;">
-        <label for="addDateInput">Date to Insert</label>
-        <input type="date" id="addDateInput" />
-      </div>
-      <div class="field-group" style="margin-bottom:10px;">
-        <label for="addDateProg">Program (Optional)</label>
-        <input type="text" id="addDateProg" placeholder="e.g. Special Program / Fellowship" />
-      </div>
-      <div class="field-group" style="margin-bottom:10px;">
-        <label for="addDateDetail">Program Hming / Detail (Optional)</label>
-        <input type="text" id="addDateDetail" placeholder="e.g. Youth Week Night" />
-      </div>
+      <div class="field-group" style="margin-bottom:10px;"><label for="addDateInput">Date to Insert</label><input type="date" id="addDateInput" /></div>
+      <div class="field-group" style="margin-bottom:10px;"><label for="addDateProg">Program (Optional)</label><input type="text" id="addDateProg" placeholder="e.g. Special Program" /></div>
+      <div class="field-group" style="margin-bottom:10px;"><label for="addDateDetail">Program Hming (Optional)</label><input type="text" id="addDateDetail" placeholder="e.g. Youth Week Night" /></div>
       <div id="addDateError" style="color:var(--red);font-size:12.5px;font-weight:600;min-height:18px;margin-bottom:8px;"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button type="button" class="btn" onclick="closeModal('addDateModal')">Cancel</button>
-        <button type="submit" class="btn btn-primary" id="btnInsertDate" onclick="submitAddDate()">Insert Date</button>
-      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal('addDateModal')">Cancel</button><button type="button" class="btn btn-primary" onclick="submitAddDate()">Insert Date</button></div>
     </div>
   </div>
 
-  <!-- iPhone Install Guide Modal -->
   <div class="modal-bg" id="iosInstallModal">
     <div class="modal">
       <h3 style="color:var(--navy);margin-bottom:10px;">Install on iPhone / iPad</h3>
-      <ol class="install-steps">
-        <li>Open this page in <strong>Safari</strong>.</li>
-        <li>Tap the <strong>Share</strong> button (square with arrow pointing up).</li>
-        <li>Tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li>
-      </ol>
-      <div style="display:flex;justify-content:flex-end;margin-top:16px;">
-        <button type="button" class="btn btn-primary" onclick="closeModal('iosInstallModal')">Got It</button>
+      <ol class="install-steps"><li>Open this page in <strong>Safari</strong>.</li><li>Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>.</li></ol>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px;"><button type="button" class="btn btn-primary" onclick="closeModal('iosInstallModal')">Got It</button></div>
+    </div>
+  </div>
+
+  <!-- Allow Notification Pop-up -->
+  <div class="modal-bg" id="notifPromptModal">
+    <div class="modal">
+      <h3 style="color:var(--navy);margin-bottom:8px;">🔔 Allow Notification?</h3>
+      <p style="font-size:13.5px;color:#334155;line-height:1.6;margin-bottom:16px;">
+        Notification i awn hian Inkhawm program awlsam takin notification i dawng thei dawn a ni. Notification on hi kan suggest a ni.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" onclick="declineNotifPrompt()">No</button>
+        <button type="button" class="btn btn-primary" onclick="acceptNotifPrompt()">Yes</button>
       </div>
     </div>
   </div>
@@ -1082,6 +817,24 @@
   const DEFAULT_DUTY_ROLES = ["Keyboardist","Khuangpu","Hla Hriltu","Zai Hruaitu","Cajon","Guitar","Drums","Bass Guitar","Sound Duty"];
   const DEFAULT_VENUES = ["Biak In", "Kohhran Hall"];
   const BASE_ENTRY_FIELDS = ["Chairman", "Tantu", "Thuhriltu", "Thupui", "Bible Chhiar", "Tawngtai Rual", "Zaipawl", "Special Item"];
+
+  const MIZO_SURNAMES = new Set([
+    "hlawndo","renthlei","guite","sailo","chawngthu","chhangte","pachuau","fanai","hmar","ralte",
+    "colney","khiangte","varte","zadeng","tlau","hnamte","hrahsel","ngente","bawitlung","hauhnar",
+    "khawlhring","pautu","rawite","tochhawng","vanchhawng","zote","chhakchhuak","darlong","fanchun",
+    "hauchhum","jongte","kawlni","rokhum","sailung","siakeng","thiek","vaiphei","paite","kipgen",
+    "haokip","sitlhou","doungel","neihsial","suantak","valte","vuite","zomi"
+  ]);
+  const FEMALE_FIRST_NAMES = new Set([
+    "christina","mary","esther","ruth","grace","mercy","rebecca","sarah","elizabeth","deborah",
+    "hannah","lydia","miriam","rachel","naomi","martha","sharon","rose","lily","daisy","joy",
+    "faith","hope","cindy","jenny","lucy","nancy","helen","alice","jessica","angela","gloria",
+    "sylvia","cynthia","patricia","monica","melody","ruby","pearl","emily","sophia","olivia",
+    "emma","claire","anna","elena","fiona","diana","tessa","vera","michelle","jane","maggie",
+    "melissa","annie","stephanie","nina","phoebe","irene","joyce","karen","linda","susan",
+    "teresa","wendy","yvonne","abigail","chloe","eva","iris","jasmine","katherine","lauren",
+    "maria","nicole","paige","samantha","vanessa","victoria","betty","angel","rosemarie"
+  ]);
 
   const EYE_OPEN_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
   const EYE_OFF_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
@@ -1118,19 +871,157 @@
   const isSecyOrDev = () => currentUser && (currentUser.role === "developer" || currentUser.role === "secretary");
   const isAnyAdmin = () => currentUser && ["developer","secretary","admin"].includes(currentUser.role);
 
+  /* ---------- SMART MIZO NAME FORMATTER & FLEXIBLE SEARCH ---------- */
+  function formatMizoName(raw) {
+    let s = String(raw || "").trim().replace(/\s+/g, " ");
+    if (!s) return "";
+
+    // Normalize existing title if present (never double-prefix Pu, Pi, Upa, T. Upa, Rev., etc.)
+    const titleRegex = /^(tv\.?|nl\.?|pu\.?|pi\.?|t\.?\s*upa\.?|upa\.?|rev\.?|pastor|pro\.?\s*pastor|dr\.?|prof\.?)\s+(.*)$/i;
+    const m = s.match(titleRegex);
+    let prefix = "";
+    let body = s;
+
+    if (m) {
+      let t = m[1].replace(/\s+/g, " ").trim();
+      const tl = t.toLowerCase().replace(/\./g, "").replace(/\s+/g, "");
+      if (tl === "tv") prefix = "Tv.";
+      else if (tl === "nl") prefix = "Nl.";
+      else if (tl === "pu") prefix = "Pu";
+      else if (tl === "pi") prefix = "Pi";
+      else if (tl === "tupa") prefix = "T. Upa";
+      else if (tl === "upa") prefix = "Upa";
+      else if (tl === "rev") prefix = "Rev.";
+      else prefix = t;
+      body = m[2].trim();
+    }
+
+    // Add dot to single-letter initials (e.g. "R Vanlalhriatpuia" -> "R. Vanlalhriatpuia")
+    const parts = body.split(" ").map((w, idx, arr) => {
+      if (idx < arr.length - 1 && /^[A-Za-z]$/.test(w)) return w.toUpperCase() + ".";
+      return w;
+    });
+    const formattedBody = parts.join(" ");
+
+    if (prefix) return `${prefix} ${formattedBody}`;
+
+    // Auto-detect Tv. vs Nl. using given name (ignoring initials and Mizo surnames)
+    const cleanWords = parts.map(w => w.replace(/[^a-zA-Z]/g, "")).filter(w => w.length > 1 && !/^(vl|pc|rl|hl|cl|zl|ch)$/i.test(w));
+    let givenName = cleanWords[cleanWords.length - 1] || "";
+    if (cleanWords.length >= 2 && MIZO_SURNAMES.has(givenName.toLowerCase())) {
+      givenName = cleanWords[cleanWords.length - 2];
+    }
+
+    const hasFemaleWord = cleanWords.some(w => FEMALE_FIRST_NAMES.has(w.toLowerCase()));
+    const isFemale = hasFemaleWord || /i$/i.test(givenName);
+    return `${isFemale ? "Nl." : "Tv."} ${formattedBody}`;
+  }
+
+  function formatMemberDisplay(m) {
+    const base = formatMizoName(m.name || "");
+    const bial = String(m.bial || "").trim();
+    return bial ? `${base} (${bial})` : base;
+  }
+
+  function normalizeSearchText(str) {
+    return String(str || "").toLowerCase().replace(/[.,()\-]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function stripTitleForSearch(norm) {
+    return norm.replace(/^(tv|nl|pu|pi|t upa|upa|rev|pastor|pro pastor|dr|prof)\s+/, "").trim();
+  }
+
+  function getEligibleMembers(fieldLabel, programName) {
+    const dir = rosterData.memberDirectory || [];
+    const fl = String(fieldLabel || "").toLowerCase().trim();
+    const pl = String(programName || "").toLowerCase().trim();
+    const isFellowship = pl.includes("fellowship");
+
+    const isOB = (m) => {
+      const d = String(m.designation || "").toLowerCase();
+      return /\b(leader|asst\.?\s*leader|secretary|asst\.?\s*secretary|treasurer|finance\s*secretary)\b/.test(d);
+    };
+    const isBCM = (m) => {
+      const d = String(m.designation || "").toLowerCase();
+      return (d.includes("committee") || /\bbcm\b/.test(d)) && !isOB(m);
+    };
+    const isKohhranAiawh = (m) => String(m.designation || "").toLowerCase().includes("kohhran aiawh");
+
+    let filtered = dir;
+    if (fl.includes("chairman") || (isFellowship && fl.includes("hruaitu"))) {
+      filtered = isFellowship ? dir.filter(isBCM) : dir.filter(isOB);
+    } else if (fl.includes("thuhriltu")) {
+      filtered = dir.filter(m => isOB(m) || isBCM(m) || isKohhranAiawh(m));
+    } else if (fl.includes("thupui hawngtu") || fl.includes("member pual") || fl.includes("hun hmangtu")) {
+      filtered = dir.filter(m => isOB(m) || isBCM(m));
+    } else if (fl.includes("tantu") || fl.includes("bible chhiar") || fl.includes("hruaitu")) {
+      const tagged = dir.filter(m => {
+        const d = String(m.designation || "").toLowerCase();
+        if (!d) return false;
+        if (fl.includes("bible chhiar")) return d.includes("bible chhiar");
+        if (fl.includes("tantu")) return d.includes("tantu");
+        return d.includes(fl);
+      });
+      if (tagged.length > 0) filtered = tagged;
+    }
+
+    return filtered.length > 0 ? filtered : dir;
+  }
+
+  function openAcDropdown(inp) {
+    const wrap = inp.closest(".ac-wrap");
+    const list = wrap && wrap.querySelector(".ac-list");
+    if (!list) return;
+    document.querySelectorAll(".ac-list.open").forEach(el => { if (el !== list) el.classList.remove("open"); });
+
+    const card = inp.closest(".slot-card");
+    const progVal = card ? (card.querySelector(".f-prog-custom").value.trim() || card.querySelector(".f-prog-dd").value.trim()) : "";
+    const eligible = getEligibleMembers(inp.dataset.label, progVal);
+
+    const qNorm = normalizeSearchText(inp.value);
+    const qNoTitle = stripTitleForSearch(qNorm);
+
+    const matches = eligible.filter(m => {
+      if (!qNorm) return true;
+      const dispNorm = normalizeSearchText(formatMemberDisplay(m));
+      const dispNoTitle = stripTitleForSearch(dispNorm);
+      return dispNorm.includes(qNorm) || (qNoTitle && dispNoTitle.includes(qNoTitle));
+    }).slice(0, 30);
+
+    if (!matches.length) {
+      list.classList.remove("open");
+      return;
+    }
+
+    list.innerHTML = matches.map(m => {
+      const cleanInsert = formatMemberDisplay(m);
+      const sub = String(m.designation || "").trim();
+      return `<div class="ac-item" onmousedown="pickAcItem(this, '${esc(cleanInsert).replace(/'/g, "&#39;")}')"><span class="ac-name">${esc(cleanInsert)}</span>${sub ? `<span class="ac-sub">${esc(sub)}</span>` : ""}</div>`;
+    }).join("");
+    list.classList.add("open");
+  }
+
+  function pickAcItem(itemEl, value) {
+    const wrap = itemEl.closest(".ac-wrap");
+    if (!wrap) return;
+    const inp = wrap.querySelector(".wb-input");
+    const list = wrap.querySelector(".ac-list");
+    if (inp) inp.value = value;
+    if (list) list.classList.remove("open");
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".ac-wrap")) {
+      document.querySelectorAll(".ac-list.open").forEach(el => el.classList.remove("open"));
+    }
+  });
+
   /* ---------- SPLASH SCREEN ---------- */
   let splashDataReady = false;
   let splashVideoDone = false;
-
-  function forceHideSplash() {
-    const el = document.getElementById("splashScreen");
-    if (el) el.classList.add("hide");
-  }
+  function forceHideSplash() { const el = document.getElementById("splashScreen"); if (el) el.classList.add("hide"); }
   function tryHideSplash() {
-    if (splashDataReady) {
-      const st = document.getElementById("splashStatus");
-      if (st) st.textContent = "Ready!";
-    }
+    if (splashDataReady) { const st = document.getElementById("splashStatus"); if (st) st.textContent = "Ready!"; }
     if (splashDataReady && splashVideoDone) forceHideSplash();
   }
   (function initSplash() {
@@ -1141,103 +1032,54 @@
     setTimeout(() => { splashVideoDone = true; tryHideSplash(); }, 7000);
   })();
 
-  /* ---------- FIRESTORE ROSTER SERIALIZERS (FIXES NESTED ARRAY ERROR) ---------- */
+  /* ---------- FIRESTORE ROSTER SERIALIZERS ---------- */
   function serializeRosterForFirestore(data) {
     const copy = JSON.parse(JSON.stringify(data || {}));
-    const packGroups = (groups) => (groups || []).map(g =>
-      Array.isArray(g) ? { members: g } : { members: (g && g.members) || [] }
-    );
-    if (copy.masterPool && copy.masterPool.thawhlawmGroups) {
-      copy.masterPool.thawhlawmGroups = packGroups(copy.masterPool.thawhlawmGroups);
-    }
-    if (copy.months) {
-      Object.keys(copy.months).forEach(k => {
-        if (copy.months[k] && copy.months[k].thawhlawmGroups) {
-          copy.months[k].thawhlawmGroups = packGroups(copy.months[k].thawhlawmGroups);
-        }
-      });
-    }
+    const packGroups = (groups) => (groups || []).map(g => Array.isArray(g) ? { members: g } : { members: (g && g.members) || [] });
+    if (copy.masterPool && copy.masterPool.thawhlawmGroups) copy.masterPool.thawhlawmGroups = packGroups(copy.masterPool.thawhlawmGroups);
+    if (copy.months) Object.keys(copy.months).forEach(k => { if (copy.months[k] && copy.months[k].thawhlawmGroups) copy.months[k].thawhlawmGroups = packGroups(copy.months[k].thawhlawmGroups); });
     return copy;
   }
-
   function deserializeRosterFromFirestore(data) {
     const copy = JSON.parse(JSON.stringify(data || {}));
-    const unpackGroups = (groups) => (groups || []).map(g =>
-      Array.isArray(g) ? g : ((g && Array.isArray(g.members)) ? g.members : [])
-    );
-    if (copy.masterPool && copy.masterPool.thawhlawmGroups) {
-      copy.masterPool.thawhlawmGroups = unpackGroups(copy.masterPool.thawhlawmGroups);
-    }
-    if (copy.months) {
-      Object.keys(copy.months).forEach(k => {
-        if (copy.months[k] && copy.months[k].thawhlawmGroups) {
-          copy.months[k].thawhlawmGroups = unpackGroups(copy.months[k].thawhlawmGroups);
-        }
-      });
-    }
+    const unpackGroups = (groups) => (groups || []).map(g => Array.isArray(g) ? g : ((g && Array.isArray(g.members)) ? g.members : []));
+    if (copy.masterPool && copy.masterPool.thawhlawmGroups) copy.masterPool.thawhlawmGroups = unpackGroups(copy.masterPool.thawhlawmGroups);
+    if (copy.months) Object.keys(copy.months).forEach(k => { if (copy.months[k] && copy.months[k].thawhlawmGroups) copy.months[k].thawhlawmGroups = unpackGroups(copy.months[k].thawhlawmGroups); });
     return copy;
   }
 
-  /* ---------- AUTO-GENERATE MONDAYS FOR ANY YEAR ---------- */
   function generateMondaysForYear(year) {
     const list = [];
     const d = new Date(year, 0, 1);
     while (d.getDay() !== 1) d.setDate(d.getDate() + 1);
     while (d.getFullYear() === year) {
-      const iso = `${year}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      list.push({ date: iso, dayName: "Monday", program: "", programHming: "" });
+      list.push({ date: `${year}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, dayName: "Monday", program: "", programHming: "" });
       d.setDate(d.getDate() + 7);
     }
     return list;
   }
-
   function getOrBuildLocalYear(year) {
     if (yearsCache[year]) return yearsCache[year];
     return { year: Number(year), programList: generateMondaysForYear(Number(year)), records: [], skippedDates: [], isLocalOnly: true };
   }
 
-  /* ---------- FIRESTORE DATA LOADING & 1-YEAR ROLLING ARCHIVE ---------- */
   async function loadAllYearsAndRoster() {
     try {
-      const [rosterSnap, yearsSnap] = await Promise.all([
-        getDoc(doc(db, "config", "roster")),
-        getDocs(collection(db, "years"))
-      ]);
-
-      if (rosterSnap.exists()) {
-        rosterData = Object.assign({}, rosterData, deserializeRosterFromFirestore(rosterSnap.data()));
-      }
+      const [rosterSnap, yearsSnap] = await Promise.all([getDoc(doc(db, "config", "roster")), getDocs(collection(db, "years"))]);
+      if (rosterSnap.exists()) rosterData = Object.assign({}, rosterData, deserializeRosterFromFirestore(rosterSnap.data()));
       yearsCache = {};
-      yearsSnap.forEach(s => {
-        const d = s.data();
-        const y = Number(s.id);
-        if (!isNaN(y)) yearsCache[y] = d;
-      });
-
-      if (!yearsCache[CURRENT_YEAR]) {
-        yearsCache[CURRENT_YEAR] = getOrBuildLocalYear(CURRENT_YEAR);
-      }
-
+      yearsSnap.forEach(s => { const y = Number(s.id); if (!isNaN(y)) yearsCache[y] = s.data(); });
+      if (!yearsCache[CURRENT_YEAR]) yearsCache[CURRENT_YEAR] = getOrBuildLocalYear(CURRENT_YEAR);
       dataLoadedOnce = true;
-      if (isSecyOrDev()) {
-        await runRollingArchiveCleanup();
-      }
-
-      populateMemberDatalist();
+      if (isSecyOrDev()) await runRollingArchiveCleanup();
       renderCalendar();
       applyHeaderTheme();
       checkOrientationLayout();
-      if (isAnyAdmin() && currentAdminTab === "entry") {
-        initQueueMonthDropdown();
-        initNextQueueDate();
-      }
-      splashDataReady = true;
-      tryHideSplash();
+      if (isAnyAdmin() && currentAdminTab === "entry") { initQueueMonthDropdown(); initNextQueueDate(); }
+      splashDataReady = true; tryHideSplash();
     } catch (err) {
-      document.getElementById("calendarGrid").innerHTML =
-        `<p style="grid-column:1/-1;text-align:center;padding:30px;color:#b91c1c;font-weight:600;">Could not load calendar: ${esc(err.message)}</p>`;
-      splashDataReady = true;
-      tryHideSplash();
+      document.getElementById("calendarGrid").innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:30px;color:#b91c1c;font-weight:600;">Could not load calendar: ${esc(err.message)}</p>`;
+      splashDataReady = true; tryHideSplash();
     }
   }
 
@@ -1247,77 +1089,49 @@
     for (const yKey of Object.keys(yearsCache)) {
       const y = Number(yKey);
       if (y < minKeepYear) {
-        try {
-          if (!yearsCache[y].isLocalOnly) {
-            await deleteDoc(doc(db, "years", String(y)));
-          }
-          delete yearsCache[y];
-        } catch (_) {}
+        try { if (!yearsCache[y].isLocalOnly) await deleteDoc(doc(db, "years", String(y))); delete yearsCache[y]; } catch (_) {}
       }
     }
   }
 
   async function saveYearDoc(yearObj) {
-    const clean = {
-      year: Number(yearObj.year),
-      programList: (yearObj.programList || []).sort((a, b) => a.date.localeCompare(b.date)),
-      records: yearObj.records || [],
-      skippedDates: yearObj.skippedDates || []
-    };
+    const clean = { year: Number(yearObj.year), programList: (yearObj.programList || []).sort((a, b) => a.date.localeCompare(b.date)), records: yearObj.records || [], skippedDates: yearObj.skippedDates || [] };
     await setDoc(doc(db, "years", String(clean.year)), clean);
     yearsCache[clean.year] = clean;
   }
 
-  /* ---------- AUTH STATE & 3-TIER ROLE UI ---------- */
+  /* ---------- AUTH STATE & ROLES ---------- */
   onAuthStateChanged(auth, async (fbUser) => {
-    if (!fbUser) {
-      currentUser = null;
-      applyRoleUI();
-      return;
-    }
+    if (!fbUser) { currentUser = null; applyRoleUI(); return; }
     try {
       const uSnap = await getDoc(doc(db, "users", fbUser.uid));
       if (!uSnap.exists()) {
         const emailStr = fbUser.email || "";
         const rawUser = emailStr.endsWith("@ktplawipu.local") ? emailStr.split("@")[0] : emailStr;
-        const fallbackName = fbUser.displayName || rawUser || "New User";
-        const newDoc = {
-          name: fallbackName,
-          username: rawUser,
-          email: emailStr,
-          role: "pending",
-          createdAt: new Date().toISOString()
-        };
+        const newDoc = { name: fbUser.displayName || rawUser || "New User", username: rawUser, email: emailStr, role: "pending", createdAt: new Date().toISOString() };
         try { await setDoc(doc(db, "users", fbUser.uid), newDoc); } catch (_) {}
         currentUser = { uid: fbUser.uid, email: newDoc.email, username: newDoc.username, name: newDoc.name, role: "pending" };
       } else {
         const d = uSnap.data();
         currentUser = { uid: fbUser.uid, email: fbUser.email, username: d.username || "", name: d.name || fbUser.email, role: d.role || "pending" };
       }
-      if (currentUser.role === "pending") {
-        showToast("Your account is awaiting Developer approval.");
-      }
+      if (currentUser.role === "pending") showToast("Your account is awaiting Developer approval.");
       applyRoleUI();
       if (isAnyAdmin()) {
         await runRollingArchiveCleanup();
         await loadApprovals();
         if (isDev()) await loadAllUsers();
       }
-    } catch (err) {
-      showToast("Auth error: " + err.message);
-    }
+    } catch (err) { showToast("Auth error: " + err.message); }
   });
 
   function applyRoleUI() {
     const loggedIn = isAnyAdmin();
-    document.getElementById("headerSub").textContent = loggedIn
-      ? `PROGRAM CALENDAR — ${currentUser.role.toUpperCase()} PORTAL`
-      : "PROGRAM CALENDAR";
+    document.getElementById("headerSub").textContent = loggedIn ? `PROGRAM CALENDAR — ${currentUser.role.toUpperCase()} PORTAL` : "PROGRAM CALENDAR";
     document.getElementById("adminNav").classList.toggle("show", loggedIn);
     document.getElementById("tabUsers").style.display = isDev() ? "inline-block" : "none";
     document.getElementById("inboxHeaderBtn").classList.toggle("show", loggedIn);
     document.getElementById("profileThemeBox").style.display = loggedIn ? "block" : "none";
-
     document.getElementById("adminRoleNotice").style.display = (currentUser && currentUser.role === "admin") ? "block" : "none";
     document.getElementById("queueToolsSecy").style.display = isSecyOrDev() ? "flex" : "none";
     document.getElementById("nextYearToggleWrap").style.display = isSecyOrDev() ? "inline-flex" : "none";
@@ -1325,7 +1139,6 @@
     document.getElementById("saveSideDutyBtn").style.display = isSecyOrDev() ? "inline-block" : "none";
     document.getElementById("btnSaveMasterRoster").style.display = isSecyOrDev() ? "inline-block" : "none";
     document.getElementById("btnEntrySubmit").textContent = isSecyOrDev() ? "Publish Program ✓" : "Submit for Approval ✉";
-
     renderProfileButton();
     renderCalendar();
     if (!loggedIn) switchAdminView("calendar");
@@ -1335,15 +1148,11 @@
     const btn = document.getElementById("profileBtn");
     if (!btn) return;
     if (currentUser) {
-      const initial = (currentUser.name || "A").trim().charAt(0).toUpperCase();
       btn.classList.add("logged-in");
       btn.title = `${currentUser.name} (${currentUser.role})`;
-      btn.innerHTML = esc(initial);
+      btn.innerHTML = esc((currentUser.name || "A").trim().charAt(0).toUpperCase());
       document.getElementById("profileUserName").textContent = currentUser.name;
-      document.getElementById("profileUserRole").textContent =
-        currentUser.role === "developer" ? "Developer" :
-        currentUser.role === "secretary" ? "Program Secretary" :
-        currentUser.role === "admin" ? "Admin" : "Pending Approval";
+      document.getElementById("profileUserRole").textContent = currentUser.role === "developer" ? "Developer" : currentUser.role === "secretary" ? "Program Secretary" : currentUser.role === "admin" ? "Admin" : "Pending Approval";
     } else {
       btn.classList.remove("logged-in");
       btn.title = "Admin Login";
@@ -1354,23 +1163,12 @@
   function onProfileBtnClick(e) {
     if (e) e.stopPropagation();
     const dd = document.getElementById("profileDropdown");
-    if (currentUser) {
-      dd.classList.toggle("open");
-    } else {
-      setAuthMode("login");
-      document.getElementById("loginError").textContent = "";
-      togglePasswordVisibility(true);
-      document.getElementById("loginModal").classList.add("open");
-      document.getElementById("authEmail").focus();
-    }
+    if (currentUser) dd.classList.toggle("open");
+    else { setAuthMode("login"); document.getElementById("loginError").textContent = ""; togglePasswordVisibility(true); document.getElementById("loginModal").classList.add("open"); document.getElementById("authEmail").focus(); }
   }
-
   document.addEventListener("click", (e) => {
-    const dd = document.getElementById("profileDropdown");
-    const btn = document.getElementById("profileBtn");
-    if (dd && dd.classList.contains("open") && !dd.contains(e.target) && !btn.contains(e.target)) {
-      dd.classList.remove("open");
-    }
+    const dd = document.getElementById("profileDropdown"), btn = document.getElementById("profileBtn");
+    if (dd && dd.classList.contains("open") && !dd.contains(e.target) && !btn.contains(e.target)) dd.classList.remove("open");
   });
 
   function setAuthMode(mode) {
@@ -1397,25 +1195,15 @@
     const fbEmail = toFirebaseEmail(rawIdentifier);
     const pass = document.getElementById("authPass").value;
     const name = document.getElementById("authName").value.trim();
-    const errEl = document.getElementById("loginError");
-    const btn = document.getElementById("loginSubmitBtn");
+    const errEl = document.getElementById("loginError"), btn = document.getElementById("loginSubmitBtn");
     errEl.textContent = "";
-
     if (!fbEmail || !pass) { errEl.textContent = "Please enter Username/Gmail and Password."; return; }
     if (authMode === "signup" && !name) { errEl.textContent = "Please enter your Full Name."; return; }
-
-    btn.disabled = true;
-    btn.textContent = "Please wait...";
+    btn.disabled = true; btn.textContent = "Please wait...";
     try {
       if (authMode === "signup") {
         const cred = await createUserWithEmailAndPassword(auth, fbEmail, pass);
-        await setDoc(doc(db, "users", cred.user.uid), {
-          name: name,
-          username: rawIdentifier,
-          email: fbEmail,
-          role: "pending",
-          createdAt: new Date().toISOString()
-        });
+        await setDoc(doc(db, "users", cred.user.uid), { name, username: rawIdentifier, email: fbEmail, role: "pending", createdAt: new Date().toISOString() });
         closeModal("loginModal");
         showToast("Request submitted! Wait for Developer approval.");
       } else {
@@ -1424,23 +1212,16 @@
         showToast("Signed in!");
       }
       document.getElementById("authPass").value = "";
-    } catch (err) {
-      errEl.textContent = err.message.replace("Firebase: ", "");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = authMode === "signup" ? "Request Access" : "Sign In";
-    }
+    } catch (err) { errEl.textContent = err.message.replace("Firebase: ", ""); }
+    finally { btn.disabled = false; btn.textContent = authMode === "signup" ? "Request Access" : "Sign In"; }
   }
 
   function togglePasswordVisibility(forceHide) {
-    const inp = document.getElementById("authPass");
-    const btn = document.getElementById("togglePassBtn");
+    const inp = document.getElementById("authPass"), btn = document.getElementById("togglePassBtn");
     if (!inp || !btn) return;
     const show = forceHide ? false : (inp.type === "password");
     inp.type = show ? "text" : "password";
     btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
-    btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
-    btn.title = show ? "Hide password" : "Show password";
   }
 
   async function logoutAdmin() {
@@ -1454,22 +1235,14 @@
 
   function switchAdminView(tab) {
     currentAdminTab = tab;
-    ["tabCalendar","tabEntry","tabRoster","tabInbox","tabUsers"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove("active");
-    });
     const map = { calendar: "tabCalendar", entry: "tabEntry", roster: "tabRoster", inbox: "tabInbox", users: "tabUsers" };
-    if (document.getElementById(map[tab])) document.getElementById(map[tab]).classList.add("active");
-
-    ["viewCalendar","viewEntry","viewRoster","viewInbox","viewUsers"].forEach(id => {
-      document.getElementById(id).classList.remove("show");
-    });
     const vMap = { calendar: "viewCalendar", entry: "viewEntry", roster: "viewRoster", inbox: "viewInbox", users: "viewUsers" };
+    Object.values(map).forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("active"); });
+    Object.values(vMap).forEach(id => document.getElementById(id).classList.remove("show"));
+    if (document.getElementById(map[tab])) document.getElementById(map[tab]).classList.add("active");
     document.getElementById(vMap[tab]).classList.add("show");
-
     if (tab === "entry") {
-      initQueueMonthDropdown();
-      initNextQueueDate();
+      initQueueMonthDropdown(); initNextQueueDate();
       attachSwipe(document.getElementById("queueSwipeCard"), () => stepQueueMonth(1), () => stepQueueMonth(-1));
       attachSwipe(document.getElementById("dutySwipeCard"), () => stepDutySidebarMonth(1), () => stepDutySidebarMonth(-1));
     }
@@ -1478,84 +1251,62 @@
     if (tab === "users" && isDev()) loadAllUsers();
   }
 
-  /* ---------- AUTOMATIC FESTIVAL & EVENT THEMES ---------- */
+  /* ---------- THEMES & SPORTS BALLS ---------- */
   function getEasterDate(year) {
     const a = year % 19, b = Math.floor(year / 100), c = year % 100;
     const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
     const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
-    const i = Math.floor(c / 4), k = c % 4;
-    const l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
     const m = Math.floor((a + 11 * h + 22 * l) / 451);
     return new Date(year, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
   }
-
   function isEventInActiveWindow(eventDateISO, today) {
     if (!eventDateISO) return false;
-    const parts = eventDateISO.split("-").map(Number);
-    const ev = new Date(parts[0], parts[1] - 1, parts[2]);
-    const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    if (todayMid > ev) return false;
-    if (todayMid.getFullYear() === ev.getFullYear() && todayMid.getMonth() === ev.getMonth()) return true;
-    const diffDays = Math.ceil((ev - todayMid) / 86400000);
-    return diffDays >= 0 && diffDays <= 7;
+    const p = eventDateISO.split("-").map(Number);
+    const ev = new Date(p[0], p[1] - 1, p[2]), t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (t > ev) return false;
+    if (t.getFullYear() === ev.getFullYear() && t.getMonth() === ev.getMonth()) return true;
+    const diff = Math.ceil((ev - t) / 86400000);
+    return diff >= 0 && diff <= 7;
   }
-
   function detectAutoTheme() {
-    const now = new Date();
-    const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const now = new Date(), t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     if (now.getMonth() === 11) return "christmas";
-
     const easter = getEasterDate(now.getFullYear());
-    const goodFriday = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() - 2);
-    const diffToEaster = Math.round((easter - todayMid) / 86400000);
-    const diffToGF = Math.round((goodFriday - todayMid) / 86400000);
-    if (diffToEaster >= -1 && diffToEaster <= 1) return "easter";
-    if (diffToGF >= 0 && diffToGF <= 6) return "goodfriday";
-
-    const curProgs = (yearsCache[CURRENT_YEAR] && yearsCache[CURRENT_YEAR].programList) || [];
-    const hasEv = curProgs.some(p => !/^cancelled$/i.test(String(p.program||"").trim()) && /evangelical|beihrual|crusade/.test((p.program+" "+p.programHming).toLowerCase()) && isEventInActiveWindow(p.date, now));
-    if (hasEv) return "evangelical";
-    const hasSp = curProgs.some(p => !/^cancelled$/i.test(String(p.program||"").trim()) && /sport/.test((p.program+" "+p.programHming).toLowerCase()) && isEventInActiveWindow(p.date, now));
-    if (hasSp) return "sports";
+    const gf = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() - 2);
+    if (Math.abs(Math.round((easter - t) / 86400000)) <= 1) return "easter";
+    const dgf = Math.round((gf - t) / 86400000);
+    if (dgf >= 0 && dgf <= 6) return "goodfriday";
+    const cur = (yearsCache[CURRENT_YEAR] && yearsCache[CURRENT_YEAR].programList) || [];
+    if (cur.some(p => !/^cancelled$/i.test(String(p.program||"").trim()) && /evangelical|beihrual|crusade/.test((p.program+" "+p.programHming).toLowerCase()) && isEventInActiveWindow(p.date, now))) return "evangelical";
+    if (cur.some(p => !/^cancelled$/i.test(String(p.program||"").trim()) && /sport/.test((p.program+" "+p.programHming).toLowerCase()) && isEventInActiveWindow(p.date, now))) return "sports";
     return "default";
   }
-
   function applyHeaderTheme() {
-    const header = document.getElementById("appHeader");
-    const deco = document.getElementById("topbarDeco");
+    const header = document.getElementById("appHeader"), deco = document.getElementById("topbarDeco");
     if (!header || !deco) return;
     const theme = themePreviewOverride === "auto" ? detectAutoTheme() : themePreviewOverride;
     header.classList.remove("theme-christmas","theme-goodfriday","theme-easter","theme-sports","theme-evangelical");
     deco.innerHTML = "";
     if (theme !== "default") header.classList.add("theme-" + theme);
-
     if (theme === "christmas") {
       let flakes = "";
-      for (let i = 0; i < 16; i++) {
-        flakes += `<span class="snowflake" style="left:${(i*6.5+2)%98}%;animation-duration:${(3.5+(i%4)*1.1).toFixed(1)}s;animation-delay:${((i%5)*0.7).toFixed(1)}s;"></span>`;
-      }
+      for (let i = 0; i < 16; i++) flakes += `<span class="snowflake" style="left:${(i*6.5+2)%98}%;animation-duration:${(3.5+(i%4)*1.1).toFixed(1)}s;animation-delay:${((i%5)*0.7).toFixed(1)}s;"></span>`;
       deco.innerHTML = flakes;
     } else if (theme === "goodfriday") {
-      deco.innerHTML = `<svg class="gf-hill-svg" viewBox="0 0 220 90"><path d="M0 90 Q110 22 220 90 Z" fill="#0f0514"/><rect x="107" y="10" width="6" height="44" fill="#e9d5ff"/><rect x="95" y="21" width="30" height="5" fill="#e9d5ff"/><rect x="68" y="26" width="4" height="32" fill="#d8b4fe"/><rect x="60" y="34" width="20" height="4" fill="#d8b4fe"/><rect x="148" y="26" width="4" height="32" fill="#d8b4fe"/><rect x="140" y="34" width="20" height="4" fill="#d8b4fe"/></svg>`;
+      deco.innerHTML = `<svg class="gf-hill-svg" viewBox="0 0 220 90"><path d="M0 90 Q110 22 220 90 Z" fill="#0f0514"/><rect x="107" y="10" width="6" height="44" fill="#e9d5ff"/><rect x="95" y="21" width="30" height="5" fill="#e9d5ff"/></svg>`;
     } else if (theme === "easter") {
-      deco.innerHTML = `<svg class="easter-eggs-svg" viewBox="0 0 120 50"><ellipse cx="22" cy="30" rx="11" ry="15" fill="#f9a8d4"/><path d="M12 30 Q22 24 32 30" stroke="#fff" stroke-width="2" fill="none"/><ellipse cx="56" cy="26" rx="12" ry="16" fill="#93c5fd"/><path d="M45 26 L67 26" stroke="#fde047" stroke-width="2.5"/><ellipse cx="90" cy="31" rx="11" ry="15" fill="#86efac"/><circle cx="90" cy="28" r="3" fill="#fff"/></svg>`;
+      deco.innerHTML = `<svg class="easter-eggs-svg" viewBox="0 0 120 50"><ellipse cx="22" cy="30" rx="11" ry="15" fill="#f9a8d4"/><ellipse cx="56" cy="26" rx="12" ry="16" fill="#93c5fd"/><ellipse cx="90" cy="31" rx="11" ry="15" fill="#86efac"/></svg>`;
     }
   }
-
   function onThemePreviewChange(val) { themePreviewOverride = val; applyHeaderTheme(); showToast("Theme: " + val.toUpperCase()); }
 
-  /* ---------- BOUNCING FOOTBALL PHYSICS ---------- */
-  const activeBalls = [];
-  let ballLoopRunning = false;
+  const activeBalls = []; let ballLoopRunning = false;
   function spawnBouncingBall(btnEl, emoji) {
-    const stage = document.getElementById("ballStage");
-    if (!stage) return;
+    const stage = document.getElementById("ballStage"); if (!stage) return;
     if (activeBalls.length >= 6) { const old = activeBalls.shift(); if (old && old.el) old.el.remove(); }
-    const rect = btnEl.getBoundingClientRect();
-    const el = document.createElement("div");
-    el.className = "physics-ball";
-    el.textContent = emoji || "⚽";
-    stage.appendChild(el);
+    const rect = btnEl.getBoundingClientRect(), el = document.createElement("div");
+    el.className = "physics-ball"; el.textContent = emoji || "⚽"; stage.appendChild(el);
     const ball = { el, x: rect.left, y: rect.top, vx: (Math.random()>0.5?1:-1)*(4+Math.random()*4), vy: -(6+Math.random()*4), rot: 0, born: Date.now() };
     el.addEventListener("click", (e) => { e.stopPropagation(); ball.vy = -(11+Math.random()*4); ball.vx = (Math.random()-0.5)*14; ball.born = Date.now(); });
     activeBalls.push(ball);
@@ -1575,21 +1326,16 @@
     if (activeBalls.length > 0) requestAnimationFrame(stepBalls); else ballLoopRunning = false;
   }
 
-  /* ---------- RENDER FULL 12-MONTH CALENDAR ---------- */
+  /* ---------- RENDER CALENDAR ---------- */
   function renderCalendar() {
-    const yData = getOrBuildLocalYear(viewYear);
-    const grid = document.getElementById("calendarGrid");
+    const yData = getOrBuildLocalYear(viewYear), grid = document.getElementById("calendarGrid");
     grid.innerHTML = "";
     const pill = document.getElementById("activeYearPill");
     pill.textContent = viewYear < CURRENT_YEAR ? `${viewYear} ARCHIVE` : String(viewYear);
     pill.classList.toggle("archive", viewYear < CURRENT_YEAR);
 
     const rosterMonths = rosterData.months || {};
-    const statuses = MONTHS.map((_, mIdx) => {
-      const mKey = `${viewYear}-${String(mIdx + 1).padStart(2, "0")}`;
-      const mProgs = yData.programList.filter(p => p.date.startsWith(mKey));
-      return getMonthStatus(viewYear, mIdx, mProgs);
-    });
+    const statuses = MONTHS.map((_, mIdx) => getMonthStatus(viewYear, mIdx, yData.programList.filter(p => p.date.startsWith(`${viewYear}-${String(mIdx+1).padStart(2,"0")}`))));
     let defaultOpenIdx = statuses.indexOf("progressing");
     if (defaultOpenIdx === -1) defaultOpenIdx = statuses.indexOf("upcoming-filled");
     if (defaultOpenIdx === -1) defaultOpenIdx = 0;
@@ -1597,34 +1343,16 @@
     MONTHS.forEach((mName, mIdx) => {
       const mKey = `${viewYear}-${String(mIdx + 1).padStart(2, "0")}`;
       const monthProgs = yData.programList.filter(p => p.date.startsWith(mKey));
-      const status = statuses[mIdx];
-      const shouldCollapse = mIdx !== defaultOpenIdx;
-
       const card = document.createElement("div");
-      card.className = `month-card status-${status}${shouldCollapse ? " collapsed" : ""}`;
+      card.className = `month-card status-${statuses[mIdx]}${mIdx !== defaultOpenIdx ? " collapsed" : ""}`;
       card.dataset.month = mKey;
-      card.innerHTML = `
-        <button type="button" class="month-head" onclick="this.parentElement.classList.toggle('collapsed')">
-          <div class="month-head-left">
-            <span class="month-chevron">▾</span>
-            <div class="month-title">${mIdx + 1}. ${mName} ${viewYear}</div>
-          </div>
-          <div class="month-head-right"><span class="day-badge">${monthProgs.length} Days</span></div>
-        </button>
-      `;
+      card.innerHTML = `<button type="button" class="month-head" onclick="this.parentElement.classList.toggle('collapsed')"><div class="month-head-left"><span class="month-chevron">▾</span><div class="month-title">${mIdx+1}. ${mName} ${viewYear}</div></div><div class="month-head-right"><span class="day-badge">${monthProgs.length} Days</span></div></button>`;
 
       const bodyWrap = document.createElement("div");
       bodyWrap.className = "month-body";
-
-      const dutyHtml = buildDutySummaryHtml(rosterMonths[mKey]);
       const dutyBar = document.createElement("div");
       dutyBar.className = "duty-bar";
-      dutyBar.innerHTML = `
-        <button type="button" class="duty-toggle" onclick="this.nextElementSibling.classList.toggle('open')">
-          <span>♫ Thawhlawm Khawn Tur Te &amp; Zai Hruai Tur Te</span><span>▾</span>
-        </button>
-        <div class="duty-body">${dutyHtml || "<em>Not assigned yet</em>"}</div>
-      `;
+      dutyBar.innerHTML = `<button type="button" class="duty-toggle" onclick="this.nextElementSibling.classList.toggle('open')"><span>♫ Thawhlawm Khawn Tur Te &amp; Zai Hruai Tur Te</span><span>▾</span></button><div class="duty-body">${buildDutySummaryHtml(rosterMonths[mKey]) || "<em>Not assigned yet</em>"}</div>`;
       bodyWrap.appendChild(dutyBar);
 
       monthProgs.forEach(p => {
@@ -1632,124 +1360,69 @@
         const isCancelled = /^cancelled$/i.test((p.program || "").trim());
         const colorClass = getProgramColorClass(p.program, p.programHming);
         const title = isCancelled ? (p.programHming || "Program Cancelled") : (p.programHming || p.program || "(Program not set)");
-
         const row = document.createElement("div");
         row.className = "prog-row" + (colorClass ? " " + colorClass : "");
         row.dataset.date = p.date;
 
         let detailsHtml = "";
-        if (isCancelled) {
-          detailsHtml = `<div style="color:var(--red);font-weight:600;font-size:12.5px;">${esc(p.programHming || "This program has been cancelled.")}</div>`;
-        } else if (recs.length === 0) {
-          detailsHtml = `<div style="color:#64748b;font-size:12.5px;">No details uploaded yet.</div>`;
-        } else {
+        if (isCancelled) detailsHtml = `<div style="color:var(--red);font-weight:600;font-size:12.5px;">${esc(p.programHming || "This program has been cancelled.")}</div>`;
+        else if (!recs.length) detailsHtml = `<div style="color:#64748b;font-size:12.5px;">No details uploaded yet.</div>`;
+        else {
           recs.forEach((r, idx) => {
             let lines = "";
             if (r.aHun) lines += `<div class="field-line"><strong>A Hun</strong><span>:</span><span class="field-val">${esc(r.aHun)}</span></div>`;
             if (r.aHmun) lines += `<div class="field-line"><strong>A Hmun</strong><span>:</span><span class="field-val">${esc(r.aHmun)}</span></div>`;
             if (r.program) lines += `<div class="field-line"><strong>Program</strong><span>:</span><span class="field-val">${esc(r.program)}</span></div>`;
             if (r.programHming) lines += `<div class="field-line"><strong>Hming</strong><span>:</span><span class="field-val">${esc(keepTitleWithName(r.programHming))}</span></div>`;
-            (r.orderedFields || []).forEach(f => {
-              if (!f.value) return;
-              lines += `<div class="field-line"><strong>${esc(f.label)}</strong><span>:</span><span class="field-val">${esc(keepTitleWithName(f.value))}</span></div>`;
-            });
-            detailsHtml += `<div class="slot-box">${recs.length > 1 ? `<div style="font-size:11px;font-weight:800;color:#2563eb;margin-bottom:4px;">PROGRAM ${idx + 1}</div>` : ""}${lines}</div>`;
+            (r.orderedFields || []).forEach(f => { if (f.value) lines += `<div class="field-line"><strong>${esc(f.label)}</strong><span>:</span><span class="field-val">${esc(keepTitleWithName(f.value))}</span></div>`; });
+            detailsHtml += `<div class="slot-box">${recs.length > 1 ? `<div style="font-size:11px;font-weight:800;color:#2563eb;margin-bottom:4px;">PROGRAM ${idx+1}</div>` : ""}${lines}</div>`;
           });
           detailsHtml += `<button type="button" class="wa-btn" onclick="copyForWhatsApp('${esc(p.date)}')">Share / Copy for WhatsApp</button>`;
         }
 
         if (isAnyAdmin() && viewYear >= CURRENT_YEAR) {
-          detailsHtml += `
-            <div class="admin-row-actions">
-              <button type="button" class="btn-sm btn-edit" onclick="editProgramDate('${esc(p.date)}')">✎ ${isSecyOrDev() ? "Edit Program" : "Draft Edit"}</button>
-              ${isSecyOrDev() ? `<button type="button" class="btn-sm btn-del" onclick="openDeleteModal('${esc(p.date)}')">🗑 Delete / Cancel</button>` : ""}
-            </div>
-          `;
+          detailsHtml += `<div class="admin-row-actions"><button type="button" class="btn-sm btn-edit" onclick="editProgramDate('${esc(p.date)}')">✎ ${isSecyOrDev() ? "Edit Program" : "Draft Edit"}</button>${isSecyOrDev() ? `<button type="button" class="btn-sm btn-del" onclick="openDeleteModal('${esc(p.date)}')">🗑 Delete / Cancel</button>` : ""}</div>`;
         }
-
-        const tagHtml = isCancelled
-          ? `<span class="prog-tag pcolor-cancelled">CANCELLED</span>`
-          : (colorClass && p.program ? `<span class="prog-tag ${colorClass}">${esc(p.program)}</span>` : "");
-
-        row.innerHTML = `
-          <button type="button" class="prog-head" onclick="this.nextElementSibling.classList.toggle('open')">
-            <div>
-              <div class="prog-date">${formatNiceDate(p.date)} (${esc(p.dayName)})</div>
-              <div class="prog-name">${tagHtml}<span>${esc(keepTitleWithName(title))}</span></div>
-            </div>
-            <span style="color:#64748b;">▾</span>
-          </button>
-          <div class="prog-detail">${detailsHtml}</div>
-        `;
+        const tagHtml = isCancelled ? `<span class="prog-tag pcolor-cancelled">CANCELLED</span>` : (colorClass && p.program ? `<span class="prog-tag ${colorClass}">${esc(p.program)}</span>` : "");
+        row.innerHTML = `<button type="button" class="prog-head" onclick="this.nextElementSibling.classList.toggle('open')"><div><div class="prog-date">${formatNiceDate(p.date)} (${esc(p.dayName)})</div><div class="prog-name">${tagHtml}<span>${esc(keepTitleWithName(title))}</span></div></div><span style="color:#64748b;">▾</span></button><div class="prog-detail">${detailsHtml}</div>`;
         bodyWrap.appendChild(row);
       });
-
       card.appendChild(bodyWrap);
       grid.appendChild(card);
     });
-
     renderFullCalendarOverview(yData);
     renderYearNavFooter();
   }
 
   function renderFullCalendarOverview(yData) {
-    const wrap = document.getElementById("fullCalOverview");
-    const out = document.getElementById("fullCalGrid");
+    const wrap = document.getElementById("fullCalOverview"), out = document.getElementById("fullCalGrid");
     document.getElementById("fullCalTitle").textContent = `${viewYear} FULL PROGRAM CALENDAR`;
     out.innerHTML = MONTHS.map((mName, mIdx) => {
-      const mKey = `${viewYear}-${String(mIdx + 1).padStart(2, "0")}`;
-      const items = yData.programList.filter(p => p.date.startsWith(mKey));
+      const items = yData.programList.filter(p => p.date.startsWith(`${viewYear}-${String(mIdx+1).padStart(2,"0")}`));
       if (!items.length) return "";
-      return `
-        <div class="full-cal-month">
-          <h4>${mName}</h4>
-          ${items.map(p => {
-            const raw = p.programHming || p.program || "—";
-            return `<div class="full-cal-item" onclick="jumpToCalendarDate('${esc(p.date)}')"><span class="full-cal-date">${formatShortDate(p.date)}</span><span class="full-cal-colon">:</span><span class="full-cal-title">${esc(keepTitleWithName(raw))}</span></div>`;
-          }).join("")}
-        </div>
-      `;
+      return `<div class="full-cal-month"><h4>${mName}</h4>${items.map(p => `<div class="full-cal-item" onclick="jumpToCalendarDate('${esc(p.date)}')"><span class="full-cal-date">${formatShortDate(p.date)}</span><span class="full-cal-colon">:</span><span class="full-cal-title">${esc(keepTitleWithName(p.programHming || p.program || "—"))}</span></div>`).join("")}</div>`;
     }).join("");
     wrap.style.display = "block";
   }
 
   function renderYearNavFooter() {
-    const foot = document.getElementById("yearNavFooter");
-    const prevYear = CURRENT_YEAR - 1;
-    const nextYear = CURRENT_YEAR + 1;
+    const foot = document.getElementById("yearNavFooter"), prevYear = CURRENT_YEAR - 1, nextYear = CURRENT_YEAR + 1;
     let html = "";
-
-    if (viewYear !== CURRENT_YEAR) {
-      html += `<button type="button" class="btn btn-primary" onclick="switchViewYear(${CURRENT_YEAR})">Back to ${CURRENT_YEAR} Calendar</button>`;
-    }
-    if (viewYear === CURRENT_YEAR && prevYear >= START_YEAR && yearsCache[prevYear] && (yearsCache[prevYear].records || []).length > 0) {
-      html += `<button type="button" class="btn" onclick="switchViewYear(${prevYear})">← View ${prevYear} Archive</button>`;
-    }
-    if (viewYear === CURRENT_YEAR && yearsCache[nextYear] && (yearsCache[nextYear].records || []).length > 0) {
-      html += `<button type="button" class="btn btn-primary" onclick="switchViewYear(${nextYear})">View ${nextYear} Programs →</button>`;
-    }
+    if (viewYear !== CURRENT_YEAR) html += `<button type="button" class="btn btn-primary" onclick="switchViewYear(${CURRENT_YEAR})">Back to ${CURRENT_YEAR} Calendar</button>`;
+    if (viewYear === CURRENT_YEAR && prevYear >= START_YEAR && yearsCache[prevYear] && (yearsCache[prevYear].records || []).length > 0) html += `<button type="button" class="btn" onclick="switchViewYear(${prevYear})">← View ${prevYear} Archive</button>`;
+    if (viewYear === CURRENT_YEAR && yearsCache[nextYear] && (yearsCache[nextYear].records || []).length > 0) html += `<button type="button" class="btn btn-primary" onclick="switchViewYear(${nextYear})">View ${nextYear} Programs →</button>`;
     foot.innerHTML = html;
   }
+  function switchViewYear(y) { viewYear = Number(y); renderCalendar(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
-  function switchViewYear(y) {
-    viewYear = Number(y);
-    renderCalendar();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  /* ---------- ENTRY FORM & AUTO-DATE QUEUE ---------- */
+  /* ---------- ENTRY FORM & QUEUE ---------- */
   function initQueueMonthDropdown() {
-    const sel = document.getElementById("queueMonthSelect");
-    const nextY = CURRENT_YEAR + 1;
+    const sel = document.getElementById("queueMonthSelect"), nextY = CURRENT_YEAR + 1;
     document.getElementById("showNextYearLabel").textContent = `+ Show ${nextY}`;
     document.getElementById("showNextYearChk").checked = showNextYearInQueue;
-
     let opts = MONTHS.map((m, i) => `<option value="${CURRENT_YEAR}-${String(i+1).padStart(2,"0")}">${m} ${CURRENT_YEAR}</option>`).join("");
-    if (showNextYearInQueue) {
-      opts += MONTHS.map((m, i) => `<option value="${nextY}-${String(i+1).padStart(2,"0")}">${m} ${nextY}</option>`).join("");
-    }
-    const prevVal = sel.value;
-    sel.innerHTML = opts;
+    if (showNextYearInQueue) opts += MONTHS.map((m, i) => `<option value="${nextY}-${String(i+1).padStart(2,"0")}">${m} ${nextY}</option>`).join("");
+    const prevVal = sel.value; sel.innerHTML = opts;
     if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) sel.value = prevVal;
   }
 
@@ -1758,28 +1431,16 @@
     const nextY = CURRENT_YEAR + 1;
     if (checked && !yearsCache[nextY]) {
       const generated = getOrBuildLocalYear(nextY);
-      if (isSecyOrDev()) {
-        try {
-          await saveYearDoc(generated);
-          showToast(`Generated all ${nextY} Mondays!`);
-        } catch (err) {
-          showToast("Error: " + err.message);
-        }
-      } else {
-        yearsCache[nextY] = generated;
-      }
+      if (isSecyOrDev()) { try { await saveYearDoc(generated); showToast(`Generated all ${nextY} Mondays!`); } catch (err) { showToast("Error: " + err.message); } }
+      else yearsCache[nextY] = generated;
     }
     initQueueMonthDropdown();
-    if (!checked) {
-      const cur = document.getElementById("entryDatePicker").value;
-      if (cur && Number(cur.slice(0, 4)) === nextY) initNextQueueDate();
-    }
+    if (!checked && Number((document.getElementById("entryDatePicker").value || "").slice(0,4)) === nextY) initNextQueueDate();
   }
 
   function jumpToQueueMonth(mKey) {
     if (!mKey) return;
-    const y = Number(mKey.slice(0, 4));
-    const yData = getOrBuildLocalYear(y);
+    const yData = getOrBuildLocalYear(Number(mKey.slice(0,4)));
     const monthItems = yData.programList.filter(p => p.date.startsWith(mKey));
     const target = monthItems.find(p => !p.program && !p.programHming) || monthItems[0];
     document.getElementById("entryDatePicker").value = target ? target.date : `${mKey}-01`;
@@ -1790,13 +1451,11 @@
     const sel = document.getElementById("queueMonthSelect");
     const nextIdx = Math.max(0, Math.min(sel.options.length - 1, sel.selectedIndex + delta));
     if (nextIdx === sel.selectedIndex) return;
-    sel.selectedIndex = nextIdx;
-    jumpToQueueMonth(sel.value);
+    sel.selectedIndex = nextIdx; jumpToQueueMonth(sel.value);
   }
 
   function initNextQueueDate() {
-    const yData = getOrBuildLocalYear(CURRENT_YEAR);
-    const skipped = new Set(yData.skippedDates || []);
+    const yData = getOrBuildLocalYear(CURRENT_YEAR), skipped = new Set(yData.skippedDates || []);
     const nextItem = yData.programList.find(p => !p.program && !p.programHming && !skipped.has(p.date)) || yData.programList[0];
     document.getElementById("entryDatePicker").value = nextItem.date;
     onDateChange();
@@ -1805,48 +1464,33 @@
   function onDateChange() {
     const dateISO = document.getElementById("entryDatePicker").value;
     if (!dateISO) return;
-    const y = Number(dateISO.slice(0, 4));
-    if (y === CURRENT_YEAR + 1 && !showNextYearInQueue) {
-      showNextYearInQueue = true;
-      initQueueMonthDropdown();
-    }
+    const y = Number(dateISO.slice(0,4));
+    if (y === CURRENT_YEAR + 1 && !showNextYearInQueue) { showNextYearInQueue = true; initQueueMonthDropdown(); }
     const yData = getOrBuildLocalYear(y);
     document.getElementById("activeDateLabel").textContent = `📅 Date: ${formatNiceDate(dateISO)}`;
     document.getElementById("skipBtn").textContent = `⇄ Skip This Date (${formatShortDate(dateISO)})`;
-
     const existing = (yData.records || []).filter(r => r.date === dateISO).sort((a, b) => a.programOrder - b.programOrder);
     const progRow = yData.programList.find(p => p.date === dateISO);
     const isCancelled = progRow && /^cancelled$/i.test((progRow.program || "").trim());
-    document.getElementById("activeDateStatus").innerHTML = isCancelled
-      ? `<span class="edit-status cancelled">Cancelled</span>`
-      : existing.length > 0 ? `<span class="edit-status">Editing Existing</span>` : "";
-
+    document.getElementById("activeDateStatus").innerHTML = isCancelled ? `<span class="edit-status cancelled">Cancelled</span>` : existing.length > 0 ? `<span class="edit-status">Editing Existing</span>` : "";
     renderQueueBar(dateISO, yData);
     activeDutySidebarMonth = dateISO.slice(0, 7);
     renderDutySidebar(activeDutySidebarMonth);
-
     const newCount = Math.max(existing.length, 1);
-    document.getElementById("slotCount").value = newCount;
-    lastSlotCount = newCount;
+    document.getElementById("slotCount").value = newCount; lastSlotCount = newCount;
     renderSlotForms(existing, false);
   }
 
   function renderQueueBar(activeDateISO, yData) {
-    const mKey = activeDateISO.slice(0, 7);
-    const sel = document.getElementById("queueMonthSelect");
+    const mKey = activeDateISO.slice(0, 7), sel = document.getElementById("queueMonthSelect");
     if (sel && Array.from(sel.options).some(o => o.value === mKey)) sel.value = mKey;
-    const monthItems = yData.programList.filter(p => p.date.startsWith(mKey));
-    const skipped = new Set(yData.skippedDates || []);
+    const monthItems = yData.programList.filter(p => p.date.startsWith(mKey)), skipped = new Set(yData.skippedDates || []);
     const filledCount = monthItems.filter(p => p.program || p.programHming).length;
     document.getElementById("queueProgressLabel").textContent = `Dates Processed: ${filledCount} / ${monthItems.length}`;
     document.getElementById("queueProgressFill").style.width = (monthItems.length ? Math.round((filledCount / monthItems.length) * 100) : 0) + "%";
-
     document.getElementById("queueStepper").innerHTML = monthItems.map((p, idx) => {
-      const isCancelled = /^cancelled$/i.test((p.program || "").trim());
-      const isFilled = !isCancelled && !!(p.program || p.programHming);
-      const isActive = p.date === activeDateISO;
-      const isSkip = skipped.has(p.date);
-      const statusTxt = isActive ? "ACTIVE" : isCancelled ? "Cancelled" : isFilled ? "✓ Filled" : isSkip ? "Skipped" : "Pending";
+      const isCancelled = /^cancelled$/i.test((p.program || "").trim()), isFilled = !isCancelled && !!(p.program || p.programHming), isActive = p.date === activeDateISO;
+      const statusTxt = isActive ? "ACTIVE" : isCancelled ? "Cancelled" : isFilled ? "✓ Filled" : skipped.has(p.date) ? "Skipped" : "Pending";
       return `${idx > 0 ? '<span style="color:#94a3b8;">→</span>' : ''}<div class="step-item ${isActive?'active':''} ${isFilled?'filled':''} ${isCancelled?'cancelled':''}" onclick="document.getElementById('entryDatePicker').value='${esc(p.date)}';onDateChange();"><div class="step-date">${formatShortDate(p.date)}</div><div class="step-sub">${statusTxt}</div></div>`;
     }).join("");
   }
@@ -1862,20 +1506,10 @@
   function readSlotsFromDOM() {
     const slots = [];
     document.querySelectorAll(".slot-card").forEach(card => {
-      const customProg = card.querySelector(".f-prog-custom").value.trim();
-      const ddProg = card.querySelector(".f-prog-dd").value.trim();
-      const venueSel = card.querySelector(".f-hmun-dd").value;
-      const venueCustom = card.querySelector(".f-hmun-custom").value.trim();
-      const fields = Array.from(card.querySelectorAll(".wb-input")).map(inp => ({
-        label: inp.dataset.label, value: inp.value.trim(), isCustom: inp.dataset.custom === "1"
-      }));
-      slots.push({
-        aHun: card.querySelector(".f-hun").value.trim(),
-        aHmun: venueSel === "__other__" ? venueCustom : venueSel,
-        program: customProg || ddProg,
-        programHming: card.querySelector(".f-hming").value.trim(),
-        fields: fields
-      });
+      const customProg = card.querySelector(".f-prog-custom").value.trim(), ddProg = card.querySelector(".f-prog-dd").value.trim();
+      const venueSel = card.querySelector(".f-hmun-dd").value, venueCustom = card.querySelector(".f-hmun-custom").value.trim();
+      const fields = Array.from(card.querySelectorAll(".wb-input")).map(inp => ({ label: inp.dataset.label, value: inp.value.trim(), isCustom: inp.dataset.custom === "1" }));
+      slots.push({ aHun: card.querySelector(".f-hun").value.trim(), aHmun: venueSel === "__other__" ? venueCustom : venueSel, program: customProg || ddProg, programHming: card.querySelector(".f-hming").value.trim(), fields });
     });
     return slots;
   }
@@ -1887,12 +1521,21 @@
   }
 
   function buildWordBoxFieldHtml(label, value, isCustom) {
-    return `<div class="field-group"><div class="wb-label-row"><label>${esc(label)}:${isCustom ? ' <span class="wb-tag-extra">(Extra)</span>' : ""}</label><button type="button" class="wb-clear-btn" onclick="removeOrClearField(this, ${isCustom?"true":"false"})">${isCustom ? "× Remove" : "× Clear"}</button></div><input type="text" class="wb-input" list="memberDirectoryList" data-label="${esc(label)}" data-custom="${isCustom?"1":"0"}" value="${esc(value)}" placeholder="(Optional)" /></div>`;
+    return `
+      <div class="field-group">
+        <div class="wb-label-row">
+          <label>${esc(label)}:${isCustom ? ' <span class="wb-tag-extra">(Extra)</span>' : ""}</label>
+          <button type="button" class="wb-clear-btn" onclick="removeOrClearField(this, ${isCustom?"true":"false"})">${isCustom ? "× Remove" : "× Clear"}</button>
+        </div>
+        <div class="ac-wrap">
+          <input type="text" class="wb-input" autocomplete="off" data-label="${esc(label)}" data-custom="${isCustom?"1":"0"}" value="${esc(value)}" placeholder="(Optional)" onfocus="openAcDropdown(this)" oninput="openAcDropdown(this)" />
+          <div class="ac-list"></div>
+        </div>
+      </div>`;
   }
 
   function removeOrClearField(btn, isCustom) {
-    const grp = btn.closest(".field-group");
-    if (!grp) return;
+    const grp = btn.closest(".field-group"); if (!grp) return;
     if (isCustom) grp.remove(); else grp.querySelector(".wb-input").value = "";
   }
 
@@ -1905,75 +1548,45 @@
     for (let i = 0; i < count; i++) {
       const rec = (slotsInput && slotsInput[i]) || null;
       const card = document.createElement("div");
-      card.className = "slot-card";
-      card.dataset.slot = i;
-
-      const progOptions = `<option value="">-- Select Common Program --</option>` +
-        COMMON_PROGRAMS.map(cp => `<option value="${esc(cp)}" ${rec && rec.program === cp ? "selected" : ""}>${esc(cp)}</option>`).join("");
+      card.className = "slot-card"; card.dataset.slot = i;
+      const progOptions = `<option value="">-- Select Common Program --</option>` + COMMON_PROGRAMS.map(cp => `<option value="${esc(cp)}" ${rec && rec.program === cp ? "selected" : ""}>${esc(cp)}</option>`).join("");
       const isCustomProg = rec && rec.program && !COMMON_PROGRAMS.includes(rec.program);
-
-      const recVenue = (rec && rec.aHmun) ? rec.aHmun : "Biak In";
-      const isDefaultVenue = DEFAULT_VENUES.includes(recVenue);
-      const venueOptions = DEFAULT_VENUES.map(v => `<option value="${esc(v)}" ${recVenue === v ? "selected" : ""}>${esc(v)}</option>`).join("") +
-        `<option value="__other__" ${!isDefaultVenue ? "selected" : ""}>Other (Custom)</option>`;
+      const recVenue = (rec && rec.aHmun) ? rec.aHmun : "Biak In", isDefaultVenue = DEFAULT_VENUES.includes(recVenue);
+      const venueOptions = DEFAULT_VENUES.map(v => `<option value="${esc(v)}" ${recVenue === v ? "selected" : ""}>${esc(v)}</option>`).join("") + `<option value="__other__" ${!isDefaultVenue ? "selected" : ""}>Other (Custom)</option>`;
 
       let wordBoxHtml = "";
       if (fromDOM && rec && Array.isArray(rec.fields)) {
         rec.fields.forEach(f => { wordBoxHtml += buildWordBoxFieldHtml(f.label, f.value, f.isCustom); });
       } else {
         const valMap = {};
-        if (rec && Array.isArray(rec.orderedFields)) {
-          rec.orderedFields.forEach(f => { valMap[f.label.toLowerCase()] = f; });
-        }
-        BASE_ENTRY_FIELDS.forEach(f => {
-          const hit = valMap[f.toLowerCase()];
-          wordBoxHtml += buildWordBoxFieldHtml(f, hit ? hit.value : "", false);
-        });
-        if (rec && Array.isArray(rec.orderedFields)) {
-          rec.orderedFields.forEach(f => {
-            if (!baseLower.has(f.label.toLowerCase()) && f.value) {
-              wordBoxHtml += buildWordBoxFieldHtml(f.label, f.value, true);
-            }
-          });
-        }
+        if (rec && Array.isArray(rec.orderedFields)) rec.orderedFields.forEach(f => { valMap[f.label.toLowerCase()] = f; });
+        BASE_ENTRY_FIELDS.forEach(f => { const hit = valMap[f.toLowerCase()]; wordBoxHtml += buildWordBoxFieldHtml(f, hit ? hit.value : "", false); });
+        if (rec && Array.isArray(rec.orderedFields)) rec.orderedFields.forEach(f => { if (!baseLower.has(f.label.toLowerCase()) && f.value) wordBoxHtml += buildWordBoxFieldHtml(f.label, f.value, true); });
       }
 
       card.innerHTML = `
-        ${count > 1 ? `<div class="slot-header"><div style="font-weight:800;color:var(--blue-btn);">Program ${i + 1}</div></div>` : ""}
+        ${count > 1 ? `<div class="slot-header"><div style="font-weight:800;color:var(--blue-btn);">Program ${i+1}</div></div>` : ""}
         <div class="form-grid">
           <div class="field-group"><label>A Hun (Time):</label><input type="text" class="f-hun" value="${esc(rec && rec.aHun ? rec.aHun : '7:00 PM')}" /></div>
-          <div class="field-group">
-            <label>A Hmun (Venue):</label>
-            <select class="f-hmun-dd" onchange="onVenueSelectChange(this)">${venueOptions}</select>
-            <input type="text" class="f-hmun-custom" style="display:${isDefaultVenue?'none':'block'};margin-top:4px;" value="${esc(!isDefaultVenue?recVenue:'')}" placeholder="Enter custom venue" />
-          </div>
+          <div class="field-group"><label>A Hmun (Venue):</label><select class="f-hmun-dd" onchange="onVenueSelectChange(this)">${venueOptions}</select><input type="text" class="f-hmun-custom" style="display:${isDefaultVenue?'none':'block'};margin-top:4px;" value="${esc(!isDefaultVenue?recVenue:'')}" placeholder="Enter custom venue" /></div>
           <div class="field-group"><label>Program:</label><select class="f-prog-dd">${progOptions}</select></div>
           <div class="field-group"><label>OR Custom Program:</label><input type="text" class="f-prog-custom" value="${esc(isCustomProg ? rec.program : '')}" placeholder="e.g. Joint Group Night" /></div>
         </div>
-        <div class="field-group" style="margin-top:10px;">
-          <label>Program Detail / Hming:</label>
-          <input type="text" class="f-hming" value="${esc(rec ? rec.programHming : '')}" placeholder="e.g. Thuhril Inkhawm - Speaker Name" />
-        </div>
+        <div class="field-group" style="margin-top:10px;"><label>Program Detail / Hming:</label><input type="text" class="f-hming" value="${esc(rec ? rec.programHming : '')}" placeholder="e.g. Thuhril Inkhawm - Speaker Name" /></div>
         <div class="word-box">
-          <div class="word-box-title">▤ Word Box (All Fields Optional)</div>
+          <div class="word-box-title">▤ Word Box (All Fields Optional — Type to Search)</div>
           <div class="form-grid">${wordBoxHtml}</div>
-          <button type="button" class="btn btn-dashed" onclick="addCustomField(${i})">+ Add Custom Field / Heading (e.g. Host, Solo)</button>
-        </div>
-      `;
+          <button type="button" class="btn btn-dashed" onclick="addCustomField(${i})">+ Add Custom Field / Heading (e.g. Hruaitu, Thupui Hawngtu)</button>
+        </div>`;
       container.appendChild(card);
     }
   }
 
-  function onVenueSelectChange(sel) {
-    const c = sel.parentElement.querySelector(".f-hmun-custom");
-    c.style.display = sel.value === "__other__" ? "block" : "none";
-  }
-
+  function onVenueSelectChange(sel) { sel.parentElement.querySelector(".f-hmun-custom").style.display = sel.value === "__other__" ? "block" : "none"; }
   function addCustomField(slotIdx) {
-    const label = prompt("Enter new heading name (e.g. Host, Solo):");
+    const label = prompt("Enter new heading name (e.g. Hruaitu, Thupui Hawngtu, Bible Chhiar Rual Hruaitu):");
     if (!label || !label.trim()) return;
-    const card = document.querySelector(`.slot-card[data-slot="${slotIdx}"]`);
-    const temp = document.createElement("div");
+    const card = document.querySelector(`.slot-card[data-slot="${slotIdx}"]`), temp = document.createElement("div");
     temp.innerHTML = buildWordBoxFieldHtml(label.trim(), "", true);
     card.querySelector(".word-box .form-grid").appendChild(temp.firstElementChild);
   }
@@ -1982,62 +1595,39 @@
     const dateISO = document.getElementById("entryDatePicker").value;
     if (!dateISO) return showToast("Please select a date");
     const slots = readSlotsFromDOM().map((s, idx) => ({
-      date: dateISO, programOrder: idx + 1,
-      aHun: s.aHun, aHmun: s.aHmun, program: s.program, programHming: s.programHming,
+      date: dateISO, programOrder: idx + 1, aHun: s.aHun, aHmun: s.aHmun, program: s.program, programHming: s.programHming,
       orderedFields: s.fields.filter(f => f.value !== "").map(f => ({ label: f.label, value: f.value }))
     }));
-    pendingPayload = { date: dateISO, year: Number(dateISO.slice(0, 4)), slots: slots };
+    pendingPayload = { date: dateISO, year: Number(dateISO.slice(0,4)), slots };
     document.getElementById("finalModalTitle").textContent = isSecyOrDev() ? "PUBLISH PROGRAM?" : "SUBMIT FOR APPROVAL?";
-    document.getElementById("finalModalDesc").textContent = isSecyOrDev()
-      ? "Confirm to publish live to the KTP Calendar."
-      : "This draft will be sent to the Program Secretary / Developer Inbox for approval.";
+    document.getElementById("finalModalDesc").textContent = isSecyOrDev() ? "Confirm to publish live to the KTP Calendar." : "This draft will be sent to the Program Secretary / Developer Inbox.";
     document.getElementById("confirmUploadBtn").textContent = isSecyOrDev() ? "Publish Live" : "Send to Inbox";
     document.getElementById("arrangeBox").style.display = "none";
     document.getElementById("finalModal").classList.add("open");
   }
 
-  function toggleArrange() {
-    const box = document.getElementById("arrangeBox");
-    box.style.display = box.style.display === "none" ? "block" : "none";
-    renderArrangeList();
-  }
-
+  function toggleArrange() { const box = document.getElementById("arrangeBox"); box.style.display = box.style.display === "none" ? "block" : "none"; renderArrangeList(); }
   function renderArrangeList() {
-    const box = document.getElementById("arrangeBox");
-    let html = "";
+    const box = document.getElementById("arrangeBox"); let html = "";
     pendingPayload.slots.forEach((slot, sIdx) => {
       if (!slot.orderedFields.length) return;
-      html += slot.orderedFields.map((f, fIdx) => `
-        <div class="arrange-row">
-          <span><strong>${esc(f.label)}:</strong> ${esc(f.value)}</span>
-          <span><button type="button" class="btn" style="padding:2px 8px;" onclick="moveField(${sIdx},${fIdx},-1)">↑</button>
-          <button type="button" class="btn" style="padding:2px 8px;" onclick="moveField(${sIdx},${fIdx},1)">↓</button></span>
-        </div>
-      `).join("");
+      html += slot.orderedFields.map((f, fIdx) => `<div class="arrange-row"><span><strong>${esc(f.label)}:</strong> ${esc(f.value)}</span><span><button type="button" class="btn" style="padding:2px 8px;" onclick="moveField(${sIdx},${fIdx},-1)">↑</button><button type="button" class="btn" style="padding:2px 8px;" onclick="moveField(${sIdx},${fIdx},1)">↓</button></span></div>`).join("");
     });
     box.innerHTML = html || "<em style='font-size:12.5px;'>No filled Word Box fields to arrange.</em>";
   }
-
   function moveField(sIdx, fIdx, dir) {
-    const arr = pendingPayload.slots[sIdx].orderedFields;
-    const t = fIdx + dir;
+    const arr = pendingPayload.slots[sIdx].orderedFields, t = fIdx + dir;
     if (t < 0 || t >= arr.length) return;
-    [arr[fIdx], arr[t]] = [arr[t], arr[fIdx]];
-    renderArrangeList();
+    [arr[fIdx], arr[t]] = [arr[t], arr[fIdx]]; renderArrangeList();
   }
 
   async function publishProgramToYear(dateISO, slots) {
-    const y = Number(dateISO.slice(0, 4));
-    const yData = getOrBuildLocalYear(y);
-    const first = slots[0] || {};
+    const yData = getOrBuildLocalYear(Number(dateISO.slice(0,4))), first = slots[0] || {};
     const existingRow = yData.programList.find(p => p.date === dateISO);
-    if (existingRow) {
-      existingRow.program = first.program || "";
-      existingRow.programHming = first.programHming || "";
-    } else {
-      const parts = dateISO.split("-").map(Number);
-      const dayName = DAY_NAMES[new Date(parts[0], parts[1]-1, parts[2]).getDay()];
-      yData.programList.push({ date: dateISO, dayName, program: first.program || "", programHming: first.programHming || "" });
+    if (existingRow) { existingRow.program = first.program || ""; existingRow.programHming = first.programHming || ""; }
+    else {
+      const p = dateISO.split("-").map(Number);
+      yData.programList.push({ date: dateISO, dayName: DAY_NAMES[new Date(p[0], p[1]-1, p[2]).getDay()], program: first.program || "", programHming: first.programHming || "" });
     }
     yData.records = (yData.records || []).filter(r => r.date !== dateISO).concat(slots);
     yData.skippedDates = (yData.skippedDates || []).filter(d => d !== dateISO);
@@ -2045,486 +1635,240 @@
   }
 
   async function confirmUpload() {
-    const btn = document.getElementById("confirmUploadBtn");
-    btn.disabled = true;
-    btn.textContent = "Saving...";
+    const btn = document.getElementById("confirmUploadBtn"); btn.disabled = true; btn.textContent = "Saving...";
     try {
       if (isSecyOrDev()) {
         await publishProgramToYear(pendingPayload.date, pendingPayload.slots);
-        closeModal("finalModal");
-        renderCalendar();
-        applyHeaderTheme();
-        onDateChange();
+        closeModal("finalModal"); renderCalendar(); applyHeaderTheme(); onDateChange();
         showToast("Published " + formatShortDate(pendingPayload.date) + "!");
       } else {
-        await addDoc(collection(db, "pending_approvals"), {
-          date: pendingPayload.date,
-          year: pendingPayload.year,
-          slots: pendingPayload.slots,
-          submittedByUid: currentUser.uid,
-          submittedByName: currentUser.name,
-          status: "pending",
-          reason: "",
-          createdAt: new Date().toISOString()
-        });
-        closeModal("finalModal");
-        await loadApprovals();
-        showToast("Sent to Program Secretary Inbox!");
+        await addDoc(collection(db, "pending_approvals"), { date: pendingPayload.date, year: pendingPayload.year, slots: pendingPayload.slots, submittedByUid: currentUser.uid, submittedByName: currentUser.name, status: "pending", reason: "", createdAt: new Date().toISOString() });
+        closeModal("finalModal"); await loadApprovals(); showToast("Sent to Program Secretary Inbox!");
       }
-    } catch (err) {
-      showToast("Error: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = isSecyOrDev() ? "Publish Live" : "Send to Inbox";
-    }
+    } catch (err) { showToast("Error: " + err.message); }
+    finally { btn.disabled = false; btn.textContent = isSecyOrDev() ? "Publish Live" : "Send to Inbox"; }
   }
 
-  /* ---------- APPROVAL INBOX (ACCESS REQUESTS + PROGRAM SUBMISSIONS) ---------- */
+  /* ---------- APPROVAL INBOX & USERS ---------- */
   async function loadApprovals() {
     if (!isAnyAdmin()) return;
     try {
-      const q = isSecyOrDev()
-        ? collection(db, "pending_approvals")
-        : query(collection(db, "pending_approvals"), where("submittedByUid", "==", currentUser.uid));
+      const q = isSecyOrDev() ? collection(db, "pending_approvals") : query(collection(db, "pending_approvals"), where("submittedByUid", "==", currentUser.uid));
       const snap = await getDocs(q);
-      approvalsList = [];
-      snap.forEach(s => approvalsList.push(Object.assign({ id: s.id }, s.data())));
+      approvalsList = []; snap.forEach(s => approvalsList.push(Object.assign({ id: s.id }, s.data())));
       approvalsList.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-
       pendingUsersList = [];
       if (isDev()) {
         const uSnap = await getDocs(collection(db, "users"));
-        uSnap.forEach(s => {
-          const u = Object.assign({ uid: s.id }, s.data());
-          if (u.role === "pending") pendingUsersList.push(u);
-        });
+        uSnap.forEach(s => { const u = Object.assign({ uid: s.id }, s.data()); if (u.role === "pending") pendingUsersList.push(u); });
       }
-
-      const pendingProgCount = approvalsList.filter(a => a.status === "pending").length;
-      const totalPending = (isSecyOrDev() ? pendingProgCount : 0) + (isDev() ? pendingUsersList.length : 0);
-
-      const badge = document.getElementById("inboxBadge");
-      badge.textContent = totalPending;
-      badge.classList.toggle("show", totalPending > 0);
+      const totalPending = (isSecyOrDev() ? approvalsList.filter(a => a.status === "pending").length : 0) + (isDev() ? pendingUsersList.length : 0);
+      const badge = document.getElementById("inboxBadge"); badge.textContent = totalPending; badge.classList.toggle("show", totalPending > 0);
       document.getElementById("tabInboxCount").textContent = totalPending > 0 ? `(${totalPending})` : "";
-
       renderInboxList();
-    } catch (err) {
-      document.getElementById("inboxList").innerHTML = `<p style="color:var(--red);">Could not load inbox: ${esc(err.message)}</p>`;
-    }
+    } catch (err) { document.getElementById("inboxList").innerHTML = `<p style="color:var(--red);">Could not load inbox: ${esc(err.message)}</p>`; }
   }
 
   function renderInboxList() {
     const el = document.getElementById("inboxList");
-    document.getElementById("inboxHeading").textContent = isSecyOrDev()
-      ? "Approval Inbox (Access Requests & Program Submissions)"
-      : "My Submitted Programs";
-
+    document.getElementById("inboxHeading").textContent = isSecyOrDev() ? "Approval Inbox (Access Requests & Program Submissions)" : "My Submitted Programs";
     let html = "";
-
     if (isDev() && pendingUsersList.length > 0) {
       html += `<div style="font-size:12.5px;font-weight:800;color:var(--navy);text-transform:uppercase;margin-bottom:8px;">New Admin Access Requests (${pendingUsersList.length})</div>`;
-      html += pendingUsersList.map(u => {
-        const displayId = u.username && !u.username.includes("@") ? `${u.username} (Username)` : (u.email || "");
-        return `
-          <div class="inbox-card pending">
-            <div class="inbox-meta">
-              <div><strong>👤 ${esc(u.name || "Unnamed")}</strong> — <span style="color:var(--muted);">${esc(displayId)}</span></div>
-              <span class="status-pill pending">Access Request</span>
-            </div>
-            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-success" onclick="approveAccessRequest('${u.uid}', 'admin')">✓ Approve as Admin</button>
-              <button type="button" class="btn btn-primary" onclick="approveAccessRequest('${u.uid}', 'secretary')">✓ Approve as Secretary</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-      html += `<hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />`;
+      html += pendingUsersList.map(u => `<div class="inbox-card pending"><div class="inbox-meta"><div><strong>👤 ${esc(u.name || "Unnamed")}</strong> — <span style="color:var(--muted);">${esc(u.username || u.email || "")}</span></div><span class="status-pill pending">Access Request</span></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;"><button type="button" class="btn btn-success" onclick="approveAccessRequest('${u.uid}', 'admin')">✓ Approve as Admin</button><button type="button" class="btn btn-primary" onclick="approveAccessRequest('${u.uid}', 'secretary')">✓ Approve as Secretary</button></div></div>`).join("") + `<hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />`;
     }
-
-    if (!approvalsList.length && !pendingUsersList.length) {
-      el.innerHTML = `<em style="color:var(--muted);">No requests or submissions yet.</em>`;
-      return;
-    }
-
+    if (!approvalsList.length && !pendingUsersList.length) { el.innerHTML = `<em style="color:var(--muted);">No requests or submissions yet.</em>`; return; }
     html += approvalsList.map(req => {
-      const slotsHtml = (req.slots || []).map((s, idx) => `
-        <div class="slot-box" style="margin-top:6px;">
-          ${req.slots.length > 1 ? `<div style="font-size:11px;font-weight:800;color:var(--blue-btn);">PROGRAM ${idx+1}</div>` : ""}
-          <div><strong>${esc(s.programHming || s.program || "Program")}</strong> (${esc(s.aHun || "")} • ${esc(s.aHmun || "")})</div>
-          ${(s.orderedFields || []).map(f => `<div style="font-size:12.5px;"><strong>${esc(f.label)}:</strong> ${esc(f.value)}</div>`).join("")}
-        </div>
-      `).join("");
-
-      const actionsHtml = (isSecyOrDev() && req.status === "pending") ? `
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-success" onclick="decideApproval('${req.id}', 'approved')">✓ Accept &amp; Publish</button>
-          <button type="button" class="btn btn-danger" onclick="decideApproval('${req.id}', 'denied')">✕ Deny</button>
-        </div>
-      ` : (req.reason ? `<div style="margin-top:8px;font-size:12px;color:var(--red);"><strong>Note:</strong> ${esc(req.reason)}</div>` : "");
-
-      return `
-        <div class="inbox-card ${esc(req.status)}">
-          <div class="inbox-meta">
-            <div><strong>📅 ${formatNiceDate(req.date)}</strong> — Submitted by <strong>${esc(req.submittedByName)}</strong></div>
-            <span class="status-pill ${esc(req.status)}">${esc(req.status)}</span>
-          </div>
-          ${slotsHtml}
-          ${actionsHtml}
-        </div>
-      `;
+      const slotsHtml = (req.slots || []).map((s, idx) => `<div class="slot-box" style="margin-top:6px;">${req.slots.length > 1 ? `<div style="font-size:11px;font-weight:800;color:var(--blue-btn);">PROGRAM ${idx+1}</div>` : ""}<div><strong>${esc(s.programHming || s.program || "Program")}</strong> (${esc(s.aHun || "")} • ${esc(s.aHmun || "")})</div>${(s.orderedFields || []).map(f => `<div style="font-size:12.5px;"><strong>${esc(f.label)}:</strong> ${esc(f.value)}</div>`).join("")}</div>`).join("");
+      const actionsHtml = (isSecyOrDev() && req.status === "pending") ? `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;"><button type="button" class="btn btn-success" onclick="decideApproval('${req.id}', 'approved')">✓ Accept &amp; Publish</button><button type="button" class="btn btn-danger" onclick="decideApproval('${req.id}', 'denied')">✕ Deny</button></div>` : (req.reason ? `<div style="margin-top:8px;font-size:12px;color:var(--red);"><strong>Note:</strong> ${esc(req.reason)}</div>` : "");
+      return `<div class="inbox-card ${esc(req.status)}"><div class="inbox-meta"><div><strong>📅 ${formatNiceDate(req.date)}</strong> — Submitted by <strong>${esc(req.submittedByName)}</strong></div><span class="status-pill ${esc(req.status)}">${esc(req.status)}</span></div>${slotsHtml}${actionsHtml}</div>`;
     }).join("");
-
     el.innerHTML = html;
   }
 
   async function approveAccessRequest(uid, newRole) {
     if (!isDev()) return;
-    try {
-      await updateDoc(doc(db, "users", uid), { role: newRole });
-      showToast("Approved as " + newRole.toUpperCase() + "!");
-      await loadApprovals();
-      await loadAllUsers();
-    } catch (err) {
-      showToast("Error: " + err.message);
-    }
+    try { await updateDoc(doc(db, "users", uid), { role: newRole }); showToast("Approved as " + newRole.toUpperCase() + "!"); await loadApprovals(); await loadAllUsers(); }
+    catch (err) { showToast("Error: " + err.message); }
   }
 
   async function decideApproval(reqId, decision) {
     if (!isSecyOrDev()) return;
-    const req = approvalsList.find(a => a.id === reqId);
-    if (!req) return;
-    let reason = "";
-    if (decision === "denied") {
-      reason = prompt("Optional reason for denying this submission:") || "";
-    }
+    const req = approvalsList.find(a => a.id === reqId); if (!req) return;
+    const reason = decision === "denied" ? (prompt("Optional reason for denying:") || "") : "";
     try {
-      if (decision === "approved") {
-        await publishProgramToYear(req.date, req.slots);
-        renderCalendar();
-        applyHeaderTheme();
-      }
-      await updateDoc(doc(db, "pending_approvals", reqId), { status: decision, reason: reason });
-      await loadApprovals();
-      showToast(decision === "approved" ? "Approved & Published!" : "Submission Denied");
-    } catch (err) {
-      showToast("Error: " + err.message);
-    }
+      if (decision === "approved") { await publishProgramToYear(req.date, req.slots); renderCalendar(); applyHeaderTheme(); }
+      await updateDoc(doc(db, "pending_approvals", reqId), { status: decision, reason });
+      await loadApprovals(); showToast(decision === "approved" ? "Approved & Published!" : "Submission Denied");
+    } catch (err) { showToast("Error: " + err.message); }
   }
 
-  /* ---------- DEVELOPER USER MANAGEMENT ---------- */
   async function loadAllUsers() {
     if (!isDev()) return;
     const el = document.getElementById("usersList");
     try {
-      const snap = await getDocs(collection(db, "users"));
-      const users = [];
+      const snap = await getDocs(collection(db, "users")), users = [];
       snap.forEach(s => users.push(Object.assign({ uid: s.id }, s.data())));
       users.sort((a, b) => (a.role === "pending" ? -1 : 1));
-      el.innerHTML = users.map(u => {
-        const displayId = u.username && !u.username.includes("@") ? `${u.username} (Username)` : (u.email || "");
-        return `
-        <div class="user-row ${u.role === "pending" ? "pending-user" : ""}">
-          <div>
-            <strong>${esc(u.name || "Unnamed")}</strong>
-            <div style="font-size:12px;color:var(--muted);">${esc(displayId)}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <select style="width:auto;" onchange="changeUserRole('${u.uid}', this.value)" ${u.uid === currentUser.uid ? "disabled" : ""}>
-              <option value="pending" ${u.role==="pending"?"selected":""}>Pending (Locked)</option>
-              <option value="admin" ${u.role==="admin"?"selected":""}>Admin (Drafts Only)</option>
-              <option value="secretary" ${u.role==="secretary"?"selected":""}>Program Secretary</option>
-              <option value="developer" ${u.role==="developer"?"selected":""}>Developer</option>
-            </select>
-          </div>
-        </div>
-      `;
-      }).join("");
-    } catch (err) {
-      el.innerHTML = `<p style="color:var(--red);">Error loading users: ${esc(err.message)}</p>`;
-    }
+      el.innerHTML = users.map(u => `<div class="user-row ${u.role === "pending" ? "pending-user" : ""}"><div><strong>${esc(u.name || "Unnamed")}</strong><div style="font-size:12px;color:var(--muted);">${esc(u.username || u.email || "")}</div></div><select style="width:auto;" onchange="changeUserRole('${u.uid}', this.value)" ${u.uid === currentUser.uid ? "disabled" : ""}><option value="pending" ${u.role==="pending"?"selected":""}>Pending (Locked)</option><option value="admin" ${u.role==="admin"?"selected":""}>Admin (Drafts Only)</option><option value="secretary" ${u.role==="secretary"?"selected":""}>Program Secretary</option><option value="developer" ${u.role==="developer"?"selected":""}>Developer</option></select></div>`).join("");
+    } catch (err) { el.innerHTML = `<p style="color:var(--red);">Error: ${esc(err.message)}</p>`; }
   }
 
   async function changeUserRole(uid, newRole) {
     if (!isDev()) return;
-    try {
-      await updateDoc(doc(db, "users", uid), { role: newRole });
-      showToast("Updated rank to " + newRole.toUpperCase());
-      await loadAllUsers();
-      await loadApprovals();
-    } catch (err) {
-      showToast("Error: " + err.message);
-    }
+    try { await updateDoc(doc(db, "users", uid), { role: newRole }); showToast("Updated rank to " + newRole.toUpperCase()); await loadAllUsers(); await loadApprovals(); }
+    catch (err) { showToast("Error: " + err.message); }
   }
 
   /* ---------- ADD / DELETE / SKIP DATES ---------- */
   function openAddDateModal() {
     document.getElementById("addDateError").textContent = "";
     document.getElementById("addDateInput").value = document.getElementById("entryDatePicker").value || "";
-    document.getElementById("addDateProg").value = "";
-    document.getElementById("addDateDetail").value = "";
+    document.getElementById("addDateProg").value = ""; document.getElementById("addDateDetail").value = "";
     document.getElementById("addDateModal").classList.add("open");
   }
-
   async function submitAddDate() {
     const dateISO = document.getElementById("addDateInput").value;
     if (!dateISO) { document.getElementById("addDateError").textContent = "Choose a date."; return; }
-    const y = Number(dateISO.slice(0, 4));
-    const yData = getOrBuildLocalYear(y);
-    if (yData.programList.some(p => p.date === dateISO)) {
-      document.getElementById("addDateError").textContent = "That date already exists."; return;
-    }
-    const parts = dateISO.split("-").map(Number);
-    const dayName = DAY_NAMES[new Date(parts[0], parts[1]-1, parts[2]).getDay()];
-    yData.programList.push({
-      date: dateISO, dayName,
-      program: document.getElementById("addDateProg").value.trim(),
-      programHming: document.getElementById("addDateDetail").value.trim()
-    });
-    try {
-      await saveYearDoc(yData);
-      closeModal("addDateModal");
-      renderCalendar();
-      document.getElementById("entryDatePicker").value = dateISO;
-      onDateChange();
-      showToast("Added " + formatShortDate(dateISO));
-    } catch (err) {
-      document.getElementById("addDateError").textContent = err.message;
-    }
+    const yData = getOrBuildLocalYear(Number(dateISO.slice(0,4)));
+    if (yData.programList.some(p => p.date === dateISO)) { document.getElementById("addDateError").textContent = "That date already exists."; return; }
+    const p = dateISO.split("-").map(Number);
+    yData.programList.push({ date: dateISO, dayName: DAY_NAMES[new Date(p[0], p[1]-1, p[2]).getDay()], program: document.getElementById("addDateProg").value.trim(), programHming: document.getElementById("addDateDetail").value.trim() });
+    try { await saveYearDoc(yData); closeModal("addDateModal"); renderCalendar(); document.getElementById("entryDatePicker").value = dateISO; onDateChange(); showToast("Added " + formatShortDate(dateISO)); }
+    catch (err) { document.getElementById("addDateError").textContent = err.message; }
   }
-
   function openDeleteModal(dateISO) {
     if (!dateISO) return;
-    pendingDeleteDate = dateISO;
-    document.getElementById("delDateTitle").textContent = formatNiceDate(dateISO);
-    document.getElementById("delCancelReason").value = "";
-    document.getElementById("deleteModal").classList.add("open");
+    pendingDeleteDate = dateISO; document.getElementById("delDateTitle").textContent = formatNiceDate(dateISO);
+    document.getElementById("delCancelReason").value = ""; document.getElementById("deleteModal").classList.add("open");
   }
-
   async function confirmDeleteDate(mode) {
-    const dateISO = pendingDeleteDate;
-    const y = Number(dateISO.slice(0, 4));
-    const yData = getOrBuildLocalYear(y);
-    const reason = document.getElementById("delCancelReason").value.trim();
-
-    if (mode === "delete_row") {
-      yData.programList = yData.programList.filter(p => p.date !== dateISO);
-      yData.records = (yData.records || []).filter(r => r.date !== dateISO);
-    } else if (mode === "cancel") {
-      const row = yData.programList.find(p => p.date === dateISO);
-      if (row) { row.program = "CANCELLED"; row.programHming = reason || "Program Cancelled"; }
-      yData.records = (yData.records || []).filter(r => r.date !== dateISO);
-    } else {
-      const row = yData.programList.find(p => p.date === dateISO);
-      if (row) { row.program = ""; row.programHming = ""; }
-      yData.records = (yData.records || []).filter(r => r.date !== dateISO);
-    }
-    try {
-      await saveYearDoc(yData);
-      closeModal("deleteModal");
-      renderCalendar();
-      if (currentAdminTab === "entry") initNextQueueDate();
-      showToast("Updated " + formatShortDate(dateISO));
-    } catch (err) {
-      showToast("Error: " + err.message);
-    }
+    const dateISO = pendingDeleteDate, yData = getOrBuildLocalYear(Number(dateISO.slice(0,4))), reason = document.getElementById("delCancelReason").value.trim();
+    if (mode === "delete_row") { yData.programList = yData.programList.filter(p => p.date !== dateISO); yData.records = (yData.records || []).filter(r => r.date !== dateISO); }
+    else if (mode === "cancel") { const row = yData.programList.find(p => p.date === dateISO); if (row) { row.program = "CANCELLED"; row.programHming = reason || "Program Cancelled"; } yData.records = (yData.records || []).filter(r => r.date !== dateISO); }
+    else { const row = yData.programList.find(p => p.date === dateISO); if (row) { row.program = ""; row.programHming = ""; } yData.records = (yData.records || []).filter(r => r.date !== dateISO); }
+    try { await saveYearDoc(yData); closeModal("deleteModal"); renderCalendar(); if (currentAdminTab === "entry") initNextQueueDate(); showToast("Updated " + formatShortDate(dateISO)); }
+    catch (err) { showToast("Error: " + err.message); }
   }
-
   async function skipCurrentDate() {
-    const dateISO = document.getElementById("entryDatePicker").value;
-    if (!dateISO) return;
-    const y = Number(dateISO.slice(0, 4));
-    const yData = getOrBuildLocalYear(y);
+    const dateISO = document.getElementById("entryDatePicker").value; if (!dateISO) return;
+    const yData = getOrBuildLocalYear(Number(dateISO.slice(0,4)));
     if (!yData.skippedDates) yData.skippedDates = [];
     if (!yData.skippedDates.includes(dateISO)) yData.skippedDates.push(dateISO);
-    if (isSecyOrDev()) {
-      try { await saveYearDoc(yData); } catch (_) {}
-    }
+    if (isSecyOrDev()) { try { await saveYearDoc(yData); } catch (_) {} }
     initNextQueueDate();
   }
 
-  /* ---------- ROSTER & MONTHLY DUTY SIDEBAR ---------- */
-  function getActiveDutyRoles() {
-    return (rosterData.activeRoles && rosterData.activeRoles.length) ? rosterData.activeRoles : DEFAULT_DUTY_ROLES.slice();
-  }
-
-  function populateMemberDatalist() {
-    const dl = document.getElementById("memberDirectoryList");
-    if (!dl) return;
-    dl.innerHTML = (rosterData.memberDirectory || []).map(m => {
-      const label = m.designation ? `${m.name}, ${m.designation}` : m.name;
-      return `<option value="${esc(label)}"></option>`;
-    }).join("");
-  }
-
+  /* ---------- ROSTER & DUTY SIDEBAR ---------- */
+  function getActiveDutyRoles() { return (rosterData.activeRoles && rosterData.activeRoles.length) ? rosterData.activeRoles : DEFAULT_DUTY_ROLES.slice(); }
   function stepDutySidebarMonth(delta) {
-    const parts = activeDutySidebarMonth.split("-").map(Number);
-    const d = new Date(parts[0], parts[1] - 1 + delta, 1);
+    const p = activeDutySidebarMonth.split("-").map(Number), d = new Date(p[0], p[1] - 1 + delta, 1);
     activeDutySidebarMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
     renderDutySidebar(activeDutySidebarMonth);
   }
-
   function renderDutySidebar(mKey) {
-    const parts = mKey.split("-").map(Number);
-    document.getElementById("dutySideHeading").textContent = `${MONTHS[parts[1] - 1]} ${parts[0]} Duty`;
+    const p = mKey.split("-").map(Number);
+    document.getElementById("dutySideHeading").textContent = `${MONTHS[p[1]-1]} ${p[0]} Duty`;
     const pool = rosterData.masterPool || { thawhlawmGroups: [], roles: {} };
     const mDuty = (rosterData.months && rosterData.months[mKey]) || { thawhlawmEnabled: true, thawhlawmGroups: [], roles: {} };
     const curGroupSig = ((mDuty.thawhlawmGroups && mDuty.thawhlawmGroups[0]) || []).filter(Boolean).join(" | ");
-
     const groups = (pool.thawhlawmGroups || []).map((g, i) => ({ label: `Group ${i+1}`, members: (g||[]).filter(Boolean) })).filter(g => g.members.length);
-    let tkOpts = `<option value="">-- Select Thawhlawm Group --</option>` + groups.map(g => {
-      const sig = g.members.join(" | ");
-      return `<option value="${esc(sig)}" ${sig === curGroupSig ? "selected" : ""}>${g.label}: ${esc(g.members[0])}</option>`;
-    }).join("");
-
+    let tkOpts = `<option value="">-- Select Thawhlawm Group --</option>` + groups.map(g => { const sig = g.members.join(" | "); return `<option value="${esc(sig)}" ${sig === curGroupSig ? "selected" : ""}>${g.label}: ${esc(g.members[0])}</option>`; }).join("");
     let html = `<div class="duty-side-field"><label>Thawhlawm Khawn Tur Te</label><select id="sideTkSelect">${tkOpts}</select></div><div style="font-size:11.5px;font-weight:800;color:var(--navy);text-transform:uppercase;margin:10px 0 6px;">Zai Hruai Tur Te</div>`;
     getActiveDutyRoles().forEach(role => {
       const curVal = ((mDuty.roles && mDuty.roles[role] && mDuty.roles[role].names) || []).filter(Boolean).join(", ");
       const poolNames = ((pool.roles && pool.roles[role] && pool.roles[role].names) || []).filter(Boolean);
       if (curVal && !poolNames.includes(curVal)) poolNames.unshift(curVal);
-      const opts = `<option value="">-- None --</option>` + poolNames.map(n => `<option value="${esc(n)}" ${n===curVal?"selected":""}>${esc(n)}</option>`).join("");
-      html += `<div class="duty-side-field"><label>${esc(role)}</label><select class="side-role-select" data-role="${esc(role)}">${opts}</select></div>`;
+      html += `<div class="duty-side-field"><label>${esc(role)}</label><select class="side-role-select" data-role="${esc(role)}"><option value="">-- None --</option>${poolNames.map(n => `<option value="${esc(n)}" ${n===curVal?"selected":""}>${esc(n)}</option>`).join("")}</select></div>`;
     });
     document.getElementById("dutySideBody").innerHTML = html;
   }
-
   async function saveSidebarDuty() {
     if (!isSecyOrDev()) return;
-    const tkVal = document.getElementById("sideTkSelect").value;
-    const tkMembers = tkVal ? tkVal.split(" | ") : [];
-    const roles = {};
+    const tkVal = document.getElementById("sideTkSelect").value, tkMembers = tkVal ? tkVal.split(" | ") : [], roles = {};
     document.querySelectorAll(".side-role-select").forEach(sel => {
       const names = sel.value ? sel.value.split(",").map(s => s.trim()).filter(Boolean) : [];
       roles[sel.dataset.role] = { enabled: names.length > 0, names };
     });
     if (!rosterData.months) rosterData.months = {};
     rosterData.months[activeDutySidebarMonth] = { thawhlawmEnabled: tkMembers.length > 0, thawhlawmGroups: tkMembers.length ? [tkMembers] : [], roles };
-    try {
-      await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData));
-      renderCalendar();
-      showToast("Monthly Duty Saved!");
-    } catch (err) {
-      showToast("Error: " + err.message);
-    }
+    try { await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData)); renderCalendar(); showToast("Monthly Duty Saved!"); }
+    catch (err) { showToast("Error: " + err.message); }
   }
-
   function renderRosterEditor() {
-    const store = rosterData.masterPool || { thawhlawmEnabled: true, thawhlawmGroups: [["","","",""]], roles: {} };
-    const ed = document.getElementById("rosterEditor");
+    const store = rosterData.masterPool || { thawhlawmEnabled: true, thawhlawmGroups: [["","","",""]], roles: {} }, ed = document.getElementById("rosterEditor");
     ed.innerHTML = "";
     const groupsArr = (store.thawhlawmGroups && store.thawhlawmGroups.length) ? store.thawhlawmGroups : [["","","",""]];
-    const tDiv = document.createElement("div");
-    tDiv.className = "roster-role";
-    tDiv.innerHTML = `<label><input type="checkbox" id="tkCheck" ${store.thawhlawmEnabled!==false?"checked":""} /> Thawhlawm Khawn Tur Te</label><div class="roster-sub" id="tkSub"><div id="tkGroupsWrap">${groupsArr.map((g, gi) => `<div class="tk-group-box"><div class="tk-group-head"><span>Group ${gi+1}</span><button type="button" class="wb-clear-btn" onclick="this.closest('.tk-group-box').remove()">× Remove</button></div><div class="form-grid">${[0,1,2,3].map(ni => `<input type="text" class="tk-name" value="${esc((g&&g[ni])||'')}" placeholder="Member ${ni+1}" />`).join("")}</div></div>`).join("")}</div><button type="button" class="btn" style="margin-top:8px;align-self:flex-start;" onclick="addTKGroup()">+ Add New Group</button></div>`;
+    const tDiv = document.createElement("div"); tDiv.className = "roster-role";
+    tDiv.innerHTML = `<label><input type="checkbox" id="tkCheck" ${store.thawhlawmEnabled!==false?"checked":""} /> Thawhlawm Khawn Tur Te</label><div class="roster-sub"><div id="tkGroupsWrap">${groupsArr.map((g, gi) => `<div class="tk-group-box"><div class="tk-group-head"><span>Group ${gi+1}</span><button type="button" class="wb-clear-btn" onclick="this.closest('.tk-group-box').remove()">× Remove</button></div><div class="form-grid">${[0,1,2,3].map(ni => `<input type="text" class="tk-name" value="${esc((g&&g[ni])||'')}" placeholder="Member ${ni+1}" />`).join("")}</div></div>`).join("")}</div><button type="button" class="btn" style="margin-top:8px;align-self:flex-start;" onclick="addTKGroup()">+ Add New Group</button></div>`;
     ed.appendChild(tDiv);
-
-    const zai = document.createElement("div");
-    zai.className = "roster-subheading-banner";
-    zai.textContent = "♫ Zai Hruai Tur Te";
-    ed.appendChild(zai);
-
+    const zai = document.createElement("div"); zai.className = "roster-subheading-banner"; zai.textContent = "♫ Zai Hruai Tur Te"; ed.appendChild(zai);
     getActiveDutyRoles().forEach((role) => {
-      const rState = (store.roles && store.roles[role]) || { enabled: true, names: [""] };
-      const rDiv = document.createElement("div");
-      rDiv.className = "roster-role";
+      const rState = (store.roles && store.roles[role]) || { enabled: true, names: [""] }, rDiv = document.createElement("div"); rDiv.className = "roster-role";
       const namesHtml = ((rState.names && rState.names.length) ? rState.names : [""]).map((n, idx) => `<div class="name-row"><input type="text" class="role-name-input" value="${esc(n)}" placeholder="${idx+1}. Name" /><button type="button" class="wb-clear-btn" onclick="this.closest('.name-row').remove()">×</button></div>`).join("");
       rDiv.innerHTML = `<div class="roster-role-head"><label><input type="checkbox" class="role-check" data-role="${esc(role)}" ${rState.enabled?"checked":""} /> ${esc(role)}</label><button type="button" class="wb-clear-btn" onclick="removeRosterRole('${esc(role)}')">× Remove Role</button></div><div class="roster-sub"><div class="role-names-list" style="display:flex;flex-direction:column;gap:6px;">${namesHtml}</div><button type="button" class="btn" style="align-self:flex-start;" onclick="addRoleName(this)">+ Add Name</button></div>`;
       ed.appendChild(rDiv);
     });
   }
-
   function addTKGroup() {
-    const wrap = document.getElementById("tkGroupsWrap");
-    const div = document.createElement("div");
-    div.className = "tk-group-box";
+    const wrap = document.getElementById("tkGroupsWrap"), div = document.createElement("div"); div.className = "tk-group-box";
     div.innerHTML = `<div class="tk-group-head"><span>Group ${wrap.children.length+1}</span><button type="button" class="wb-clear-btn" onclick="this.closest('.tk-group-box').remove()">× Remove</button></div><div class="form-grid">${[0,1,2,3].map(ni => `<input type="text" class="tk-name" placeholder="Member ${ni+1}" />`).join("")}</div>`;
     wrap.appendChild(div);
   }
   function addRoleName(btn) {
-    const list = btn.closest(".roster-sub").querySelector(".role-names-list");
-    const row = document.createElement("div");
-    row.className = "name-row";
+    const list = btn.closest(".roster-sub").querySelector(".role-names-list"), row = document.createElement("div"); row.className = "name-row";
     row.innerHTML = `<input type="text" class="role-name-input" placeholder="Name" /><button type="button" class="wb-clear-btn" onclick="this.closest('.name-row').remove()">×</button>`;
     list.appendChild(row);
   }
   async function saveRoster() {
     if (!isSecyOrDev()) return;
-    const groups = Array.from(document.querySelectorAll("#tkGroupsWrap .tk-group-box")).map(box => Array.from(box.querySelectorAll(".tk-name")).map(i => i.value.trim()));
+    const groups = Array.from(document.querySelectorAll("#tkGroupsWrap .tk-group-box")).map(box => Array.from(box.querySelectorAll(".tk-name")).map(i => formatMizoName(i.value)));
     const roles = {};
     document.querySelectorAll("#rosterEditor .role-check").forEach(chk => {
-      roles[chk.dataset.role] = { enabled: chk.checked, names: Array.from(chk.closest(".roster-role").querySelectorAll(".role-name-input")).map(i => i.value.trim()).filter(Boolean) };
+      roles[chk.dataset.role] = { enabled: chk.checked, names: Array.from(chk.closest(".roster-role").querySelectorAll(".role-name-input")).map(i => formatMizoName(i.value)).filter(Boolean) };
     });
     rosterData.masterPool = { thawhlawmEnabled: document.getElementById("tkCheck").checked, thawhlawmGroups: groups, roles };
-    try {
-      await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData));
-      showToast("Master Roster saved!");
-    } catch (err) {
-      showToast("Error: " + err.message);
-    }
+    try { await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData)); renderRosterEditor(); showToast("Master Roster saved!"); }
+    catch (err) { showToast("Error: " + err.message); }
   }
-  async function addRosterRole() {
-    const inp = document.getElementById("newRoleInput");
-    const name = inp.value.trim();
-    if (!name) return;
-    rosterData.activeRoles = getActiveDutyRoles().concat([name]);
-    inp.value = "";
-    await saveRoster();
-    renderRosterEditor();
-  }
-  async function removeRosterRole(role) {
-    rosterData.activeRoles = getActiveDutyRoles().filter(r => r !== role);
-    await saveRoster();
-    renderRosterEditor();
-  }
-  async function restoreDefaultRoles() {
-    const cur = getActiveDutyRoles();
-    rosterData.activeRoles = cur.concat(DEFAULT_DUTY_ROLES.filter(r => !cur.includes(r)));
-    await saveRoster();
-    renderRosterEditor();
-  }
+  async function addRosterRole() { const inp = document.getElementById("newRoleInput"), name = inp.value.trim(); if (!name) return; rosterData.activeRoles = getActiveDutyRoles().concat([name]); inp.value = ""; await saveRoster(); }
+  async function removeRosterRole(role) { rosterData.activeRoles = getActiveDutyRoles().filter(r => r !== role); await saveRoster(); }
+  async function restoreDefaultRoles() { const cur = getActiveDutyRoles(); rosterData.activeRoles = cur.concat(DEFAULT_DUTY_ROLES.filter(r => !cur.includes(r))); await saveRoster(); }
 
   function renderDirectoryEditors() {
     const dir = rosterData.memberDirectory || [];
-    const buildRow = (m, g) => `<div class="dir-row" data-group="${g}"><input type="text" class="dir-name" value="${esc(m.name||'')}" placeholder="Name" /><input type="text" class="dir-post" value="${esc(m.designation||'')}" placeholder="Post / Note" /><input type="text" class="dir-bial" value="${esc(m.bial||'')}" placeholder="B-1" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">× Remove</button></div>`;
+    const buildRow = (m, g) => `<div class="dir-row" data-group="${g}"><input type="text" class="dir-name" value="${esc(m.name||'')}" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-post" value="${esc(m.designation||'')}" placeholder="${g==='committee'?'Leader / BCM / Kohhran Aiawh':'Roles (e.g. Tantu, Bible Chhiar)'}" /><input type="text" class="dir-bial" value="${esc(m.bial||'')}" placeholder="Bial (Optional)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">× Remove</button></div>`;
     document.getElementById("committeeDirectoryList").innerHTML = dir.filter(m => (m.group||"committee")==="committee").map(m => buildRow(m,"committee")).join("");
     document.getElementById("memberRosterList").innerHTML = dir.filter(m => m.group==="member").map(m => buildRow(m,"member")).join("");
   }
   function addDirectoryRow(group) {
-    const t = document.getElementById(group === "committee" ? "committeeDirectoryList" : "memberRosterList");
-    const div = document.createElement("div");
-    div.innerHTML = `<div class="dir-row" data-group="${group}"><input type="text" class="dir-name" placeholder="Name" /><input type="text" class="dir-post" placeholder="Post / Note" /><input type="text" class="dir-bial" placeholder="B-1" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">× Remove</button></div>`;
+    const t = document.getElementById(group === "committee" ? "committeeDirectoryList" : "memberRosterList"), div = document.createElement("div");
+    div.innerHTML = `<div class="dir-row" data-group="${group}"><input type="text" class="dir-name" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-post" placeholder="${group==='committee'?'Leader / BCM / Kohhran Aiawh':'Roles (e.g. Tantu, Bible Chhiar)'}" /><input type="text" class="dir-bial" placeholder="Bial (Optional)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">× Remove</button></div>`;
     t.appendChild(div.firstElementChild);
   }
   async function saveDirectoryAndRoster() {
     if (!isSecyOrDev()) return;
     rosterData.memberDirectory = Array.from(document.querySelectorAll(".dir-row")).map(row => ({
-      group: row.dataset.group, name: row.querySelector(".dir-name").value.trim(),
-      designation: row.querySelector(".dir-post").value.trim(), bial: row.querySelector(".dir-bial").value.trim()
+      group: row.dataset.group,
+      name: formatMizoName(row.querySelector(".dir-name").value),
+      designation: row.querySelector(".dir-post").value.trim(),
+      bial: row.querySelector(".dir-bial").value.trim()
     })).filter(m => m.name);
-    populateMemberDatalist();
-    try {
-      await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData));
-      showToast("Directory saved!");
-    } catch (err) {
-      showToast("Error: " + err.message);
-    }
+    try { await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData)); renderDirectoryEditors(); showToast("Directory saved & formatted!"); }
+    catch (err) { showToast("Error: " + err.message); }
   }
 
   /* ---------- PDF, WHATSAPP, HELPERS ---------- */
   function openPdfModal() {
-    const sel = document.getElementById("pdfMonthSelect");
-    sel.innerHTML = MONTHS.map((m, i) => `<option value="${viewYear}-${String(i+1).padStart(2,"0")}">${m} ${viewYear}</option>`).join("") + `<option value="all">Full Year (${viewYear})</option>`;
+    document.getElementById("pdfMonthSelect").innerHTML = MONTHS.map((m, i) => `<option value="${viewYear}-${String(i+1).padStart(2,"0")}">${m} ${viewYear}</option>`).join("") + `<option value="all">Full Year (${viewYear})</option>`;
     document.getElementById("pdfModal").classList.add("open");
   }
-
   function generateAndPrintPDF() {
-    const yData = getOrBuildLocalYear(viewYear);
-    const val = document.getElementById("pdfMonthSelect").value;
+    const yData = getOrBuildLocalYear(viewYear), val = document.getElementById("pdfMonthSelect").value;
     const keys = val === "all" ? MONTHS.map((_, i) => `${viewYear}-${String(i+1).padStart(2,"0")}`) : [val];
     let html = "";
     keys.forEach(mKey => {
-      const mName = MONTHS[Number(mKey.slice(5,7)) - 1];
-      const monthProgs = yData.programList.filter(p => p.date.startsWith(mKey));
+      const mName = MONTHS[Number(mKey.slice(5,7)) - 1], monthProgs = yData.programList.filter(p => p.date.startsWith(mKey));
       const progsHtml = monthProgs.map(p => {
         const recs = (yData.records || []).filter(r => r.date === p.date);
         const body = recs.map(r => `<div class="pdf-grid">${r.aHun?`<strong>A Hun</strong><span>:</span><span>${esc(r.aHun)}</span>`:""}${r.aHmun?`<strong>A Hmun</strong><span>:</span><span>${esc(r.aHmun)}</span>`:""}${(r.orderedFields||[]).map(f=>`<strong>${esc(f.label)}</strong><span>:</span><span>${esc(f.value)}</span>`).join("")}</div>`).join("");
@@ -2532,14 +1876,10 @@
       }).join("");
       html += `<div class="pdf-month-block"><div class="pdf-header"><h1>KTP LAWIPU VENG BRANCH</h1><h2>PROGRAM SHEET — ${mName} ${viewYear}</h2></div>${progsHtml}<div class="pdf-duty-box"><h3>Thawhlawm Khawn Tur Te &amp; Zai Hruai Tur Te</h3>${buildDutySummaryHtml((rosterData.months||{})[mKey]) || "<em>Not assigned yet.</em>"}</div></div>`;
     });
-    document.getElementById("printArea").innerHTML = html;
-    closeModal("pdfModal");
-    setTimeout(() => window.print(), 150);
+    document.getElementById("printArea").innerHTML = html; closeModal("pdfModal"); setTimeout(() => window.print(), 150);
   }
-
   function copyForWhatsApp(dateISO) {
-    const yData = getOrBuildLocalYear(Number(dateISO.slice(0,4)));
-    const recs = (yData.records || []).filter(r => r.date === dateISO);
+    const recs = (getOrBuildLocalYear(Number(dateISO.slice(0,4))).records || []).filter(r => r.date === dateISO);
     if (!recs.length) return;
     let text = `*KTP LAWIPU VENG BRANCH*\n📅 ${formatNiceDate(dateISO)}\n`;
     recs.forEach((r, i) => {
@@ -2549,49 +1889,27 @@
       if (r.programHming || r.program) text += `✨ ${r.programHming || r.program}\n`;
       (r.orderedFields || []).forEach(f => { text += `• ${f.label}: ${f.value}\n`; });
     });
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text)
-        .then(() => showToast("Copied for WhatsApp!"))
-        .catch(() => fallbackCopyText(text));
-    } else {
-      fallbackCopyText(text);
-    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast("Copied for WhatsApp!")).catch(() => fallbackCopyText(text));
+    else fallbackCopyText(text);
   }
-
   function fallbackCopyText(text) {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); showToast("Copied for WhatsApp!"); } catch (_) { showToast("Copy failed — please select manually."); }
-    ta.remove();
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); showToast("Copied for WhatsApp!"); } catch (_) {} ta.remove();
   }
-
   function buildDutySummaryHtml(mDuty) {
-    if (!mDuty) return "";
-    let out = "";
+    if (!mDuty) return ""; let out = "";
     if (mDuty.thawhlawmEnabled && (mDuty.thawhlawmGroups || []).length) {
       out += "<div><strong>Thawhlawm Khawn Tur Te:</strong></div>";
-      mDuty.thawhlawmGroups.forEach((g, i) => {
-        const names = (g || []).filter(Boolean);
-        if (names.length) out += `<div style="padding-left:6px;">Group ${i+1}:</div><ol class="duty-ol">${names.map(n=>`<li>${esc(keepTitleWithName(n))}</li>`).join("")}</ol>`;
-      });
+      mDuty.thawhlawmGroups.forEach((g, i) => { const names = (g || []).filter(Boolean); if (names.length) out += `<div style="padding-left:6px;">Group ${i+1}:</div><ol class="duty-ol">${names.map(n=>`<li>${esc(keepTitleWithName(n))}</li>`).join("")}</ol>`; });
     }
     let roleRows = "";
-    getActiveDutyRoles().forEach(role => {
-      const rObj = mDuty.roles && mDuty.roles[role];
-      if (rObj && rObj.enabled && (rObj.names||[]).length) {
-        roleRows += `<strong>${esc(role)}</strong><span>:</span><span>${esc(keepTitleWithName(rObj.names.join(", ")))}</span>`;
-      }
-    });
+    getActiveDutyRoles().forEach(role => { const rObj = mDuty.roles && mDuty.roles[role]; if (rObj && rObj.enabled && (rObj.names||[]).length) roleRows += `<strong>${esc(role)}</strong><span>:</span><span>${esc(keepTitleWithName(rObj.names.join(", ")))}</span>`; });
     if (roleRows) out += `<div style="margin-top:6px;"><strong>Zai Hruai Tur Te:</strong></div><div class="duty-roles-grid">${roleRows}</div>`;
     return out;
   }
-
   function keepTitleWithName(t) { return String(t||"").replace(/\b(Tv\.|Nl\.|Pu\.?|Pi\.?|Upa|Rev\.)\s+([A-Z]\.\s*)?(\S+)/g, m => m.replace(/\s+/g, "\u00A0")); }
   function getProgramColorClass(prog, hming) {
-    const p = String(prog||"").trim();
-    if (/^cancelled$/i.test(p)) return "pcolor-cancelled";
+    const p = String(prog||"").trim(); if (/^cancelled$/i.test(p)) return "pcolor-cancelled";
     const c = (p + " " + String(hming||"")).toLowerCase();
     if (/evangelical|beihrual|crusade/.test(c)) return "pcolor-evangelical";
     if (/thuhril/.test(c)) return "pcolor-thuhril";
@@ -2611,44 +1929,30 @@
     return monthProgs.some(p => (p.program && !/^cancelled$/i.test(p.program)) || p.programHming) ? "upcoming-filled" : "upcoming-empty";
   }
   function jumpToCalendarDate(dateISO) {
-    const card = document.querySelector(`.month-card[data-month="${dateISO.slice(0,7)}"]`);
-    if (card) card.classList.remove("collapsed");
-    const row = document.querySelector(`.prog-row[data-date="${dateISO}"]`);
-    if (row) { row.querySelector(".prog-detail").classList.add("open"); row.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    const card = document.querySelector(`.month-card[data-month="${dateISO.slice(0,7)}"]`); if (card) card.classList.remove("collapsed");
+    const row = document.querySelector(`.prog-row[data-date="${dateISO}"]`); if (row) { row.querySelector(".prog-detail").classList.add("open"); row.scrollIntoView({ behavior: "smooth", block: "center" }); }
   }
   function attachSwipe(el, onLeft, onRight) {
-    if (!el || el.dataset.swipeBound) return;
-    el.dataset.swipeBound = "1";
-    let sx = 0, sy = 0;
+    if (!el || el.dataset.swipeBound) return; el.dataset.swipeBound = "1"; let sx = 0, sy = 0;
     el.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-    el.addEventListener("touchend", e => {
-      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) { if (dx < 0) onLeft(); else onRight(); }
-    }, { passive: true });
+    el.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) { if (dx < 0) onLeft(); else onRight(); } }, { passive: true });
   }
   function checkOrientationLayout() {
     const grid = document.getElementById("calendarGrid"), banner = document.getElementById("landscapeBanner");
     const isMobLand = window.innerWidth > window.innerHeight && window.innerWidth <= 980 && window.innerHeight <= 560;
-    if (isMobLand) {
-      if (!landscapeDismissed) banner.classList.add("show");
-      grid.classList.toggle("pc-forced", landscapePCEnabled);
-      document.getElementById("landscapeToggleBtn").textContent = landscapePCEnabled ? "Back to Normal" : "Switch to PC View";
-    } else { landscapePCEnabled = false; landscapeDismissed = false; grid.classList.remove("pc-forced"); banner.classList.remove("show"); }
+    if (isMobLand) { if (!landscapeDismissed) banner.classList.add("show"); grid.classList.toggle("pc-forced", landscapePCEnabled); document.getElementById("landscapeToggleBtn").textContent = landscapePCEnabled ? "Back to Normal" : "Switch to PC View"; }
+    else { landscapePCEnabled = false; landscapeDismissed = false; grid.classList.remove("pc-forced"); banner.classList.remove("show"); }
   }
   window.addEventListener("resize", checkOrientationLayout);
   if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById("installBtn").style.display = "inline-block"; });
 
   function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(() => { t.style.display = "none"; }, 2800); }
-  function closeModal(id) {
-    document.getElementById(id).classList.remove("open");
-    if (id === "loginModal") togglePasswordVisibility(true);
-  }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); if (id === "loginModal") togglePasswordVisibility(true); }
   function formatNiceDate(iso) { const p = iso.split("-").map(Number); return `${p[2]} ${["January","February","March","April","May","June","July","August","September","October","November","December"][p[1]-1]} ${p[0]}`; }
   function formatShortDate(iso) { const p = iso.split("-").map(Number); return `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][p[1]-1]} ${p[2]}`; }
   function esc(str) { return String(str||"").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
 
-  // Expose handlers for inline HTML buttons
   Object.assign(window, {
     forceHideSplash, spawnBouncingBall, onProfileBtnClick, onThemePreviewChange, logoutAdmin,
     switchAdminView, refreshAllData: loadAllYearsAndRoster, openPdfModal, generateAndPrintPDF,
@@ -2661,7 +1965,8 @@
     toggleArrange, moveField, confirmUpload, skipCurrentDate, stepDutySidebarMonth, saveSidebarDuty,
     addTKGroup, addRoleName, saveRoster, addRosterRole, removeRosterRole, restoreDefaultRoles,
     addDirectoryRow, saveDirectoryAndRoster, loadApprovals, approveAccessRequest, decideApproval,
-    loadAllUsers, changeUserRole, setAuthMode, submitAuth, togglePasswordVisibility, closeModal
+    loadAllUsers, changeUserRole, setAuthMode, submitAuth, togglePasswordVisibility, closeModal,
+    openAcDropdown, pickAcItem
   });
 
   applyHeaderTheme();
