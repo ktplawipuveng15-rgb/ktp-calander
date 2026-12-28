@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" id="viewportMeta" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>KTP Lawipu Veng Branch — Program Calendar</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#102a54" />
@@ -18,6 +18,7 @@
       --blue-btn: #1d4ed8; --green: #15803d; --red: #b91c1c; --gold-bg: #fef9e7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { touch-action: manipulation; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 32px; }
 
     #splashScreen { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at center, #c8b272 0%, #8e7640 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.45s ease, visibility 0.45s ease; }
@@ -358,6 +359,13 @@
     body.large-text .field-line, body.large-text .duty-body { font-size: 14.5px; }
     body.large-text .full-cal-item { font-size: 14px; }
 
+    /* Floating + / - Zoom Controls (Bottom-Right, shown only when Allow Zoom is ON) */
+    .zoom-controls { display: none; position: fixed; right: 14px; bottom: 18px; z-index: 95; flex-direction: column; gap: 6px; align-items: center; }
+    .zoom-controls.show { display: flex; }
+    .zoom-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: #fff; border: 2px solid var(--gold); font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3); }
+    .zoom-btn:active { transform: scale(0.94); }
+    .zoom-pct { font-size: 10.5px; font-weight: 800; background: rgba(16, 42, 84, 0.85); color: #fff; padding: 2px 7px; border-radius: 999px; cursor: pointer; }
+
     /* Dark Mode */
     body.dark-mode { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9; --muted: #94a3b8; --gold-bg: #2e2612; }
     body.dark-mode .admin-nav { background: #1e293b; border-color: #334155; }
@@ -369,7 +377,10 @@
     body.dark-mode .month-card.status-upcoming-filled .month-head { background: #450a0a; }
     body.dark-mode .month-card.status-upcoming-filled .month-title { color: #fecaca; }
     body.dark-mode .month-card.status-completed .month-head { background: #1e293b; }
-    body.dark-mode .month-card.status-completed .month-title, body.dark-mode .month-card.status-upcoming-empty .month-title, body.dark-mode .section-heading, body.dark-mode .setting-title, body.dark-mode .field-line strong, body.dark-mode .duty-roles-grid strong, body.dark-mode .full-cal-month h4, body.dark-mode .profile-user-name, body.dark-mode .ac-name, body.dark-mode .app-footer strong, body.dark-mode .footer-link-btn { color: #e2e8f0; }
+    body.dark-mode .month-card.status-upcoming-empty .month-head { background: #0f172a; border-left-color: #3b82f6; }
+    body.dark-mode .month-card.status-upcoming-empty .month-title { color: #f8fafc; }
+    body.dark-mode .month-card.status-upcoming-empty .day-badge { background: #2563eb; }
+    body.dark-mode .month-card.status-completed .month-title, body.dark-mode .section-heading, body.dark-mode .setting-title, body.dark-mode .field-line strong, body.dark-mode .duty-roles-grid strong, body.dark-mode .full-cal-month h4, body.dark-mode .profile-user-name, body.dark-mode .ac-name, body.dark-mode .app-footer strong, body.dark-mode .footer-link-btn { color: #e2e8f0; }
     body.dark-mode .duty-bar { background: #172554; border-color: #1e3a8a; }
     body.dark-mode .duty-toggle, body.dark-mode .duty-body { color: #dbeafe; }
     body.dark-mode .prog-row { background: #1e293b; border-color: #334155; }
@@ -386,6 +397,27 @@
     body.dark-mode .auth-tabs { background: #0f172a; }
     body.dark-mode .auth-tab.active { background: #334155; color: #fff; }
     body.dark-mode .full-cal-item:hover, body.dark-mode .ac-item:hover { background: #334155; }
+    body.dark-mode .queue-title-label { color: #e2e8f0; }
+    body.dark-mode .queue-month-select { background: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+    body.dark-mode .next-year-chk-label, body.dark-mode .month-nav-btn { background: #0f172a; color: #e2e8f0; border-color: #475569; }
+    body.dark-mode .progress-label { color: #cbd5e1; }
+    body.dark-mode .progress-track { background: #334155; }
+    body.dark-mode .progress-fill { background: #3b82f6; }
+    body.dark-mode .step-date { color: #93c5fd; }
+    body.dark-mode .step-item.active { background: #1e3a8a; border-color: #60a5fa; }
+    body.dark-mode .step-item.active .step-sub { color: #bfdbfe; }
+    body.dark-mode .step-item.filled .step-date { color: #4ade80; }
+    body.dark-mode .step-item.cancelled .step-date { color: #f87171; }
+    body.dark-mode #activeDateLabel { color: #93c5fd !important; }
+    body.dark-mode .field-group label, body.dark-mode .word-box-title, body.dark-mode .duty-side-field label { color: #e2e8f0; }
+    body.dark-mode #dutySideBody div[style*="color:var(--navy)"] { color: #93c5fd !important; }
+    body.dark-mode .modal h3 { color: #f8fafc !important; }
+    body.dark-mode .btn-dashed { background: #0f172a; color: #93c5fd; border-color: #475569; }
+    body.dark-mode .link-btn { color: #60a5fa; }
+    body.dark-mode .btn-sm { background: #0f172a; color: #e2e8f0; border-color: #475569; }
+    body.dark-mode .btn-edit { background: #1e3a8a; color: #bfdbfe; border-color: #3b82f6; }
+    body.dark-mode .btn-del { background: #450a0a; color: #fecaca; border-color: #ef4444; }
+    body.dark-mode .wb-clear-btn { color: #94a3b8; }
 
     #printArea { display: none; }
     @media print {
@@ -882,6 +914,16 @@
       </div>
       <div class="setting-row">
         <div class="setting-info">
+          <div class="setting-title">🔍 Allow Zoom</div>
+          <div class="setting-desc">Enable pinch zoom and show + / − zoom buttons at the bottom-right corner.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="settingZoomToggle" onchange="toggleZoomSetting(this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
           <div class="setting-title">↻ App Update / Cache</div>
           <div class="setting-desc">Force-load the latest version if something looks outdated.</div>
         </div>
@@ -905,6 +947,13 @@
         <button type="button" class="btn btn-primary" onclick="closeModal('settingsModal')">Done</button>
       </div>
     </div>
+  </div>
+
+  <!-- Floating Zoom Controls -->
+  <div class="zoom-controls" id="zoomControls">
+    <button type="button" class="zoom-btn" onclick="stepAppZoom(0.1)" title="Zoom In">+</button>
+    <span class="zoom-pct" id="zoomPctLabel" onclick="resetAppZoom()" title="Tap to reset zoom">100%</span>
+    <button type="button" class="zoom-btn" onclick="stepAppZoom(-0.1)" title="Zoom Out">−</button>
   </div>
 
   <div id="printArea"></div>
@@ -959,6 +1008,9 @@
 
   const START_YEAR = 2027;
   const CURRENT_YEAR = Math.max(new Date().getFullYear(), START_YEAR);
+  const MIN_ZOOM = 0.8;
+  const MAX_ZOOM = 1.5;
+
   let viewYear = CURRENT_YEAR;
   let showNextYearInQueue = false;
   let yearsCache = {};
@@ -1051,7 +1103,6 @@
     const isBCM = (m) => isCommittee(m) && !isOB(m) && (String(m.designation || "").toLowerCase().includes("committee") || /\bbcm\b/.test(String(m.designation || "").toLowerCase()) || String(m.designation || "").toLowerCase().includes("br. comt"));
     const isKohhranAiawh = (m) => isCommittee(m) && String(m.designation || "").toLowerCase().includes("kohhran aiawh");
 
-    // 1. Fixed strict roles
     if (fl.includes("chairman") || (isFellowship && fl.includes("hruaitu"))) {
       return isFellowship ? dir.filter(isBCM) : dir.filter(isOB);
     }
@@ -1062,7 +1113,6 @@
       return dir.filter(m => isOB(m) || isBCM(m));
     }
 
-    // 2. Tagged roles (check Extra Role for committee, Role/designation for members)
     const getRoleTags = (m) => isCommittee(m) ? String(m.roles || "").toLowerCase() : String(m.roles || m.designation || "").toLowerCase();
     const tagged = dir.filter(m => {
       const tags = getRoleTags(m);
@@ -1073,9 +1123,6 @@
     });
 
     if (tagged.length > 0) return tagged;
-
-    // 3. Open / untagged fields (e.g. Solo, Special Item, or empty Bible Chhiar Rual Hruaitu):
-    // Stay blank on focus, but search the full directory as soon as you start typing!
     return hasTypedQuery ? dir : [];
   }
 
@@ -1776,12 +1823,56 @@
     try { await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData)); renderDirectoryEditors(); showToast("Directory saved & formatted!"); } catch (err) { showToast("Error: " + err.message); }
   }
 
-  /* ---------- APP SETTINGS ---------- */
+  /* ---------- APP SETTINGS & ZOOM ---------- */
+  function applyZoomSetting() {
+    const allowed = localStorage.getItem("ktp_allow_zoom") === "1";
+    const vp = document.getElementById("viewportMeta");
+    if (vp) {
+      vp.setAttribute(
+        "content",
+        allowed
+          ? "width=device-width, initial-scale=1.0, minimum-scale=0.8, maximum-scale=2.0, user-scalable=yes"
+          : "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      );
+    }
+    const ctrl = document.getElementById("zoomControls");
+    if (ctrl) ctrl.classList.toggle("show", allowed);
+
+    let level = allowed ? parseFloat(localStorage.getItem("ktp_zoom_level") || "1") : 1;
+    if (isNaN(level)) level = 1;
+    level = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(level * 10) / 10));
+    document.documentElement.style.zoom = level === 1 ? "" : String(level);
+    const pct = document.getElementById("zoomPctLabel");
+    if (pct) pct.textContent = Math.round(level * 100) + "%";
+  }
+
+  function toggleZoomSetting(allow) {
+    localStorage.setItem("ktp_allow_zoom", allow ? "1" : "0");
+    if (!allow) localStorage.setItem("ktp_zoom_level", "1");
+    applyZoomSetting();
+    showToast(allow ? "Zoom enabled (+ / − buttons active)" : "Zoom locked to 100%");
+  }
+
+  function stepAppZoom(delta) {
+    let cur = parseFloat(localStorage.getItem("ktp_zoom_level") || "1");
+    if (isNaN(cur)) cur = 1;
+    const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round((cur + delta) * 10) / 10));
+    localStorage.setItem("ktp_zoom_level", String(next));
+    applyZoomSetting();
+  }
+
+  function resetAppZoom() {
+    localStorage.setItem("ktp_zoom_level", "1");
+    applyZoomSetting();
+    showToast("Zoom reset to 100%");
+  }
+
   function applyAppAppearance() {
     const theme = localStorage.getItem("ktp_ui_theme") || "light";
     const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     document.body.classList.toggle("dark-mode", theme === "dark" || (theme === "auto" && prefersDark));
     document.body.classList.toggle("large-text", (localStorage.getItem("ktp_text_size") || "normal") === "large");
+    applyZoomSetting();
   }
   function openSettingsModal() {
     closeModal("loginModal");
@@ -1791,6 +1882,7 @@
   function syncSettingsUI() {
     const themeSel = document.getElementById("settingThemeSelect"); if (themeSel) themeSel.value = localStorage.getItem("ktp_ui_theme") || "light";
     const textSel = document.getElementById("settingTextSize"); if (textSel) textSel.value = localStorage.getItem("ktp_text_size") || "normal";
+    const zoomChk = document.getElementById("settingZoomToggle"); if (zoomChk) zoomChk.checked = localStorage.getItem("ktp_allow_zoom") === "1";
     const chk = document.getElementById("settingNotifToggle"), statusEl = document.getElementById("settingNotifStatus");
     if (!chk || !statusEl) return;
     if (!("Notification" in window)) { chk.checked = false; chk.disabled = true; statusEl.textContent = "Not supported here (on iPhone, Add to Home Screen first)."; return; }
@@ -1925,7 +2017,7 @@
     addDirectoryRow, saveDirectoryAndRoster, loadApprovals, approveAccessRequest, decideApproval,
     loadAllUsers, changeUserRole, setAuthMode, submitAuth, togglePasswordVisibility, closeModal,
     openAcDropdown, pickAcItem, openSettingsModal, toggleNotificationSetting, onAppThemeChange,
-    onTextSizeChange, clearAppCacheAndReload
+    onTextSizeChange, clearAppCacheAndReload, toggleZoomSetting, stepAppZoom, resetAppZoom
   });
 
   applyAppAppearance();
