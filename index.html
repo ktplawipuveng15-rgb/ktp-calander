@@ -243,10 +243,7 @@
       overflow-y: auto; z-index: 80;
     }
     .ac-list.open { display: block; }
-    .ac-item {
-      padding: 9px 11px; cursor: pointer; border-bottom: 1px solid #f1f5f9;
-      display: flex; flex-direction: column; gap: 2px; text-align: left;
-    }
+    .ac-item { padding: 9px 11px; cursor: pointer; border-bottom: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 2px; text-align: left; }
     .ac-item:last-child { border-bottom: none; }
     .ac-item:hover, .ac-item:active { background: #eff6ff; }
     .ac-name { font-size: 13.5px; font-weight: 700; color: var(--navy); }
@@ -276,7 +273,7 @@
     .duty-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12.5px; flex-wrap: wrap; }
     .link-btn { background: none; border: none; color: var(--blue-btn); font-weight: 700; cursor: pointer; font-size: 12.5px; }
 
-    .roster-panel { max-width: 860px; margin: 0 auto; }
+    .roster-panel { max-width: 900px; margin: 0 auto; }
     .roster-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; }
     .roster-subheading-banner { font-size: 13px; font-weight: 800; color: var(--navy); text-transform: uppercase; letter-spacing: 0.4px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 12px; margin: 14px 0 10px; }
     .roster-role { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff; }
@@ -286,8 +283,9 @@
     .tk-group-box { border: 1px dashed #cbd5e1; padding: 8px; border-radius: 8px; margin-top: 6px; }
     .tk-group-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 12px; font-weight: 700; }
     .name-row { display: flex; align-items: center; gap: 6px; }
-    .dir-row { display: grid; grid-template-columns: 1.4fr 1.2fr 0.7fr auto; gap: 6px; align-items: center; padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #f8fafc; }
-    @media (max-width: 640px) { .dir-row { grid-template-columns: 1fr; } }
+    .dir-row { display: grid; grid-template-columns: 1.3fr 1.1fr 0.65fr auto; gap: 6px; align-items: center; padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #f8fafc; }
+    .dir-row.committee-row { grid-template-columns: 1.25fr 1.05fr 1.1fr 0.6fr auto; }
+    @media (max-width: 720px) { .dir-row, .dir-row.committee-row { grid-template-columns: 1fr; } }
 
     .inbox-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fff; }
     .inbox-card.pending { border-left: 4px solid #f59e0b; }
@@ -303,7 +301,6 @@
     .user-row.pending-user { background: #fffbeb; border-color: #fde047; }
 
     .del-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-    .del-option-note { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     .install-steps { padding-left: 18px; font-size: 13.5px; line-height: 1.65; color: #334155; }
 
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); align-items: center; justify-content: center; z-index: 99; padding: 16px; }
@@ -340,6 +337,55 @@
     .info-meta-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 12.5px; }
     .info-meta-box div { margin-bottom: 4px; }
     .info-meta-box div:last-child { margin-bottom: 0; }
+
+    /* Settings Modal & Toggle Switch */
+    .settings-gear-btn { display: inline-flex; align-items: center; gap: 5px; background: #f1f5f9; color: var(--navy); border: 1px solid #cbd5e1; padding: 7px 11px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .settings-gear-btn:hover { background: #e2e8f0; }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-info { flex: 1; min-width: 0; }
+    .setting-title { font-size: 13.5px; font-weight: 700; color: var(--navy); }
+    .setting-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .coming-badge { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; background: #e2e8f0; color: #475569; padding: 2px 7px; border-radius: 999px; }
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; cursor: pointer; transition: 0.25s; }
+    .slider::before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.25s; }
+    .switch input:checked + .slider { background: #16a34a; }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    body.large-text .prog-name { font-size: 16px; }
+    body.large-text .field-line, body.large-text .duty-body { font-size: 14.5px; }
+    body.large-text .full-cal-item { font-size: 14px; }
+
+    /* Dark Mode */
+    body.dark-mode { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f1f5f9; --muted: #94a3b8; --gold-bg: #2e2612; }
+    body.dark-mode .admin-nav { background: #1e293b; border-color: #334155; }
+    body.dark-mode .nav-btn, body.dark-mode .pill-btn, body.dark-mode .btn, body.dark-mode .settings-gear-btn { background: #1e293b; color: #f1f5f9; border-color: #475569; }
+    body.dark-mode .nav-btn.active, body.dark-mode .btn-primary, body.dark-mode .pill-install { background: #2563eb; color: #fff; border-color: #2563eb; }
+    body.dark-mode .month-head, body.dark-mode .legal-head, body.dark-mode .legal-foot, body.dark-mode .date-banner, body.dark-mode .info-meta-box, body.dark-mode .duty-card-inner, body.dark-mode .roster-toolbar, body.dark-mode .dir-row, body.dark-mode .user-row { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+    body.dark-mode .month-card.status-progressing .month-head { background: #064e3b; }
+    body.dark-mode .month-card.status-progressing .month-title { color: #a7f3d0; }
+    body.dark-mode .month-card.status-upcoming-filled .month-head { background: #450a0a; }
+    body.dark-mode .month-card.status-upcoming-filled .month-title { color: #fecaca; }
+    body.dark-mode .month-card.status-completed .month-head { background: #1e293b; }
+    body.dark-mode .month-card.status-completed .month-title, body.dark-mode .month-card.status-upcoming-empty .month-title, body.dark-mode .section-heading, body.dark-mode .setting-title, body.dark-mode .field-line strong, body.dark-mode .duty-roles-grid strong, body.dark-mode .full-cal-month h4, body.dark-mode .profile-user-name, body.dark-mode .ac-name, body.dark-mode .app-footer strong, body.dark-mode .footer-link-btn { color: #e2e8f0; }
+    body.dark-mode .duty-bar { background: #172554; border-color: #1e3a8a; }
+    body.dark-mode .duty-toggle, body.dark-mode .duty-body { color: #dbeafe; }
+    body.dark-mode .prog-row { background: #1e293b; border-color: #334155; }
+    body.dark-mode .prog-row.pcolor-thuhril { background: #0d2b1d; }
+    body.dark-mode .prog-row.pcolor-fellowship { background: #2b240c; }
+    body.dark-mode .prog-row.pcolor-bible { background: #10213d; }
+    body.dark-mode .prog-row.pcolor-rilru { background: #0d2a2a; }
+    body.dark-mode .prog-row.pcolor-thupuan { background: #1b1d3d; }
+    body.dark-mode .prog-row.pcolor-zaipawl { background: #271538; }
+    body.dark-mode .prog-row.pcolor-cancelled { background: #331316; }
+    body.dark-mode .slot-box, body.dark-mode .modal, body.dark-mode .profile-dropdown, body.dark-mode .word-box, body.dark-mode .roster-role, body.dark-mode .inbox-card, body.dark-mode .ac-list { background: #1e293b; color: #f1f5f9; border-color: #334155; }
+    body.dark-mode .prog-detail, body.dark-mode .legal-scroll, body.dark-mode .info-modal-body { color: #cbd5e1; }
+    body.dark-mode input[type="text"], body.dark-mode input[type="email"], body.dark-mode input[type="password"], body.dark-mode input[type="date"], body.dark-mode select, body.dark-mode textarea { background: #0f172a; color: #f1f5f9; border-color: #475569; }
+    body.dark-mode .auth-tabs { background: #0f172a; }
+    body.dark-mode .auth-tab.active { background: #334155; color: #fff; }
+    body.dark-mode .full-cal-item:hover, body.dark-mode .ac-item:hover { background: #334155; }
 
     #printArea { display: none; }
     @media print {
@@ -454,6 +500,7 @@
               <option value="evangelical">Evangelical (Gold Glow)</option>
             </select>
           </div>
+          <button type="button" class="btn" style="width:100%;margin-bottom:8px;" onclick="openSettingsModal()">⚙ App Settings</button>
           <button type="button" class="profile-logout-btn" onclick="logoutAdmin()">Log Out</button>
         </div>
       </div>
@@ -594,7 +641,7 @@
 
         <div class="white-card">
           <div class="section-heading">2. Office Bearers &amp; Branch Committee Members</div>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Names auto-add <strong>Tv.</strong> / <strong>Nl.</strong> on save unless you write Pu / Pi / Upa / T. Upa. Bial is optional.</p>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;"><strong>Name</strong> (auto Tv./Nl.) | <strong>Post</strong> (Leader, Br. Comt. Member, Kohhran Aiawh) | <strong>Extra Role</strong> (Optional, e.g. Tantu, Bible Chhiar Rual Hruaitu) | <strong>Bial</strong> (Optional).</p>
           <div id="committeeDirectoryList"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
             <button type="button" class="btn btn-sm btn-edit" onclick="addDirectoryRow('committee')">+ Add OB / Committee Member</button>
@@ -604,7 +651,7 @@
 
         <div class="white-card">
           <div class="section-heading">3. Member Roster</div>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Add roles like <em>Tantu, Bible Chhiar Rual Hruaitu</em> in the middle box to filter suggestions. Bial is optional.</p>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;"><strong>Name</strong> (auto Tv./Nl.) | <strong>Role</strong> (Optional, e.g. Tantu, Bible Chhiar Rual Hruaitu) | <strong>Bial</strong> (Optional).</p>
           <div id="memberRosterList"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
             <button type="button" class="btn btn-sm btn-edit" onclick="addDirectoryRow('member')">+ Add Member</button>
@@ -724,7 +771,13 @@
           </div>
         </div>
         <div id="loginError" style="color:var(--red);font-size:12.5px;font-weight:600;min-height:18px;margin-bottom:8px;"></div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal('loginModal')">Cancel</button><button type="submit" class="btn btn-primary" id="loginSubmitBtn">Sign In</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="settings-gear-btn" onclick="openSettingsModal()" title="App Settings">⚙ Settings</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn" onclick="closeModal('loginModal')">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Sign In</button>
+          </div>
+        </div>
       </form>
     </div>
   </div>
@@ -785,6 +838,71 @@
       <div style="display:flex;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn" onclick="declineNotifPrompt()">No</button>
         <button type="button" class="btn btn-primary" onclick="acceptNotifPrompt()">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Settings Modal -->
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="color:var(--navy);margin:0;">⚙ App Settings</h3>
+        <button type="button" class="legal-close-x" onclick="closeModal('settingsModal')" aria-label="Close">×</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title">🔔 Push Notifications</div>
+          <div class="setting-desc" id="settingNotifStatus">Checking notification status...</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="settingNotifToggle" onchange="toggleNotificationSetting(this.checked)" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title">🌓 Program Sheet Theme</div>
+          <div class="setting-desc">Switch between Light Mode and Dark Mode.</div>
+        </div>
+        <select id="settingThemeSelect" style="width:auto;" onchange="onAppThemeChange(this.value)">
+          <option value="light">Light Mode</option>
+          <option value="dark">Dark Mode</option>
+          <option value="auto">System Auto</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title">🔠 Text Size</div>
+          <div class="setting-desc">Make program sheet text larger for easier reading.</div>
+        </div>
+        <select id="settingTextSize" style="width:auto;" onchange="onTextSizeChange(this.value)">
+          <option value="normal">Normal</option>
+          <option value="large">Large</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title">↻ App Update / Cache</div>
+          <div class="setting-desc">Force-load the latest version if something looks outdated.</div>
+        </div>
+        <button type="button" class="btn-sm btn-edit" onclick="clearAppCacheAndReload()">Refresh App</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title">👥 Show Active Users</div>
+          <div class="setting-desc">Live count of active members and subscribers.</div>
+        </div>
+        <span class="coming-badge">Coming Soon</span>
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-title">🌐 App Language</div>
+          <div class="setting-desc">Switch menus between Mizo and English.</div>
+        </div>
+        <span class="coming-badge">Coming Soon</span>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn btn-primary" onclick="closeModal('settingsModal')">Done</button>
       </div>
     </div>
   </div>
@@ -875,16 +993,11 @@
   function formatMizoName(raw) {
     let s = String(raw || "").trim().replace(/\s+/g, " ");
     if (!s) return "";
-
-    // Normalize existing title if present (never double-prefix Pu, Pi, Upa, T. Upa, Rev., etc.)
     const titleRegex = /^(tv\.?|nl\.?|pu\.?|pi\.?|t\.?\s*upa\.?|upa\.?|rev\.?|pastor|pro\.?\s*pastor|dr\.?|prof\.?)\s+(.*)$/i;
     const m = s.match(titleRegex);
-    let prefix = "";
-    let body = s;
-
+    let prefix = "", body = s;
     if (m) {
-      let t = m[1].replace(/\s+/g, " ").trim();
-      const tl = t.toLowerCase().replace(/\./g, "").replace(/\s+/g, "");
+      const tl = m[1].toLowerCase().replace(/\./g, "").replace(/\s+/g, "");
       if (tl === "tv") prefix = "Tv.";
       else if (tl === "nl") prefix = "Nl.";
       else if (tl === "pu") prefix = "Pu";
@@ -892,133 +1005,123 @@
       else if (tl === "tupa") prefix = "T. Upa";
       else if (tl === "upa") prefix = "Upa";
       else if (tl === "rev") prefix = "Rev.";
-      else prefix = t;
+      else prefix = m[1].trim();
       body = m[2].trim();
     }
-
-    // Add dot to single-letter initials (e.g. "R Vanlalhriatpuia" -> "R. Vanlalhriatpuia")
-    const parts = body.split(" ").map((w, idx, arr) => {
-      if (idx < arr.length - 1 && /^[A-Za-z]$/.test(w)) return w.toUpperCase() + ".";
-      return w;
-    });
+    const parts = body.split(" ").map((w, idx, arr) => (idx < arr.length - 1 && /^[A-Za-z]$/.test(w)) ? w.toUpperCase() + "." : w);
     const formattedBody = parts.join(" ");
-
     if (prefix) return `${prefix} ${formattedBody}`;
 
-    // Auto-detect Tv. vs Nl. using given name (ignoring initials and Mizo surnames)
     const cleanWords = parts.map(w => w.replace(/[^a-zA-Z]/g, "")).filter(w => w.length > 1 && !/^(vl|pc|rl|hl|cl|zl|ch)$/i.test(w));
     let givenName = cleanWords[cleanWords.length - 1] || "";
-    if (cleanWords.length >= 2 && MIZO_SURNAMES.has(givenName.toLowerCase())) {
-      givenName = cleanWords[cleanWords.length - 2];
-    }
-
-    const hasFemaleWord = cleanWords.some(w => FEMALE_FIRST_NAMES.has(w.toLowerCase()));
-    const isFemale = hasFemaleWord || /i$/i.test(givenName);
+    if (cleanWords.length >= 2 && MIZO_SURNAMES.has(givenName.toLowerCase())) givenName = cleanWords[cleanWords.length - 2];
+    const isFemale = cleanWords.some(w => FEMALE_FIRST_NAMES.has(w.toLowerCase())) || /i$/i.test(givenName);
     return `${isFemale ? "Nl." : "Tv."} ${formattedBody}`;
   }
 
-  function formatMemberDisplay(m) {
-    const base = formatMizoName(m.name || "");
+  function shortenPostForDisplay(post) {
+    return String(post || "").trim().replace(/branch\s+committee\s+member/gi, "Br. Comt. Member");
+  }
+
+  function formatMemberForProgram(m) {
+    let base = formatMizoName(m.name || "");
     const bial = String(m.bial || "").trim();
-    return bial ? `${base} (${bial})` : base;
+    if (bial) base += ` (${bial})`;
+    if ((m.group || "committee") === "committee" && m.designation) {
+      return `${base}, ${shortenPostForDisplay(m.designation)}`;
+    }
+    return base;
   }
 
   function normalizeSearchText(str) {
     return String(str || "").toLowerCase().replace(/[.,()\-]/g, " ").replace(/\s+/g, " ").trim();
   }
-
   function stripTitleForSearch(norm) {
     return norm.replace(/^(tv|nl|pu|pi|t upa|upa|rev|pastor|pro pastor|dr|prof)\s+/, "").trim();
   }
 
-  function getEligibleMembers(fieldLabel, programName) {
+  function getSuggestionPool(fieldLabel, programName, hasTypedQuery) {
     const dir = rosterData.memberDirectory || [];
     const fl = String(fieldLabel || "").toLowerCase().trim();
     const pl = String(programName || "").toLowerCase().trim();
     const isFellowship = pl.includes("fellowship");
 
-    const isOB = (m) => {
-      const d = String(m.designation || "").toLowerCase();
-      return /\b(leader|asst\.?\s*leader|secretary|asst\.?\s*secretary|treasurer|finance\s*secretary)\b/.test(d);
-    };
-    const isBCM = (m) => {
-      const d = String(m.designation || "").toLowerCase();
-      return (d.includes("committee") || /\bbcm\b/.test(d)) && !isOB(m);
-    };
-    const isKohhranAiawh = (m) => String(m.designation || "").toLowerCase().includes("kohhran aiawh");
+    const isCommittee = (m) => (m.group || "committee") === "committee";
+    const isOB = (m) => isCommittee(m) && /\b(leader|asst\.?\s*leader|secretary|asst\.?\s*secretary|treasurer|finance\s*secretary)\b/.test(String(m.designation || "").toLowerCase());
+    const isBCM = (m) => isCommittee(m) && !isOB(m) && (String(m.designation || "").toLowerCase().includes("committee") || /\bbcm\b/.test(String(m.designation || "").toLowerCase()) || String(m.designation || "").toLowerCase().includes("br. comt"));
+    const isKohhranAiawh = (m) => isCommittee(m) && String(m.designation || "").toLowerCase().includes("kohhran aiawh");
 
-    let filtered = dir;
+    // 1. Fixed strict roles
     if (fl.includes("chairman") || (isFellowship && fl.includes("hruaitu"))) {
-      filtered = isFellowship ? dir.filter(isBCM) : dir.filter(isOB);
-    } else if (fl.includes("thuhriltu")) {
-      filtered = dir.filter(m => isOB(m) || isBCM(m) || isKohhranAiawh(m));
-    } else if (fl.includes("thupui hawngtu") || fl.includes("member pual") || fl.includes("hun hmangtu")) {
-      filtered = dir.filter(m => isOB(m) || isBCM(m));
-    } else if (fl.includes("tantu") || fl.includes("bible chhiar") || fl.includes("hruaitu")) {
-      const tagged = dir.filter(m => {
-        const d = String(m.designation || "").toLowerCase();
-        if (!d) return false;
-        if (fl.includes("bible chhiar")) return d.includes("bible chhiar");
-        if (fl.includes("tantu")) return d.includes("tantu");
-        return d.includes(fl);
-      });
-      if (tagged.length > 0) filtered = tagged;
+      return isFellowship ? dir.filter(isBCM) : dir.filter(isOB);
+    }
+    if (fl.includes("thuhriltu")) {
+      return dir.filter(m => isOB(m) || isBCM(m) || isKohhranAiawh(m));
+    }
+    if (fl.includes("thupui hawngtu") || fl.includes("member pual") || fl.includes("hun hmangtu")) {
+      return dir.filter(m => isOB(m) || isBCM(m));
     }
 
-    return filtered.length > 0 ? filtered : dir;
+    // 2. Tagged roles (check Extra Role for committee, Role/designation for members)
+    const getRoleTags = (m) => isCommittee(m) ? String(m.roles || "").toLowerCase() : String(m.roles || m.designation || "").toLowerCase();
+    const tagged = dir.filter(m => {
+      const tags = getRoleTags(m);
+      if (!tags) return false;
+      if (fl.includes("bible chhiar")) return tags.includes("bible chhiar");
+      if (fl.includes("tantu")) return tags.includes("tantu");
+      return fl.length > 2 && tags.includes(fl);
+    });
+
+    if (tagged.length > 0) return tagged;
+
+    // 3. Open / untagged fields (e.g. Solo, Special Item, or empty Bible Chhiar Rual Hruaitu):
+    // Stay blank on focus, but search the full directory as soon as you start typing!
+    return hasTypedQuery ? dir : [];
   }
 
   function openAcDropdown(inp) {
-    const wrap = inp.closest(".ac-wrap");
-    const list = wrap && wrap.querySelector(".ac-list");
+    const wrap = inp.closest(".ac-wrap"), list = wrap && wrap.querySelector(".ac-list");
     if (!list) return;
     document.querySelectorAll(".ac-list.open").forEach(el => { if (el !== list) el.classList.remove("open"); });
 
     const card = inp.closest(".slot-card");
     const progVal = card ? (card.querySelector(".f-prog-custom").value.trim() || card.querySelector(".f-prog-dd").value.trim()) : "";
-    const eligible = getEligibleMembers(inp.dataset.label, progVal);
-
     const qNorm = normalizeSearchText(inp.value);
     const qNoTitle = stripTitleForSearch(qNorm);
 
-    const matches = eligible.filter(m => {
+    const pool = getSuggestionPool(inp.dataset.label, progVal, qNorm.length > 0);
+    if (!pool.length) { list.classList.remove("open"); return; }
+
+    const matches = pool.filter(m => {
       if (!qNorm) return true;
-      const dispNorm = normalizeSearchText(formatMemberDisplay(m));
+      const dispNorm = normalizeSearchText(formatMemberForProgram(m));
       const dispNoTitle = stripTitleForSearch(dispNorm);
       return dispNorm.includes(qNorm) || (qNoTitle && dispNoTitle.includes(qNoTitle));
     }).slice(0, 30);
 
-    if (!matches.length) {
-      list.classList.remove("open");
-      return;
-    }
+    if (!matches.length) { list.classList.remove("open"); return; }
 
     list.innerHTML = matches.map(m => {
-      const cleanInsert = formatMemberDisplay(m);
-      const sub = String(m.designation || "").trim();
-      return `<div class="ac-item" onmousedown="pickAcItem(this, '${esc(cleanInsert).replace(/'/g, "&#39;")}')"><span class="ac-name">${esc(cleanInsert)}</span>${sub ? `<span class="ac-sub">${esc(sub)}</span>` : ""}</div>`;
+      const insertText = formatMemberForProgram(m);
+      const sub = (m.group || "committee") === "committee" ? (m.roles || "") : (m.roles || m.designation || "");
+      return `<div class="ac-item" onmousedown="pickAcItem(this, '${esc(insertText).replace(/'/g, "&#39;")}')"><span class="ac-name">${esc(insertText)}</span>${sub ? `<span class="ac-sub">${esc(sub)}</span>` : ""}</div>`;
     }).join("");
     list.classList.add("open");
   }
 
   function pickAcItem(itemEl, value) {
-    const wrap = itemEl.closest(".ac-wrap");
-    if (!wrap) return;
-    const inp = wrap.querySelector(".wb-input");
-    const list = wrap.querySelector(".ac-list");
+    const wrap = itemEl.closest(".ac-wrap"); if (!wrap) return;
+    const inp = wrap.querySelector(".wb-input"), list = wrap.querySelector(".ac-list");
     if (inp) inp.value = value;
     if (list) list.classList.remove("open");
   }
 
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".ac-wrap")) {
-      document.querySelectorAll(".ac-list.open").forEach(el => el.classList.remove("open"));
-    }
+    if (!e.target.closest(".ac-wrap")) document.querySelectorAll(".ac-list.open").forEach(el => el.classList.remove("open"));
   });
 
   /* ---------- SPLASH SCREEN ---------- */
-  let splashDataReady = false;
-  let splashVideoDone = false;
+  let splashDataReady = false, splashVideoDone = false;
   function forceHideSplash() { const el = document.getElementById("splashScreen"); if (el) el.classList.add("hide"); }
   function tryHideSplash() {
     if (splashDataReady) { const st = document.getElementById("splashStatus"); if (st) st.textContent = "Ready!"; }
@@ -1049,8 +1152,7 @@
   }
 
   function generateMondaysForYear(year) {
-    const list = [];
-    const d = new Date(year, 0, 1);
+    const list = [], d = new Date(year, 0, 1);
     while (d.getDay() !== 1) d.setDate(d.getDate() + 1);
     while (d.getFullYear() === year) {
       list.push({ date: `${year}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, dayName: "Monday", program: "", programHming: "" });
@@ -1072,9 +1174,7 @@
       if (!yearsCache[CURRENT_YEAR]) yearsCache[CURRENT_YEAR] = getOrBuildLocalYear(CURRENT_YEAR);
       dataLoadedOnce = true;
       if (isSecyOrDev()) await runRollingArchiveCleanup();
-      renderCalendar();
-      applyHeaderTheme();
-      checkOrientationLayout();
+      renderCalendar(); applyHeaderTheme(); checkOrientationLayout();
       if (isAnyAdmin() && currentAdminTab === "entry") { initQueueMonthDropdown(); initNextQueueDate(); }
       splashDataReady = true; tryHideSplash();
     } catch (err) {
@@ -1088,9 +1188,7 @@
     const minKeepYear = Math.max(CURRENT_YEAR - 1, START_YEAR);
     for (const yKey of Object.keys(yearsCache)) {
       const y = Number(yKey);
-      if (y < minKeepYear) {
-        try { if (!yearsCache[y].isLocalOnly) await deleteDoc(doc(db, "years", String(y))); delete yearsCache[y]; } catch (_) {}
-      }
+      if (y < minKeepYear) { try { if (!yearsCache[y].isLocalOnly) await deleteDoc(doc(db, "years", String(y))); delete yearsCache[y]; } catch (_) {} }
     }
   }
 
@@ -1106,8 +1204,7 @@
     try {
       const uSnap = await getDoc(doc(db, "users", fbUser.uid));
       if (!uSnap.exists()) {
-        const emailStr = fbUser.email || "";
-        const rawUser = emailStr.endsWith("@ktplawipu.local") ? emailStr.split("@")[0] : emailStr;
+        const emailStr = fbUser.email || "", rawUser = emailStr.endsWith("@ktplawipu.local") ? emailStr.split("@")[0] : emailStr;
         const newDoc = { name: fbUser.displayName || rawUser || "New User", username: rawUser, email: emailStr, role: "pending", createdAt: new Date().toISOString() };
         try { await setDoc(doc(db, "users", fbUser.uid), newDoc); } catch (_) {}
         currentUser = { uid: fbUser.uid, email: newDoc.email, username: newDoc.username, name: newDoc.name, role: "pending" };
@@ -1117,11 +1214,7 @@
       }
       if (currentUser.role === "pending") showToast("Your account is awaiting Developer approval.");
       applyRoleUI();
-      if (isAnyAdmin()) {
-        await runRollingArchiveCleanup();
-        await loadApprovals();
-        if (isDev()) await loadAllUsers();
-      }
+      if (isAnyAdmin()) { await runRollingArchiveCleanup(); await loadApprovals(); if (isDev()) await loadAllUsers(); }
     } catch (err) { showToast("Auth error: " + err.message); }
   });
 
@@ -1139,23 +1232,19 @@
     document.getElementById("saveSideDutyBtn").style.display = isSecyOrDev() ? "inline-block" : "none";
     document.getElementById("btnSaveMasterRoster").style.display = isSecyOrDev() ? "inline-block" : "none";
     document.getElementById("btnEntrySubmit").textContent = isSecyOrDev() ? "Publish Program ✓" : "Submit for Approval ✉";
-    renderProfileButton();
-    renderCalendar();
+    renderProfileButton(); renderCalendar();
     if (!loggedIn) switchAdminView("calendar");
   }
 
   function renderProfileButton() {
-    const btn = document.getElementById("profileBtn");
-    if (!btn) return;
+    const btn = document.getElementById("profileBtn"); if (!btn) return;
     if (currentUser) {
-      btn.classList.add("logged-in");
-      btn.title = `${currentUser.name} (${currentUser.role})`;
+      btn.classList.add("logged-in"); btn.title = `${currentUser.name} (${currentUser.role})`;
       btn.innerHTML = esc((currentUser.name || "A").trim().charAt(0).toUpperCase());
       document.getElementById("profileUserName").textContent = currentUser.name;
       document.getElementById("profileUserRole").textContent = currentUser.role === "developer" ? "Developer" : currentUser.role === "secretary" ? "Program Secretary" : currentUser.role === "admin" ? "Admin" : "Pending Approval";
     } else {
-      btn.classList.remove("logged-in");
-      btn.title = "Admin Login";
+      btn.classList.remove("logged-in"); btn.title = "Admin Login";
       btn.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
     }
   }
@@ -1180,21 +1269,16 @@
     document.getElementById("loginError").textContent = "";
     togglePasswordVisibility(true);
   }
-
   function toFirebaseEmail(rawInput) {
-    const clean = String(rawInput || "").trim().toLowerCase();
-    if (!clean) return "";
+    const clean = String(rawInput || "").trim().toLowerCase(); if (!clean) return "";
     if (clean.includes("@")) return clean;
     const safeUser = clean.replace(/\s+/g, "").replace(/[^a-z0-9._-]/g, "");
     return safeUser ? `${safeUser}@ktplawipu.local` : "";
   }
-
   async function submitAuth(e) {
     if (e && e.preventDefault) e.preventDefault();
-    const rawIdentifier = document.getElementById("authEmail").value.trim();
-    const fbEmail = toFirebaseEmail(rawIdentifier);
-    const pass = document.getElementById("authPass").value;
-    const name = document.getElementById("authName").value.trim();
+    const rawIdentifier = document.getElementById("authEmail").value.trim(), fbEmail = toFirebaseEmail(rawIdentifier);
+    const pass = document.getElementById("authPass").value, name = document.getElementById("authName").value.trim();
     const errEl = document.getElementById("loginError"), btn = document.getElementById("loginSubmitBtn");
     errEl.textContent = "";
     if (!fbEmail || !pass) { errEl.textContent = "Please enter Username/Gmail and Password."; return; }
@@ -1204,33 +1288,24 @@
       if (authMode === "signup") {
         const cred = await createUserWithEmailAndPassword(auth, fbEmail, pass);
         await setDoc(doc(db, "users", cred.user.uid), { name, username: rawIdentifier, email: fbEmail, role: "pending", createdAt: new Date().toISOString() });
-        closeModal("loginModal");
-        showToast("Request submitted! Wait for Developer approval.");
+        closeModal("loginModal"); showToast("Request submitted! Wait for Developer approval.");
       } else {
         await signInWithEmailAndPassword(auth, fbEmail, pass);
-        closeModal("loginModal");
-        showToast("Signed in!");
+        closeModal("loginModal"); showToast("Signed in!");
       }
       document.getElementById("authPass").value = "";
     } catch (err) { errEl.textContent = err.message.replace("Firebase: ", ""); }
     finally { btn.disabled = false; btn.textContent = authMode === "signup" ? "Request Access" : "Sign In"; }
   }
-
   function togglePasswordVisibility(forceHide) {
     const inp = document.getElementById("authPass"), btn = document.getElementById("togglePassBtn");
     if (!inp || !btn) return;
     const show = forceHide ? false : (inp.type === "password");
-    inp.type = show ? "text" : "password";
-    btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
+    inp.type = show ? "text" : "password"; btn.innerHTML = show ? EYE_OFF_SVG : EYE_OPEN_SVG;
   }
-
   async function logoutAdmin() {
     document.getElementById("profileDropdown").classList.remove("open");
-    await signOut(auth);
-    themePreviewOverride = "auto";
-    document.getElementById("themePreviewSelect").value = "auto";
-    applyHeaderTheme();
-    showToast("Logged out");
+    await signOut(auth); themePreviewOverride = "auto"; document.getElementById("themePreviewSelect").value = "auto"; applyHeaderTheme(); showToast("Logged out");
   }
 
   function switchAdminView(tab) {
@@ -1253,30 +1328,24 @@
 
   /* ---------- THEMES & SPORTS BALLS ---------- */
   function getEasterDate(year) {
-    const a = year % 19, b = Math.floor(year / 100), c = year % 100;
-    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
-    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
-    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
-    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
     return new Date(year, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
   }
   function isEventInActiveWindow(eventDateISO, today) {
     if (!eventDateISO) return false;
-    const p = eventDateISO.split("-").map(Number);
-    const ev = new Date(p[0], p[1] - 1, p[2]), t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const p = eventDateISO.split("-").map(Number), ev = new Date(p[0], p[1] - 1, p[2]), t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     if (t > ev) return false;
     if (t.getFullYear() === ev.getFullYear() && t.getMonth() === ev.getMonth()) return true;
-    const diff = Math.ceil((ev - t) / 86400000);
-    return diff >= 0 && diff <= 7;
+    const diff = Math.ceil((ev - t) / 86400000); return diff >= 0 && diff <= 7;
   }
   function detectAutoTheme() {
     const now = new Date(), t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     if (now.getMonth() === 11) return "christmas";
-    const easter = getEasterDate(now.getFullYear());
-    const gf = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() - 2);
+    const easter = getEasterDate(now.getFullYear()), gf = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() - 2);
     if (Math.abs(Math.round((easter - t) / 86400000)) <= 1) return "easter";
-    const dgf = Math.round((gf - t) / 86400000);
-    if (dgf >= 0 && dgf <= 6) return "goodfriday";
+    const dgf = Math.round((gf - t) / 86400000); if (dgf >= 0 && dgf <= 6) return "goodfriday";
     const cur = (yearsCache[CURRENT_YEAR] && yearsCache[CURRENT_YEAR].programList) || [];
     if (cur.some(p => !/^cancelled$/i.test(String(p.program||"").trim()) && /evangelical|beihrual|crusade/.test((p.program+" "+p.programHming).toLowerCase()) && isEventInActiveWindow(p.date, now))) return "evangelical";
     if (cur.some(p => !/^cancelled$/i.test(String(p.program||"").trim()) && /sport/.test((p.program+" "+p.programHming).toLowerCase()) && isEventInActiveWindow(p.date, now))) return "sports";
@@ -1290,8 +1359,7 @@
     deco.innerHTML = "";
     if (theme !== "default") header.classList.add("theme-" + theme);
     if (theme === "christmas") {
-      let flakes = "";
-      for (let i = 0; i < 16; i++) flakes += `<span class="snowflake" style="left:${(i*6.5+2)%98}%;animation-duration:${(3.5+(i%4)*1.1).toFixed(1)}s;animation-delay:${((i%5)*0.7).toFixed(1)}s;"></span>`;
+      let flakes = ""; for (let i = 0; i < 16; i++) flakes += `<span class="snowflake" style="left:${(i*6.5+2)%98}%;animation-duration:${(3.5+(i%4)*1.1).toFixed(1)}s;animation-delay:${((i%5)*0.7).toFixed(1)}s;"></span>`;
       deco.innerHTML = flakes;
     } else if (theme === "goodfriday") {
       deco.innerHTML = `<svg class="gf-hill-svg" viewBox="0 0 220 90"><path d="M0 90 Q110 22 220 90 Z" fill="#0f0514"/><rect x="107" y="10" width="6" height="44" fill="#e9d5ff"/><rect x="95" y="21" width="30" height="5" fill="#e9d5ff"/></svg>`;
@@ -1309,14 +1377,12 @@
     el.className = "physics-ball"; el.textContent = emoji || "⚽"; stage.appendChild(el);
     const ball = { el, x: rect.left, y: rect.top, vx: (Math.random()>0.5?1:-1)*(4+Math.random()*4), vy: -(6+Math.random()*4), rot: 0, born: Date.now() };
     el.addEventListener("click", (e) => { e.stopPropagation(); ball.vy = -(11+Math.random()*4); ball.vx = (Math.random()-0.5)*14; ball.born = Date.now(); });
-    activeBalls.push(ball);
-    if (!ballLoopRunning) { ballLoopRunning = true; requestAnimationFrame(stepBalls); }
+    activeBalls.push(ball); if (!ballLoopRunning) { ballLoopRunning = true; requestAnimationFrame(stepBalls); }
   }
   function stepBalls() {
     const W = window.innerWidth - 38, H = window.innerHeight - 38, now = Date.now();
     for (let i = activeBalls.length - 1; i >= 0; i--) {
-      const b = activeBalls[i];
-      b.vy += 0.48; b.x += b.vx; b.y += b.vy; b.rot += b.vx * 3;
+      const b = activeBalls[i]; b.vy += 0.48; b.x += b.vx; b.y += b.vy; b.rot += b.vx * 3;
       if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx) * 0.82; }
       if (b.x > W) { b.x = W; b.vx = -Math.abs(b.vx) * 0.82; }
       if (b.y > H) { b.y = H; b.vy = -Math.abs(b.vy) * 0.72; b.vx *= 0.94; if (Math.abs(b.vy) < 1.2) b.vy = 0; }
@@ -1341,17 +1407,14 @@
     if (defaultOpenIdx === -1) defaultOpenIdx = 0;
 
     MONTHS.forEach((mName, mIdx) => {
-      const mKey = `${viewYear}-${String(mIdx + 1).padStart(2, "0")}`;
-      const monthProgs = yData.programList.filter(p => p.date.startsWith(mKey));
+      const mKey = `${viewYear}-${String(mIdx + 1).padStart(2, "0")}`, monthProgs = yData.programList.filter(p => p.date.startsWith(mKey));
       const card = document.createElement("div");
       card.className = `month-card status-${statuses[mIdx]}${mIdx !== defaultOpenIdx ? " collapsed" : ""}`;
       card.dataset.month = mKey;
       card.innerHTML = `<button type="button" class="month-head" onclick="this.parentElement.classList.toggle('collapsed')"><div class="month-head-left"><span class="month-chevron">▾</span><div class="month-title">${mIdx+1}. ${mName} ${viewYear}</div></div><div class="month-head-right"><span class="day-badge">${monthProgs.length} Days</span></div></button>`;
 
-      const bodyWrap = document.createElement("div");
-      bodyWrap.className = "month-body";
-      const dutyBar = document.createElement("div");
-      dutyBar.className = "duty-bar";
+      const bodyWrap = document.createElement("div"); bodyWrap.className = "month-body";
+      const dutyBar = document.createElement("div"); dutyBar.className = "duty-bar";
       dutyBar.innerHTML = `<button type="button" class="duty-toggle" onclick="this.nextElementSibling.classList.toggle('open')"><span>♫ Thawhlawm Khawn Tur Te &amp; Zai Hruai Tur Te</span><span>▾</span></button><div class="duty-body">${buildDutySummaryHtml(rosterMonths[mKey]) || "<em>Not assigned yet</em>"}</div>`;
       bodyWrap.appendChild(dutyBar);
 
@@ -1360,9 +1423,7 @@
         const isCancelled = /^cancelled$/i.test((p.program || "").trim());
         const colorClass = getProgramColorClass(p.program, p.programHming);
         const title = isCancelled ? (p.programHming || "Program Cancelled") : (p.programHming || p.program || "(Program not set)");
-        const row = document.createElement("div");
-        row.className = "prog-row" + (colorClass ? " " + colorClass : "");
-        row.dataset.date = p.date;
+        const row = document.createElement("div"); row.className = "prog-row" + (colorClass ? " " + colorClass : ""); row.dataset.date = p.date;
 
         let detailsHtml = "";
         if (isCancelled) detailsHtml = `<div style="color:var(--red);font-weight:600;font-size:12.5px;">${esc(p.programHming || "This program has been cancelled.")}</div>`;
@@ -1379,7 +1440,6 @@
           });
           detailsHtml += `<button type="button" class="wa-btn" onclick="copyForWhatsApp('${esc(p.date)}')">Share / Copy for WhatsApp</button>`;
         }
-
         if (isAnyAdmin() && viewYear >= CURRENT_YEAR) {
           detailsHtml += `<div class="admin-row-actions"><button type="button" class="btn-sm btn-edit" onclick="editProgramDate('${esc(p.date)}')">✎ ${isSecyOrDev() ? "Edit Program" : "Draft Edit"}</button>${isSecyOrDev() ? `<button type="button" class="btn-sm btn-del" onclick="openDeleteModal('${esc(p.date)}')">🗑 Delete / Cancel</button>` : ""}</div>`;
         }
@@ -1387,11 +1447,9 @@
         row.innerHTML = `<button type="button" class="prog-head" onclick="this.nextElementSibling.classList.toggle('open')"><div><div class="prog-date">${formatNiceDate(p.date)} (${esc(p.dayName)})</div><div class="prog-name">${tagHtml}<span>${esc(keepTitleWithName(title))}</span></div></div><span style="color:#64748b;">▾</span></button><div class="prog-detail">${detailsHtml}</div>`;
         bodyWrap.appendChild(row);
       });
-      card.appendChild(bodyWrap);
-      grid.appendChild(card);
+      card.appendChild(bodyWrap); grid.appendChild(card);
     });
-    renderFullCalendarOverview(yData);
-    renderYearNavFooter();
+    renderFullCalendarOverview(yData); renderYearNavFooter();
   }
 
   function renderFullCalendarOverview(yData) {
@@ -1425,10 +1483,8 @@
     const prevVal = sel.value; sel.innerHTML = opts;
     if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) sel.value = prevVal;
   }
-
   async function toggleShowNextYear(checked) {
-    showNextYearInQueue = checked;
-    const nextY = CURRENT_YEAR + 1;
+    showNextYearInQueue = checked; const nextY = CURRENT_YEAR + 1;
     if (checked && !yearsCache[nextY]) {
       const generated = getOrBuildLocalYear(nextY);
       if (isSecyOrDev()) { try { await saveYearDoc(generated); showToast(`Generated all ${nextY} Mondays!`); } catch (err) { showToast("Error: " + err.message); } }
@@ -1437,50 +1493,35 @@
     initQueueMonthDropdown();
     if (!checked && Number((document.getElementById("entryDatePicker").value || "").slice(0,4)) === nextY) initNextQueueDate();
   }
-
   function jumpToQueueMonth(mKey) {
     if (!mKey) return;
-    const yData = getOrBuildLocalYear(Number(mKey.slice(0,4)));
-    const monthItems = yData.programList.filter(p => p.date.startsWith(mKey));
+    const yData = getOrBuildLocalYear(Number(mKey.slice(0,4))), monthItems = yData.programList.filter(p => p.date.startsWith(mKey));
     const target = monthItems.find(p => !p.program && !p.programHming) || monthItems[0];
-    document.getElementById("entryDatePicker").value = target ? target.date : `${mKey}-01`;
-    onDateChange();
+    document.getElementById("entryDatePicker").value = target ? target.date : `${mKey}-01`; onDateChange();
   }
-
   function stepQueueMonth(delta) {
-    const sel = document.getElementById("queueMonthSelect");
-    const nextIdx = Math.max(0, Math.min(sel.options.length - 1, sel.selectedIndex + delta));
-    if (nextIdx === sel.selectedIndex) return;
-    sel.selectedIndex = nextIdx; jumpToQueueMonth(sel.value);
+    const sel = document.getElementById("queueMonthSelect"), nextIdx = Math.max(0, Math.min(sel.options.length - 1, sel.selectedIndex + delta));
+    if (nextIdx === sel.selectedIndex) return; sel.selectedIndex = nextIdx; jumpToQueueMonth(sel.value);
   }
-
   function initNextQueueDate() {
     const yData = getOrBuildLocalYear(CURRENT_YEAR), skipped = new Set(yData.skippedDates || []);
     const nextItem = yData.programList.find(p => !p.program && !p.programHming && !skipped.has(p.date)) || yData.programList[0];
-    document.getElementById("entryDatePicker").value = nextItem.date;
-    onDateChange();
+    document.getElementById("entryDatePicker").value = nextItem.date; onDateChange();
   }
-
   function onDateChange() {
-    const dateISO = document.getElementById("entryDatePicker").value;
-    if (!dateISO) return;
+    const dateISO = document.getElementById("entryDatePicker").value; if (!dateISO) return;
     const y = Number(dateISO.slice(0,4));
     if (y === CURRENT_YEAR + 1 && !showNextYearInQueue) { showNextYearInQueue = true; initQueueMonthDropdown(); }
     const yData = getOrBuildLocalYear(y);
     document.getElementById("activeDateLabel").textContent = `📅 Date: ${formatNiceDate(dateISO)}`;
     document.getElementById("skipBtn").textContent = `⇄ Skip This Date (${formatShortDate(dateISO)})`;
     const existing = (yData.records || []).filter(r => r.date === dateISO).sort((a, b) => a.programOrder - b.programOrder);
-    const progRow = yData.programList.find(p => p.date === dateISO);
-    const isCancelled = progRow && /^cancelled$/i.test((progRow.program || "").trim());
+    const progRow = yData.programList.find(p => p.date === dateISO), isCancelled = progRow && /^cancelled$/i.test((progRow.program || "").trim());
     document.getElementById("activeDateStatus").innerHTML = isCancelled ? `<span class="edit-status cancelled">Cancelled</span>` : existing.length > 0 ? `<span class="edit-status">Editing Existing</span>` : "";
-    renderQueueBar(dateISO, yData);
-    activeDutySidebarMonth = dateISO.slice(0, 7);
-    renderDutySidebar(activeDutySidebarMonth);
-    const newCount = Math.max(existing.length, 1);
-    document.getElementById("slotCount").value = newCount; lastSlotCount = newCount;
+    renderQueueBar(dateISO, yData); activeDutySidebarMonth = dateISO.slice(0, 7); renderDutySidebar(activeDutySidebarMonth);
+    const newCount = Math.max(existing.length, 1); document.getElementById("slotCount").value = newCount; lastSlotCount = newCount;
     renderSlotForms(existing, false);
   }
-
   function renderQueueBar(activeDateISO, yData) {
     const mKey = activeDateISO.slice(0, 7), sel = document.getElementById("queueMonthSelect");
     if (sel && Array.from(sel.options).some(o => o.value === mKey)) sel.value = mKey;
@@ -1494,15 +1535,9 @@
       return `${idx > 0 ? '<span style="color:#94a3b8;">→</span>' : ''}<div class="step-item ${isActive?'active':''} ${isFilled?'filled':''} ${isCancelled?'cancelled':''}" onclick="document.getElementById('entryDatePicker').value='${esc(p.date)}';onDateChange();"><div class="step-date">${formatShortDate(p.date)}</div><div class="step-sub">${statusTxt}</div></div>`;
     }).join("");
   }
-
   function editProgramDate(dateISO) {
-    if (!isAnyAdmin()) return;
-    switchAdminView("entry");
-    document.getElementById("entryDatePicker").value = dateISO;
-    onDateChange();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!isAnyAdmin()) return; switchAdminView("entry"); document.getElementById("entryDatePicker").value = dateISO; onDateChange(); window.scrollTo({ top: 0, behavior: "smooth" });
   }
-
   function readSlotsFromDOM() {
     const slots = [];
     document.querySelectorAll(".slot-card").forEach(card => {
@@ -1513,78 +1548,34 @@
     });
     return slots;
   }
-
-  function onSlotCountChange() {
-    const newCount = Number(document.getElementById("slotCount").value) || 1;
-    lastSlotCount = newCount;
-    renderSlotForms(readSlotsFromDOM().slice(0, newCount), true);
-  }
-
+  function onSlotCountChange() { const newCount = Number(document.getElementById("slotCount").value) || 1; lastSlotCount = newCount; renderSlotForms(readSlotsFromDOM().slice(0, newCount), true); }
   function buildWordBoxFieldHtml(label, value, isCustom) {
-    return `
-      <div class="field-group">
-        <div class="wb-label-row">
-          <label>${esc(label)}:${isCustom ? ' <span class="wb-tag-extra">(Extra)</span>' : ""}</label>
-          <button type="button" class="wb-clear-btn" onclick="removeOrClearField(this, ${isCustom?"true":"false"})">${isCustom ? "× Remove" : "× Clear"}</button>
-        </div>
-        <div class="ac-wrap">
-          <input type="text" class="wb-input" autocomplete="off" data-label="${esc(label)}" data-custom="${isCustom?"1":"0"}" value="${esc(value)}" placeholder="(Optional)" onfocus="openAcDropdown(this)" oninput="openAcDropdown(this)" />
-          <div class="ac-list"></div>
-        </div>
-      </div>`;
+    return `<div class="field-group"><div class="wb-label-row"><label>${esc(label)}:${isCustom ? ' <span class="wb-tag-extra">(Extra)</span>' : ""}</label><button type="button" class="wb-clear-btn" onclick="removeOrClearField(this, ${isCustom?"true":"false"})">${isCustom ? "× Remove" : "× Clear"}</button></div><div class="ac-wrap"><input type="text" class="wb-input" autocomplete="off" data-label="${esc(label)}" data-custom="${isCustom?"1":"0"}" value="${esc(value)}" placeholder="(Optional)" onfocus="openAcDropdown(this)" oninput="openAcDropdown(this)" /><div class="ac-list"></div></div></div>`;
   }
-
-  function removeOrClearField(btn, isCustom) {
-    const grp = btn.closest(".field-group"); if (!grp) return;
-    if (isCustom) grp.remove(); else grp.querySelector(".wb-input").value = "";
-  }
-
+  function removeOrClearField(btn, isCustom) { const grp = btn.closest(".field-group"); if (!grp) return; if (isCustom) grp.remove(); else grp.querySelector(".wb-input").value = ""; }
   function renderSlotForms(slotsInput, fromDOM) {
-    const count = Number(document.getElementById("slotCount").value) || 1;
-    const container = document.getElementById("slotsContainer");
-    container.innerHTML = "";
-    const baseLower = new Set(BASE_ENTRY_FIELDS.map(f => f.toLowerCase()));
-
+    const count = Number(document.getElementById("slotCount").value) || 1, container = document.getElementById("slotsContainer");
+    container.innerHTML = ""; const baseLower = new Set(BASE_ENTRY_FIELDS.map(f => f.toLowerCase()));
     for (let i = 0; i < count; i++) {
-      const rec = (slotsInput && slotsInput[i]) || null;
-      const card = document.createElement("div");
-      card.className = "slot-card"; card.dataset.slot = i;
+      const rec = (slotsInput && slotsInput[i]) || null, card = document.createElement("div"); card.className = "slot-card"; card.dataset.slot = i;
       const progOptions = `<option value="">-- Select Common Program --</option>` + COMMON_PROGRAMS.map(cp => `<option value="${esc(cp)}" ${rec && rec.program === cp ? "selected" : ""}>${esc(cp)}</option>`).join("");
       const isCustomProg = rec && rec.program && !COMMON_PROGRAMS.includes(rec.program);
       const recVenue = (rec && rec.aHmun) ? rec.aHmun : "Biak In", isDefaultVenue = DEFAULT_VENUES.includes(recVenue);
       const venueOptions = DEFAULT_VENUES.map(v => `<option value="${esc(v)}" ${recVenue === v ? "selected" : ""}>${esc(v)}</option>`).join("") + `<option value="__other__" ${!isDefaultVenue ? "selected" : ""}>Other (Custom)</option>`;
-
       let wordBoxHtml = "";
-      if (fromDOM && rec && Array.isArray(rec.fields)) {
-        rec.fields.forEach(f => { wordBoxHtml += buildWordBoxFieldHtml(f.label, f.value, f.isCustom); });
-      } else {
-        const valMap = {};
-        if (rec && Array.isArray(rec.orderedFields)) rec.orderedFields.forEach(f => { valMap[f.label.toLowerCase()] = f; });
+      if (fromDOM && rec && Array.isArray(rec.fields)) rec.fields.forEach(f => { wordBoxHtml += buildWordBoxFieldHtml(f.label, f.value, f.isCustom); });
+      else {
+        const valMap = {}; if (rec && Array.isArray(rec.orderedFields)) rec.orderedFields.forEach(f => { valMap[f.label.toLowerCase()] = f; });
         BASE_ENTRY_FIELDS.forEach(f => { const hit = valMap[f.toLowerCase()]; wordBoxHtml += buildWordBoxFieldHtml(f, hit ? hit.value : "", false); });
         if (rec && Array.isArray(rec.orderedFields)) rec.orderedFields.forEach(f => { if (!baseLower.has(f.label.toLowerCase()) && f.value) wordBoxHtml += buildWordBoxFieldHtml(f.label, f.value, true); });
       }
-
-      card.innerHTML = `
-        ${count > 1 ? `<div class="slot-header"><div style="font-weight:800;color:var(--blue-btn);">Program ${i+1}</div></div>` : ""}
-        <div class="form-grid">
-          <div class="field-group"><label>A Hun (Time):</label><input type="text" class="f-hun" value="${esc(rec && rec.aHun ? rec.aHun : '7:00 PM')}" /></div>
-          <div class="field-group"><label>A Hmun (Venue):</label><select class="f-hmun-dd" onchange="onVenueSelectChange(this)">${venueOptions}</select><input type="text" class="f-hmun-custom" style="display:${isDefaultVenue?'none':'block'};margin-top:4px;" value="${esc(!isDefaultVenue?recVenue:'')}" placeholder="Enter custom venue" /></div>
-          <div class="field-group"><label>Program:</label><select class="f-prog-dd">${progOptions}</select></div>
-          <div class="field-group"><label>OR Custom Program:</label><input type="text" class="f-prog-custom" value="${esc(isCustomProg ? rec.program : '')}" placeholder="e.g. Joint Group Night" /></div>
-        </div>
-        <div class="field-group" style="margin-top:10px;"><label>Program Detail / Hming:</label><input type="text" class="f-hming" value="${esc(rec ? rec.programHming : '')}" placeholder="e.g. Thuhril Inkhawm - Speaker Name" /></div>
-        <div class="word-box">
-          <div class="word-box-title">▤ Word Box (All Fields Optional — Type to Search)</div>
-          <div class="form-grid">${wordBoxHtml}</div>
-          <button type="button" class="btn btn-dashed" onclick="addCustomField(${i})">+ Add Custom Field / Heading (e.g. Hruaitu, Thupui Hawngtu)</button>
-        </div>`;
+      card.innerHTML = `${count > 1 ? `<div class="slot-header"><div style="font-weight:800;color:var(--blue-btn);">Program ${i+1}</div></div>` : ""}<div class="form-grid"><div class="field-group"><label>A Hun (Time):</label><input type="text" class="f-hun" value="${esc(rec && rec.aHun ? rec.aHun : '7:00 PM')}" /></div><div class="field-group"><label>A Hmun (Venue):</label><select class="f-hmun-dd" onchange="onVenueSelectChange(this)">${venueOptions}</select><input type="text" class="f-hmun-custom" style="display:${isDefaultVenue?'none':'block'};margin-top:4px;" value="${esc(!isDefaultVenue?recVenue:'')}" placeholder="Enter custom venue" /></div><div class="field-group"><label>Program:</label><select class="f-prog-dd">${progOptions}</select></div><div class="field-group"><label>OR Custom Program:</label><input type="text" class="f-prog-custom" value="${esc(isCustomProg ? rec.program : '')}" placeholder="e.g. Joint Group Night" /></div></div><div class="field-group" style="margin-top:10px;"><label>Program Detail / Hming:</label><input type="text" class="f-hming" value="${esc(rec ? rec.programHming : '')}" placeholder="e.g. Thuhril Inkhawm - Speaker Name" /></div><div class="word-box"><div class="word-box-title">▤ Word Box (All Fields Optional — Type to Search)</div><div class="form-grid">${wordBoxHtml}</div><button type="button" class="btn btn-dashed" onclick="addCustomField(${i})">+ Add Custom Field / Heading (e.g. Solo, Hruaitu, Thupui Hawngtu)</button></div>`;
       container.appendChild(card);
     }
   }
-
   function onVenueSelectChange(sel) { sel.parentElement.querySelector(".f-hmun-custom").style.display = sel.value === "__other__" ? "block" : "none"; }
   function addCustomField(slotIdx) {
-    const label = prompt("Enter new heading name (e.g. Hruaitu, Thupui Hawngtu, Bible Chhiar Rual Hruaitu):");
+    const label = prompt("Enter new heading name (e.g. Solo, Hruaitu, Bible Chhiar Rual Hruaitu):");
     if (!label || !label.trim()) return;
     const card = document.querySelector(`.slot-card[data-slot="${slotIdx}"]`), temp = document.createElement("div");
     temp.innerHTML = buildWordBoxFieldHtml(label.trim(), "", true);
@@ -1592,59 +1583,35 @@
   }
 
   function openFinalPopup() {
-    const dateISO = document.getElementById("entryDatePicker").value;
-    if (!dateISO) return showToast("Please select a date");
-    const slots = readSlotsFromDOM().map((s, idx) => ({
-      date: dateISO, programOrder: idx + 1, aHun: s.aHun, aHmun: s.aHmun, program: s.program, programHming: s.programHming,
-      orderedFields: s.fields.filter(f => f.value !== "").map(f => ({ label: f.label, value: f.value }))
-    }));
+    const dateISO = document.getElementById("entryDatePicker").value; if (!dateISO) return showToast("Please select a date");
+    const slots = readSlotsFromDOM().map((s, idx) => ({ date: dateISO, programOrder: idx + 1, aHun: s.aHun, aHmun: s.aHmun, program: s.program, programHming: s.programHming, orderedFields: s.fields.filter(f => f.value !== "").map(f => ({ label: f.label, value: f.value })) }));
     pendingPayload = { date: dateISO, year: Number(dateISO.slice(0,4)), slots };
     document.getElementById("finalModalTitle").textContent = isSecyOrDev() ? "PUBLISH PROGRAM?" : "SUBMIT FOR APPROVAL?";
     document.getElementById("finalModalDesc").textContent = isSecyOrDev() ? "Confirm to publish live to the KTP Calendar." : "This draft will be sent to the Program Secretary / Developer Inbox.";
     document.getElementById("confirmUploadBtn").textContent = isSecyOrDev() ? "Publish Live" : "Send to Inbox";
-    document.getElementById("arrangeBox").style.display = "none";
-    document.getElementById("finalModal").classList.add("open");
+    document.getElementById("arrangeBox").style.display = "none"; document.getElementById("finalModal").classList.add("open");
   }
-
   function toggleArrange() { const box = document.getElementById("arrangeBox"); box.style.display = box.style.display === "none" ? "block" : "none"; renderArrangeList(); }
   function renderArrangeList() {
     const box = document.getElementById("arrangeBox"); let html = "";
-    pendingPayload.slots.forEach((slot, sIdx) => {
-      if (!slot.orderedFields.length) return;
-      html += slot.orderedFields.map((f, fIdx) => `<div class="arrange-row"><span><strong>${esc(f.label)}:</strong> ${esc(f.value)}</span><span><button type="button" class="btn" style="padding:2px 8px;" onclick="moveField(${sIdx},${fIdx},-1)">↑</button><button type="button" class="btn" style="padding:2px 8px;" onclick="moveField(${sIdx},${fIdx},1)">↓</button></span></div>`).join("");
-    });
+    pendingPayload.slots.forEach((slot, sIdx) => { if (!slot.orderedFields.length) return; html += slot.orderedFields.map((f, fIdx) => `<div class="arrange-row"><span><strong>${esc(f.label)}:</strong> ${esc(f.value)}</span><span><button type="button" class="btn" style="padding:2px 8px;" onclick="moveField(${sIdx},${fIdx},-1)">↑</button><button type="button" class="btn" style="padding:2px 8px;" onclick="moveField(${sIdx},${fIdx},1)">↓</button></span></div>`).join(""); });
     box.innerHTML = html || "<em style='font-size:12.5px;'>No filled Word Box fields to arrange.</em>";
   }
-  function moveField(sIdx, fIdx, dir) {
-    const arr = pendingPayload.slots[sIdx].orderedFields, t = fIdx + dir;
-    if (t < 0 || t >= arr.length) return;
-    [arr[fIdx], arr[t]] = [arr[t], arr[fIdx]]; renderArrangeList();
-  }
-
+  function moveField(sIdx, fIdx, dir) { const arr = pendingPayload.slots[sIdx].orderedFields, t = fIdx + dir; if (t < 0 || t >= arr.length) return; [arr[fIdx], arr[t]] = [arr[t], arr[fIdx]]; renderArrangeList(); }
   async function publishProgramToYear(dateISO, slots) {
     const yData = getOrBuildLocalYear(Number(dateISO.slice(0,4))), first = slots[0] || {};
     const existingRow = yData.programList.find(p => p.date === dateISO);
     if (existingRow) { existingRow.program = first.program || ""; existingRow.programHming = first.programHming || ""; }
-    else {
-      const p = dateISO.split("-").map(Number);
-      yData.programList.push({ date: dateISO, dayName: DAY_NAMES[new Date(p[0], p[1]-1, p[2]).getDay()], program: first.program || "", programHming: first.programHming || "" });
-    }
+    else { const p = dateISO.split("-").map(Number); yData.programList.push({ date: dateISO, dayName: DAY_NAMES[new Date(p[0], p[1]-1, p[2]).getDay()], program: first.program || "", programHming: first.programHming || "" }); }
     yData.records = (yData.records || []).filter(r => r.date !== dateISO).concat(slots);
     yData.skippedDates = (yData.skippedDates || []).filter(d => d !== dateISO);
     await saveYearDoc(yData);
   }
-
   async function confirmUpload() {
     const btn = document.getElementById("confirmUploadBtn"); btn.disabled = true; btn.textContent = "Saving...";
     try {
-      if (isSecyOrDev()) {
-        await publishProgramToYear(pendingPayload.date, pendingPayload.slots);
-        closeModal("finalModal"); renderCalendar(); applyHeaderTheme(); onDateChange();
-        showToast("Published " + formatShortDate(pendingPayload.date) + "!");
-      } else {
-        await addDoc(collection(db, "pending_approvals"), { date: pendingPayload.date, year: pendingPayload.year, slots: pendingPayload.slots, submittedByUid: currentUser.uid, submittedByName: currentUser.name, status: "pending", reason: "", createdAt: new Date().toISOString() });
-        closeModal("finalModal"); await loadApprovals(); showToast("Sent to Program Secretary Inbox!");
-      }
+      if (isSecyOrDev()) { await publishProgramToYear(pendingPayload.date, pendingPayload.slots); closeModal("finalModal"); renderCalendar(); applyHeaderTheme(); onDateChange(); showToast("Published " + formatShortDate(pendingPayload.date) + "!"); }
+      else { await addDoc(collection(db, "pending_approvals"), { date: pendingPayload.date, year: pendingPayload.year, slots: pendingPayload.slots, submittedByUid: currentUser.uid, submittedByName: currentUser.name, status: "pending", reason: "", createdAt: new Date().toISOString() }); closeModal("finalModal"); await loadApprovals(); showToast("Sent to Program Secretary Inbox!"); }
     } catch (err) { showToast("Error: " + err.message); }
     finally { btn.disabled = false; btn.textContent = isSecyOrDev() ? "Publish Live" : "Send to Inbox"; }
   }
@@ -1654,21 +1621,16 @@
     if (!isAnyAdmin()) return;
     try {
       const q = isSecyOrDev() ? collection(db, "pending_approvals") : query(collection(db, "pending_approvals"), where("submittedByUid", "==", currentUser.uid));
-      const snap = await getDocs(q);
-      approvalsList = []; snap.forEach(s => approvalsList.push(Object.assign({ id: s.id }, s.data())));
+      const snap = await getDocs(q); approvalsList = []; snap.forEach(s => approvalsList.push(Object.assign({ id: s.id }, s.data())));
       approvalsList.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
       pendingUsersList = [];
-      if (isDev()) {
-        const uSnap = await getDocs(collection(db, "users"));
-        uSnap.forEach(s => { const u = Object.assign({ uid: s.id }, s.data()); if (u.role === "pending") pendingUsersList.push(u); });
-      }
+      if (isDev()) { const uSnap = await getDocs(collection(db, "users")); uSnap.forEach(s => { const u = Object.assign({ uid: s.id }, s.data()); if (u.role === "pending") pendingUsersList.push(u); }); }
       const totalPending = (isSecyOrDev() ? approvalsList.filter(a => a.status === "pending").length : 0) + (isDev() ? pendingUsersList.length : 0);
       const badge = document.getElementById("inboxBadge"); badge.textContent = totalPending; badge.classList.toggle("show", totalPending > 0);
       document.getElementById("tabInboxCount").textContent = totalPending > 0 ? `(${totalPending})` : "";
       renderInboxList();
     } catch (err) { document.getElementById("inboxList").innerHTML = `<p style="color:var(--red);">Could not load inbox: ${esc(err.message)}</p>`; }
   }
-
   function renderInboxList() {
     const el = document.getElementById("inboxList");
     document.getElementById("inboxHeading").textContent = isSecyOrDev() ? "Approval Inbox (Access Requests & Program Submissions)" : "My Submitted Programs";
@@ -1685,76 +1647,44 @@
     }).join("");
     el.innerHTML = html;
   }
-
-  async function approveAccessRequest(uid, newRole) {
-    if (!isDev()) return;
-    try { await updateDoc(doc(db, "users", uid), { role: newRole }); showToast("Approved as " + newRole.toUpperCase() + "!"); await loadApprovals(); await loadAllUsers(); }
-    catch (err) { showToast("Error: " + err.message); }
-  }
-
+  async function approveAccessRequest(uid, newRole) { if (!isDev()) return; try { await updateDoc(doc(db, "users", uid), { role: newRole }); showToast("Approved as " + newRole.toUpperCase() + "!"); await loadApprovals(); await loadAllUsers(); } catch (err) { showToast("Error: " + err.message); } }
   async function decideApproval(reqId, decision) {
-    if (!isSecyOrDev()) return;
-    const req = approvalsList.find(a => a.id === reqId); if (!req) return;
+    if (!isSecyOrDev()) return; const req = approvalsList.find(a => a.id === reqId); if (!req) return;
     const reason = decision === "denied" ? (prompt("Optional reason for denying:") || "") : "";
-    try {
-      if (decision === "approved") { await publishProgramToYear(req.date, req.slots); renderCalendar(); applyHeaderTheme(); }
-      await updateDoc(doc(db, "pending_approvals", reqId), { status: decision, reason });
-      await loadApprovals(); showToast(decision === "approved" ? "Approved & Published!" : "Submission Denied");
-    } catch (err) { showToast("Error: " + err.message); }
+    try { if (decision === "approved") { await publishProgramToYear(req.date, req.slots); renderCalendar(); applyHeaderTheme(); } await updateDoc(doc(db, "pending_approvals", reqId), { status: decision, reason }); await loadApprovals(); showToast(decision === "approved" ? "Approved & Published!" : "Submission Denied"); } catch (err) { showToast("Error: " + err.message); }
   }
-
   async function loadAllUsers() {
-    if (!isDev()) return;
-    const el = document.getElementById("usersList");
+    if (!isDev()) return; const el = document.getElementById("usersList");
     try {
-      const snap = await getDocs(collection(db, "users")), users = [];
-      snap.forEach(s => users.push(Object.assign({ uid: s.id }, s.data())));
+      const snap = await getDocs(collection(db, "users")), users = []; snap.forEach(s => users.push(Object.assign({ uid: s.id }, s.data())));
       users.sort((a, b) => (a.role === "pending" ? -1 : 1));
       el.innerHTML = users.map(u => `<div class="user-row ${u.role === "pending" ? "pending-user" : ""}"><div><strong>${esc(u.name || "Unnamed")}</strong><div style="font-size:12px;color:var(--muted);">${esc(u.username || u.email || "")}</div></div><select style="width:auto;" onchange="changeUserRole('${u.uid}', this.value)" ${u.uid === currentUser.uid ? "disabled" : ""}><option value="pending" ${u.role==="pending"?"selected":""}>Pending (Locked)</option><option value="admin" ${u.role==="admin"?"selected":""}>Admin (Drafts Only)</option><option value="secretary" ${u.role==="secretary"?"selected":""}>Program Secretary</option><option value="developer" ${u.role==="developer"?"selected":""}>Developer</option></select></div>`).join("");
     } catch (err) { el.innerHTML = `<p style="color:var(--red);">Error: ${esc(err.message)}</p>`; }
   }
-
-  async function changeUserRole(uid, newRole) {
-    if (!isDev()) return;
-    try { await updateDoc(doc(db, "users", uid), { role: newRole }); showToast("Updated rank to " + newRole.toUpperCase()); await loadAllUsers(); await loadApprovals(); }
-    catch (err) { showToast("Error: " + err.message); }
-  }
+  async function changeUserRole(uid, newRole) { if (!isDev()) return; try { await updateDoc(doc(db, "users", uid), { role: newRole }); showToast("Updated rank to " + newRole.toUpperCase()); await loadAllUsers(); await loadApprovals(); } catch (err) { showToast("Error: " + err.message); } }
 
   /* ---------- ADD / DELETE / SKIP DATES ---------- */
-  function openAddDateModal() {
-    document.getElementById("addDateError").textContent = "";
-    document.getElementById("addDateInput").value = document.getElementById("entryDatePicker").value || "";
-    document.getElementById("addDateProg").value = ""; document.getElementById("addDateDetail").value = "";
-    document.getElementById("addDateModal").classList.add("open");
-  }
+  function openAddDateModal() { document.getElementById("addDateError").textContent = ""; document.getElementById("addDateInput").value = document.getElementById("entryDatePicker").value || ""; document.getElementById("addDateProg").value = ""; document.getElementById("addDateDetail").value = ""; document.getElementById("addDateModal").classList.add("open"); }
   async function submitAddDate() {
-    const dateISO = document.getElementById("addDateInput").value;
-    if (!dateISO) { document.getElementById("addDateError").textContent = "Choose a date."; return; }
+    const dateISO = document.getElementById("addDateInput").value; if (!dateISO) { document.getElementById("addDateError").textContent = "Choose a date."; return; }
     const yData = getOrBuildLocalYear(Number(dateISO.slice(0,4)));
     if (yData.programList.some(p => p.date === dateISO)) { document.getElementById("addDateError").textContent = "That date already exists."; return; }
     const p = dateISO.split("-").map(Number);
     yData.programList.push({ date: dateISO, dayName: DAY_NAMES[new Date(p[0], p[1]-1, p[2]).getDay()], program: document.getElementById("addDateProg").value.trim(), programHming: document.getElementById("addDateDetail").value.trim() });
-    try { await saveYearDoc(yData); closeModal("addDateModal"); renderCalendar(); document.getElementById("entryDatePicker").value = dateISO; onDateChange(); showToast("Added " + formatShortDate(dateISO)); }
-    catch (err) { document.getElementById("addDateError").textContent = err.message; }
+    try { await saveYearDoc(yData); closeModal("addDateModal"); renderCalendar(); document.getElementById("entryDatePicker").value = dateISO; onDateChange(); showToast("Added " + formatShortDate(dateISO)); } catch (err) { document.getElementById("addDateError").textContent = err.message; }
   }
-  function openDeleteModal(dateISO) {
-    if (!dateISO) return;
-    pendingDeleteDate = dateISO; document.getElementById("delDateTitle").textContent = formatNiceDate(dateISO);
-    document.getElementById("delCancelReason").value = ""; document.getElementById("deleteModal").classList.add("open");
-  }
+  function openDeleteModal(dateISO) { if (!dateISO) return; pendingDeleteDate = dateISO; document.getElementById("delDateTitle").textContent = formatNiceDate(dateISO); document.getElementById("delCancelReason").value = ""; document.getElementById("deleteModal").classList.add("open"); }
   async function confirmDeleteDate(mode) {
     const dateISO = pendingDeleteDate, yData = getOrBuildLocalYear(Number(dateISO.slice(0,4))), reason = document.getElementById("delCancelReason").value.trim();
     if (mode === "delete_row") { yData.programList = yData.programList.filter(p => p.date !== dateISO); yData.records = (yData.records || []).filter(r => r.date !== dateISO); }
     else if (mode === "cancel") { const row = yData.programList.find(p => p.date === dateISO); if (row) { row.program = "CANCELLED"; row.programHming = reason || "Program Cancelled"; } yData.records = (yData.records || []).filter(r => r.date !== dateISO); }
     else { const row = yData.programList.find(p => p.date === dateISO); if (row) { row.program = ""; row.programHming = ""; } yData.records = (yData.records || []).filter(r => r.date !== dateISO); }
-    try { await saveYearDoc(yData); closeModal("deleteModal"); renderCalendar(); if (currentAdminTab === "entry") initNextQueueDate(); showToast("Updated " + formatShortDate(dateISO)); }
-    catch (err) { showToast("Error: " + err.message); }
+    try { await saveYearDoc(yData); closeModal("deleteModal"); renderCalendar(); if (currentAdminTab === "entry") initNextQueueDate(); showToast("Updated " + formatShortDate(dateISO)); } catch (err) { showToast("Error: " + err.message); }
   }
   async function skipCurrentDate() {
     const dateISO = document.getElementById("entryDatePicker").value; if (!dateISO) return;
     const yData = getOrBuildLocalYear(Number(dateISO.slice(0,4)));
-    if (!yData.skippedDates) yData.skippedDates = [];
-    if (!yData.skippedDates.includes(dateISO)) yData.skippedDates.push(dateISO);
+    if (!yData.skippedDates) yData.skippedDates = []; if (!yData.skippedDates.includes(dateISO)) yData.skippedDates.push(dateISO);
     if (isSecyOrDev()) { try { await saveYearDoc(yData); } catch (_) {} }
     initNextQueueDate();
   }
@@ -1763,12 +1693,10 @@
   function getActiveDutyRoles() { return (rosterData.activeRoles && rosterData.activeRoles.length) ? rosterData.activeRoles : DEFAULT_DUTY_ROLES.slice(); }
   function stepDutySidebarMonth(delta) {
     const p = activeDutySidebarMonth.split("-").map(Number), d = new Date(p[0], p[1] - 1 + delta, 1);
-    activeDutySidebarMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    renderDutySidebar(activeDutySidebarMonth);
+    activeDutySidebarMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; renderDutySidebar(activeDutySidebarMonth);
   }
   function renderDutySidebar(mKey) {
-    const p = mKey.split("-").map(Number);
-    document.getElementById("dutySideHeading").textContent = `${MONTHS[p[1]-1]} ${p[0]} Duty`;
+    const p = mKey.split("-").map(Number); document.getElementById("dutySideHeading").textContent = `${MONTHS[p[1]-1]} ${p[0]} Duty`;
     const pool = rosterData.masterPool || { thawhlawmGroups: [], roles: {} };
     const mDuty = (rosterData.months && rosterData.months[mKey]) || { thawhlawmEnabled: true, thawhlawmGroups: [], roles: {} };
     const curGroupSig = ((mDuty.thawhlawmGroups && mDuty.thawhlawmGroups[0]) || []).filter(Boolean).join(" | ");
@@ -1786,19 +1714,14 @@
   async function saveSidebarDuty() {
     if (!isSecyOrDev()) return;
     const tkVal = document.getElementById("sideTkSelect").value, tkMembers = tkVal ? tkVal.split(" | ") : [], roles = {};
-    document.querySelectorAll(".side-role-select").forEach(sel => {
-      const names = sel.value ? sel.value.split(",").map(s => s.trim()).filter(Boolean) : [];
-      roles[sel.dataset.role] = { enabled: names.length > 0, names };
-    });
+    document.querySelectorAll(".side-role-select").forEach(sel => { const names = sel.value ? sel.value.split(",").map(s => s.trim()).filter(Boolean) : []; roles[sel.dataset.role] = { enabled: names.length > 0, names }; });
     if (!rosterData.months) rosterData.months = {};
     rosterData.months[activeDutySidebarMonth] = { thawhlawmEnabled: tkMembers.length > 0, thawhlawmGroups: tkMembers.length ? [tkMembers] : [], roles };
-    try { await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData)); renderCalendar(); showToast("Monthly Duty Saved!"); }
-    catch (err) { showToast("Error: " + err.message); }
+    try { await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData)); renderCalendar(); showToast("Monthly Duty Saved!"); } catch (err) { showToast("Error: " + err.message); }
   }
   function renderRosterEditor() {
     const store = rosterData.masterPool || { thawhlawmEnabled: true, thawhlawmGroups: [["","","",""]], roles: {} }, ed = document.getElementById("rosterEditor");
-    ed.innerHTML = "";
-    const groupsArr = (store.thawhlawmGroups && store.thawhlawmGroups.length) ? store.thawhlawmGroups : [["","","",""]];
+    ed.innerHTML = ""; const groupsArr = (store.thawhlawmGroups && store.thawhlawmGroups.length) ? store.thawhlawmGroups : [["","","",""]];
     const tDiv = document.createElement("div"); tDiv.className = "roster-role";
     tDiv.innerHTML = `<label><input type="checkbox" id="tkCheck" ${store.thawhlawmEnabled!==false?"checked":""} /> Thawhlawm Khawn Tur Te</label><div class="roster-sub"><div id="tkGroupsWrap">${groupsArr.map((g, gi) => `<div class="tk-group-box"><div class="tk-group-head"><span>Group ${gi+1}</span><button type="button" class="wb-clear-btn" onclick="this.closest('.tk-group-box').remove()">× Remove</button></div><div class="form-grid">${[0,1,2,3].map(ni => `<input type="text" class="tk-name" value="${esc((g&&g[ni])||'')}" placeholder="Member ${ni+1}" />`).join("")}</div></div>`).join("")}</div><button type="button" class="btn" style="margin-top:8px;align-self:flex-start;" onclick="addTKGroup()">+ Add New Group</button></div>`;
     ed.appendChild(tDiv);
@@ -1810,26 +1733,15 @@
       ed.appendChild(rDiv);
     });
   }
-  function addTKGroup() {
-    const wrap = document.getElementById("tkGroupsWrap"), div = document.createElement("div"); div.className = "tk-group-box";
-    div.innerHTML = `<div class="tk-group-head"><span>Group ${wrap.children.length+1}</span><button type="button" class="wb-clear-btn" onclick="this.closest('.tk-group-box').remove()">× Remove</button></div><div class="form-grid">${[0,1,2,3].map(ni => `<input type="text" class="tk-name" placeholder="Member ${ni+1}" />`).join("")}</div>`;
-    wrap.appendChild(div);
-  }
-  function addRoleName(btn) {
-    const list = btn.closest(".roster-sub").querySelector(".role-names-list"), row = document.createElement("div"); row.className = "name-row";
-    row.innerHTML = `<input type="text" class="role-name-input" placeholder="Name" /><button type="button" class="wb-clear-btn" onclick="this.closest('.name-row').remove()">×</button>`;
-    list.appendChild(row);
-  }
+  function addTKGroup() { const wrap = document.getElementById("tkGroupsWrap"), div = document.createElement("div"); div.className = "tk-group-box"; div.innerHTML = `<div class="tk-group-head"><span>Group ${wrap.children.length+1}</span><button type="button" class="wb-clear-btn" onclick="this.closest('.tk-group-box').remove()">× Remove</button></div><div class="form-grid">${[0,1,2,3].map(ni => `<input type="text" class="tk-name" placeholder="Member ${ni+1}" />`).join("")}</div>`; wrap.appendChild(div); }
+  function addRoleName(btn) { const list = btn.closest(".roster-sub").querySelector(".role-names-list"), row = document.createElement("div"); row.className = "name-row"; row.innerHTML = `<input type="text" class="role-name-input" placeholder="Name" /><button type="button" class="wb-clear-btn" onclick="this.closest('.name-row').remove()">×</button>`; list.appendChild(row); }
   async function saveRoster() {
     if (!isSecyOrDev()) return;
     const groups = Array.from(document.querySelectorAll("#tkGroupsWrap .tk-group-box")).map(box => Array.from(box.querySelectorAll(".tk-name")).map(i => formatMizoName(i.value)));
     const roles = {};
-    document.querySelectorAll("#rosterEditor .role-check").forEach(chk => {
-      roles[chk.dataset.role] = { enabled: chk.checked, names: Array.from(chk.closest(".roster-role").querySelectorAll(".role-name-input")).map(i => formatMizoName(i.value)).filter(Boolean) };
-    });
+    document.querySelectorAll("#rosterEditor .role-check").forEach(chk => { roles[chk.dataset.role] = { enabled: chk.checked, names: Array.from(chk.closest(".roster-role").querySelectorAll(".role-name-input")).map(i => formatMizoName(i.value)).filter(Boolean) }; });
     rosterData.masterPool = { thawhlawmEnabled: document.getElementById("tkCheck").checked, thawhlawmGroups: groups, roles };
-    try { await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData)); renderRosterEditor(); showToast("Master Roster saved!"); }
-    catch (err) { showToast("Error: " + err.message); }
+    try { await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData)); renderRosterEditor(); showToast("Master Roster saved!"); } catch (err) { showToast("Error: " + err.message); }
   }
   async function addRosterRole() { const inp = document.getElementById("newRoleInput"), name = inp.value.trim(); if (!name) return; rosterData.activeRoles = getActiveDutyRoles().concat([name]); inp.value = ""; await saveRoster(); }
   async function removeRosterRole(role) { rosterData.activeRoles = getActiveDutyRoles().filter(r => r !== role); await saveRoster(); }
@@ -1837,32 +1749,87 @@
 
   function renderDirectoryEditors() {
     const dir = rosterData.memberDirectory || [];
-    const buildRow = (m, g) => `<div class="dir-row" data-group="${g}"><input type="text" class="dir-name" value="${esc(m.name||'')}" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-post" value="${esc(m.designation||'')}" placeholder="${g==='committee'?'Leader / BCM / Kohhran Aiawh':'Roles (e.g. Tantu, Bible Chhiar)'}" /><input type="text" class="dir-bial" value="${esc(m.bial||'')}" placeholder="Bial (Optional)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">× Remove</button></div>`;
-    document.getElementById("committeeDirectoryList").innerHTML = dir.filter(m => (m.group||"committee")==="committee").map(m => buildRow(m,"committee")).join("");
-    document.getElementById("memberRosterList").innerHTML = dir.filter(m => m.group==="member").map(m => buildRow(m,"member")).join("");
+    const buildCommitteeRow = (m) => `<div class="dir-row committee-row" data-group="committee"><input type="text" class="dir-name" value="${esc(m.name||'')}" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-post" value="${esc(m.designation||'')}" placeholder="Post (Leader / Br. Comt. Member)" /><input type="text" class="dir-roles" value="${esc(m.roles||'')}" placeholder="Extra Role (Optional)" /><input type="text" class="dir-bial" value="${esc(m.bial||'')}" placeholder="Bial (Opt.)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">×</button></div>`;
+    const buildMemberRow = (m) => `<div class="dir-row" data-group="member"><input type="text" class="dir-name" value="${esc(m.name||'')}" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-roles" value="${esc(m.roles || m.designation || '')}" placeholder="Role (e.g. Tantu, Bible Chhiar)" /><input type="text" class="dir-bial" value="${esc(m.bial||'')}" placeholder="Bial (Opt.)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">×</button></div>`;
+    document.getElementById("committeeDirectoryList").innerHTML = dir.filter(m => (m.group||"committee")==="committee").map(buildCommitteeRow).join("");
+    document.getElementById("memberRosterList").innerHTML = dir.filter(m => m.group==="member").map(buildMemberRow).join("");
   }
   function addDirectoryRow(group) {
     const t = document.getElementById(group === "committee" ? "committeeDirectoryList" : "memberRosterList"), div = document.createElement("div");
-    div.innerHTML = `<div class="dir-row" data-group="${group}"><input type="text" class="dir-name" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-post" placeholder="${group==='committee'?'Leader / BCM / Kohhran Aiawh':'Roles (e.g. Tantu, Bible Chhiar)'}" /><input type="text" class="dir-bial" placeholder="Bial (Optional)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">× Remove</button></div>`;
+    div.innerHTML = group === "committee"
+      ? `<div class="dir-row committee-row" data-group="committee"><input type="text" class="dir-name" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-post" placeholder="Post (Leader / Br. Comt. Member)" /><input type="text" class="dir-roles" placeholder="Extra Role (Optional)" /><input type="text" class="dir-bial" placeholder="Bial (Opt.)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">×</button></div>`
+      : `<div class="dir-row" data-group="member"><input type="text" class="dir-name" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-roles" placeholder="Role (e.g. Tantu, Bible Chhiar)" /><input type="text" class="dir-bial" placeholder="Bial (Opt.)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">×</button></div>`;
     t.appendChild(div.firstElementChild);
   }
   async function saveDirectoryAndRoster() {
     if (!isSecyOrDev()) return;
-    rosterData.memberDirectory = Array.from(document.querySelectorAll(".dir-row")).map(row => ({
-      group: row.dataset.group,
-      name: formatMizoName(row.querySelector(".dir-name").value),
-      designation: row.querySelector(".dir-post").value.trim(),
-      bial: row.querySelector(".dir-bial").value.trim()
-    })).filter(m => m.name);
-    try { await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData)); renderDirectoryEditors(); showToast("Directory saved & formatted!"); }
-    catch (err) { showToast("Error: " + err.message); }
+    rosterData.memberDirectory = Array.from(document.querySelectorAll(".dir-row")).map(row => {
+      const g = row.dataset.group;
+      return {
+        group: g,
+        name: formatMizoName(row.querySelector(".dir-name").value),
+        designation: g === "committee" ? (row.querySelector(".dir-post").value.trim()) : "",
+        roles: row.querySelector(".dir-roles").value.trim(),
+        bial: row.querySelector(".dir-bial").value.trim()
+      };
+    }).filter(m => m.name);
+    try { await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData)); renderDirectoryEditors(); showToast("Directory saved & formatted!"); } catch (err) { showToast("Error: " + err.message); }
+  }
+
+  /* ---------- APP SETTINGS ---------- */
+  function applyAppAppearance() {
+    const theme = localStorage.getItem("ktp_ui_theme") || "light";
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.body.classList.toggle("dark-mode", theme === "dark" || (theme === "auto" && prefersDark));
+    document.body.classList.toggle("large-text", (localStorage.getItem("ktp_text_size") || "normal") === "large");
+  }
+  function openSettingsModal() {
+    closeModal("loginModal");
+    const dd = document.getElementById("profileDropdown"); if (dd) dd.classList.remove("open");
+    syncSettingsUI(); document.getElementById("settingsModal").classList.add("open");
+  }
+  function syncSettingsUI() {
+    const themeSel = document.getElementById("settingThemeSelect"); if (themeSel) themeSel.value = localStorage.getItem("ktp_ui_theme") || "light";
+    const textSel = document.getElementById("settingTextSize"); if (textSel) textSel.value = localStorage.getItem("ktp_text_size") || "normal";
+    const chk = document.getElementById("settingNotifToggle"), statusEl = document.getElementById("settingNotifStatus");
+    if (!chk || !statusEl) return;
+    if (!("Notification" in window)) { chk.checked = false; chk.disabled = true; statusEl.textContent = "Not supported here (on iPhone, Add to Home Screen first)."; return; }
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      if (!OneSignal.Notifications.isPushSupported()) { chk.checked = false; chk.disabled = true; statusEl.textContent = "Not supported here (on iPhone, install to Home Screen first)."; return; }
+      chk.disabled = false;
+      const perm = Notification.permission, optedIn = OneSignal.User.PushSubscription.optedIn;
+      if (perm === "denied") { chk.checked = false; statusEl.textContent = "Blocked in browser settings — allow it in Site Settings."; }
+      else if (perm === "granted" && optedIn) { chk.checked = true; statusEl.textContent = "On — Receiving KTP program reminders."; }
+      else { chk.checked = false; statusEl.textContent = "Off — Turn on to receive KTP program reminders."; }
+    });
+  }
+  function toggleNotificationSetting(wantOn) {
+    const statusEl = document.getElementById("settingNotifStatus"), chk = document.getElementById("settingNotifToggle");
+    statusEl.textContent = "Updating...";
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        if (wantOn) {
+          localStorage.removeItem("ktp_notif_dismissed");
+          if (Notification.permission !== "granted") await OneSignal.Notifications.requestPermission();
+          if (Notification.permission === "granted") { await OneSignal.User.PushSubscription.optIn(); chk.checked = true; statusEl.textContent = "On — Receiving KTP program reminders."; showToast("Notifications enabled!"); }
+          else { chk.checked = false; statusEl.textContent = "Permission not granted — check browser Site Settings."; }
+        } else {
+          await OneSignal.User.PushSubscription.optOut(); chk.checked = false; statusEl.textContent = "Off — Notifications paused."; showToast("Notifications turned off.");
+        }
+      } catch (err) { chk.checked = !wantOn; statusEl.textContent = "Error: " + err.message; }
+    });
+  }
+  function onAppThemeChange(val) { localStorage.setItem("ktp_ui_theme", val); applyAppAppearance(); showToast("Theme: " + val.toUpperCase()); }
+  function onTextSizeChange(val) { localStorage.setItem("ktp_text_size", val); applyAppAppearance(); showToast("Text size: " + val.toUpperCase()); }
+  async function clearAppCacheAndReload() {
+    try { if ("caches" in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } showToast("Cache cleared! Reloading..."); setTimeout(() => window.location.reload(), 500); }
+    catch (_) { window.location.reload(); }
   }
 
   /* ---------- PDF, WHATSAPP, HELPERS ---------- */
-  function openPdfModal() {
-    document.getElementById("pdfMonthSelect").innerHTML = MONTHS.map((m, i) => `<option value="${viewYear}-${String(i+1).padStart(2,"0")}">${m} ${viewYear}</option>`).join("") + `<option value="all">Full Year (${viewYear})</option>`;
-    document.getElementById("pdfModal").classList.add("open");
-  }
+  function openPdfModal() { document.getElementById("pdfMonthSelect").innerHTML = MONTHS.map((m, i) => `<option value="${viewYear}-${String(i+1).padStart(2,"0")}">${m} ${viewYear}</option>`).join("") + `<option value="all">Full Year (${viewYear})</option>`; document.getElementById("pdfModal").classList.add("open"); }
   function generateAndPrintPDF() {
     const yData = getOrBuildLocalYear(viewYear), val = document.getElementById("pdfMonthSelect").value;
     const keys = val === "all" ? MONTHS.map((_, i) => `${viewYear}-${String(i+1).padStart(2,"0")}`) : [val];
@@ -1879,23 +1846,18 @@
     document.getElementById("printArea").innerHTML = html; closeModal("pdfModal"); setTimeout(() => window.print(), 150);
   }
   function copyForWhatsApp(dateISO) {
-    const recs = (getOrBuildLocalYear(Number(dateISO.slice(0,4))).records || []).filter(r => r.date === dateISO);
-    if (!recs.length) return;
+    const recs = (getOrBuildLocalYear(Number(dateISO.slice(0,4))).records || []).filter(r => r.date === dateISO); if (!recs.length) return;
     let text = `*KTP LAWIPU VENG BRANCH*\n📅 ${formatNiceDate(dateISO)}\n`;
     recs.forEach((r, i) => {
       if (recs.length > 1) text += `\n*Program ${i+1}*\n`;
-      if (r.aHun) text += `⏰ A Hun: ${r.aHun}\n`;
-      if (r.aHmun) text += `📍 A Hmun: ${r.aHmun}\n`;
+      if (r.aHun) text += `⏰ A Hun: ${r.aHun}\n`; if (r.aHmun) text += `📍 A Hmun: ${r.aHmun}\n`;
       if (r.programHming || r.program) text += `✨ ${r.programHming || r.program}\n`;
       (r.orderedFields || []).forEach(f => { text += `• ${f.label}: ${f.value}\n`; });
     });
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast("Copied for WhatsApp!")).catch(() => fallbackCopyText(text));
     else fallbackCopyText(text);
   }
-  function fallbackCopyText(text) {
-    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); showToast("Copied for WhatsApp!"); } catch (_) {} ta.remove();
-  }
+  function fallbackCopyText(text) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); showToast("Copied for WhatsApp!"); } catch (_) {} ta.remove(); }
   function buildDutySummaryHtml(mDuty) {
     if (!mDuty) return ""; let out = "";
     if (mDuty.thawhlawmEnabled && (mDuty.thawhlawmGroups || []).length) {
@@ -1912,14 +1874,10 @@
     const p = String(prog||"").trim(); if (/^cancelled$/i.test(p)) return "pcolor-cancelled";
     const c = (p + " " + String(hming||"")).toLowerCase();
     if (/evangelical|beihrual|crusade/.test(c)) return "pcolor-evangelical";
-    if (/thuhril/.test(c)) return "pcolor-thuhril";
-    if (/fellowship/.test(c)) return "pcolor-fellowship";
-    if (/sport/.test(c)) return "pcolor-sports";
-    if (/bible\s*study/.test(c)) return "pcolor-bible";
-    if (/rilru\s*sawi/.test(c)) return "pcolor-rilru";
-    if (/thupuan/.test(c)) return "pcolor-thupuan";
-    if (/zaipawl/.test(c)) return "pcolor-zaipawl";
-    if (/special|ktp\s*day|conference/.test(c)) return "pcolor-special";
+    if (/thuhril/.test(c)) return "pcolor-thuhril"; if (/fellowship/.test(c)) return "pcolor-fellowship";
+    if (/sport/.test(c)) return "pcolor-sports"; if (/bible\s*study/.test(c)) return "pcolor-bible";
+    if (/rilru\s*sawi/.test(c)) return "pcolor-rilru"; if (/thupuan/.test(c)) return "pcolor-thupuan";
+    if (/zaipawl/.test(c)) return "pcolor-zaipawl"; if (/special|ktp\s*day|conference/.test(c)) return "pcolor-special";
     return "";
   }
   function getMonthStatus(year, mIdx, monthProgs) {
@@ -1966,9 +1924,11 @@
     addTKGroup, addRoleName, saveRoster, addRosterRole, removeRosterRole, restoreDefaultRoles,
     addDirectoryRow, saveDirectoryAndRoster, loadApprovals, approveAccessRequest, decideApproval,
     loadAllUsers, changeUserRole, setAuthMode, submitAuth, togglePasswordVisibility, closeModal,
-    openAcDropdown, pickAcItem
+    openAcDropdown, pickAcItem, openSettingsModal, toggleNotificationSetting, onAppThemeChange,
+    onTextSizeChange, clearAppCacheAndReload
   });
 
+  applyAppAppearance();
   applyHeaderTheme();
   loadAllYearsAndRoster();
 </script>
