@@ -1,4 +1,4 @@
-const CACHE_NAME = "ktp-calendar-shell-v3";
+const CACHE_NAME = "ktp-calendar-shell-v5";
 const SHELL_FILES = [
   "./",
   "./index.html",
@@ -7,10 +7,18 @@ const SHELL_FILES = [
   "./icon-192.png",
   "./icon-512.png"
 ];
+const OPTIONAL_FILES = [
+  "./logo.png",
+  "./splash.mp4"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_FILES))
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(SHELL_FILES).then(() =>
+        Promise.all(OPTIONAL_FILES.map((f) => cache.add(f).catch(() => {})))
+      )
+    )
   );
   self.skipWaiting();
 });
