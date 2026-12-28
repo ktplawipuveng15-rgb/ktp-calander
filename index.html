@@ -614,7 +614,7 @@
     <!-- FULL CALENDAR VIEW -->
     <section id="viewCalendar" class="view-section show">
       <div class="cal-controls">
-        <span class="year-badge-pill" id="activeYearPill">2026</span>
+        <span class="year-badge-pill" id="activeYearPill">2027</span>
         <button type="button" class="pill-btn" onclick="refreshAllData()">↻ Refresh</button>
         <button type="button" class="pill-btn pill-install" id="installBtn" style="display:none;" onclick="handleInstallClick()">📲 Install App</button>
         <button type="button" class="pill-btn" onclick="openPdfModal()">⬇ Download PDF</button>
@@ -1058,7 +1058,8 @@
   const DEFAULT_VENUES = ["Biak In", "Kohhran Hall"];
   const BASE_ENTRY_FIELDS = ["Chairman", "Tantu", "Thuhriltu", "Thupui", "Bible Chhiar", "Tawngtai Rual", "Zaipawl", "Special Item"];
 
-  const CURRENT_YEAR = new Date().getFullYear();
+   const START_YEAR = 2027;
+  const CURRENT_YEAR = Math.max(new Date().getFullYear(), START_YEAR);
   let viewYear = CURRENT_YEAR;
   let showNextYearInQueue = false;
   let yearsCache = {}; // { 2026: { year, programList, records, skippedDates }, ... }
@@ -1079,7 +1080,8 @@
   let pendingPayload = null;
   let pendingDeleteDate = "";
   let lastSlotCount = 1;
-  let activeDutySidebarMonth = `${CURRENT_YEAR}-${String(new Date().getMonth()+1).padStart(2,"0")}`;
+   const initialMonth = new Date().getFullYear() < START_YEAR ? 1 : (new Date().getMonth() + 1);
+  let activeDutySidebarMonth = `${CURRENT_YEAR}-${String(initialMonth).padStart(2, "0")}`;
   let deferredInstallPrompt = null;
   let landscapePCEnabled = false;
   let landscapeDismissed = false;
@@ -1174,7 +1176,7 @@
 
   async function runRollingArchiveCleanup() {
     if (!isSecyOrDev()) return;
-    const minKeepYear = CURRENT_YEAR - 1;
+    const minKeepYear = Math.max(CURRENT_YEAR - 1, START_YEAR);
     for (const yKey of Object.keys(yearsCache)) {
       const y = Number(yKey);
       if (y < minKeepYear) {
@@ -1628,7 +1630,7 @@
     if (viewYear !== CURRENT_YEAR) {
       html += `<button type="button" class="btn btn-primary" onclick="switchViewYear(${CURRENT_YEAR})">Back to ${CURRENT_YEAR} Calendar</button>`;
     }
-    if (viewYear === CURRENT_YEAR && yearsCache[prevYear] && (yearsCache[prevYear].records || []).length > 0) {
+    if (viewYear === CURRENT_YEAR && prevYear >= START_YEAR && yearsCache[prevYear] && (yearsCache[prevYear].records || []).length > 0) {
       html += `<button type="button" class="btn" onclick="switchViewYear(${prevYear})">← View ${prevYear} Archive</button>`;
     }
     if (viewYear === CURRENT_YEAR && yearsCache[nextYear] && (yearsCache[nextYear].records || []).length > 0) {
