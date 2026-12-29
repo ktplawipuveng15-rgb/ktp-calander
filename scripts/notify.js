@@ -70,7 +70,7 @@ async function runCustomNoti() {
     if (n.audience === "members") {
       payload.filters = [{ field: "tag", key: "role", relation: "!=", value: "guest" }];
     } else {
-      payload.included_segments = ["Subscribed Users"];
+      payload.included_segments = ["Total Users"];
     }
     await sendOneSignal(payload);
     await docSnap.ref.update({ status: "sent", sentAt: new Date().toISOString() });
@@ -139,7 +139,7 @@ async function sendProgramReminders(targetDate) {
   await sendOneSignal({
     headings: { en: `📅 KTP Inkhawm — Ni ${targetDate.day} ${targetDate.monthName}` },
     contents: { en: summaryLines.slice(0, 350) },
-    included_segments: ["Subscribed Users"]
+    included_segments: ["Total Users"]
   });
 
   // B. Personal Role Reminders (Matched signed-in Members only)
