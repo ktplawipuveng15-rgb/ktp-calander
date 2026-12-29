@@ -1,1 +1,38 @@
+name: KTP Push Notifications
 
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+    - cron: "30 2 * * *"
+    - cron: "30 11 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Mode to run (custom, morning, evening)"
+        required: true
+        default: "custom"
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install firebase-admin
+      - name: Run Notification Script
+        env:
+          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            node scripts/notify.js "${{ github.event.inputs.mode }}"
+          elif [ "${{ github.event.schedule }}" = "30 2 * * *" ]; then
+            node scripts/notify.js morning
+          elif [ "${{ github.event.schedule }}" = "30 11 * * *" ]; then
+            node scripts/notify.js evening
+          else
+            node scripts/notify.js custom
+          fi
