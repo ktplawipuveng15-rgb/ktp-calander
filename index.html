@@ -154,7 +154,7 @@
     .prog-row.pcolor-evangelical .slot-box { background: #fffbeb; border-color: #fde047; }
     .prog-row.pcolor-evangelical .field-line strong { color: #854d0e; }
 
-    .prog-tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.3px; text-transform: uppercase; color: #fff; }
+    .prog-tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.3px; text-transform: uppercase; color: #fff; display: inline-block; }
     .prog-tag.pcolor-thuhril { background: #16a34a; }
     .prog-tag.pcolor-fellowship { background: #ca8a04; }
     .prog-tag.pcolor-sports { background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6); }
@@ -171,7 +171,6 @@
     .prog-tag-row { margin-bottom: 4px; }
     .prog-name { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.35; }
     .prog-meta-sub { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
-
     .prog-detail { display: none; padding: 0 15px 13px; font-size: 13px; color: #334155; }
     .prog-detail.open { display: block; }
     .slot-box { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; margin-top: 8px; overflow: hidden; }
@@ -997,6 +996,7 @@
   const MONTH_TITLE = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   const MIZO_DAYS = ["Pathianni","Thawhtanni","Thawhlehni","Nilaini","Ningani","Zirtawpni","Inrinni"];
+  const MIZO_DAYS_SHORT = ["Pathianni","Thawhtan","Thawhleh","Nilai","Ninga","Zirtawp","Inrin"];
   const COMMON_PROGRAMS = ["Thuhril Inkhawm","Bible Study","Rilru Sawi","Thupuan Inkhawm","Fellowship","Sports","Evangelical Night","Evangelical Week","Special Program","Zaipawl Hla Zir","KTP Day"];
   const DEFAULT_DUTY_ROLES = ["Keyboardist","Khuangpu","Hla Hriltu","Zai Hruaitu","Cajon","Guitar","Drums","Bass Guitar","Sound Duty"];
   const DEFAULT_VENUES = ["Biak In", "Kohhran Hall"];
@@ -1140,12 +1140,11 @@
     return h;
   }
 
-    function formatMizoDateHeader(iso, aHun) {
+  function formatMizoDateHeader(iso, aHun) {
     if (!iso) return "";
     const p = iso.split("-").map(Number);
     const d = new Date(p[0], p[1] - 1, p[2]);
     const dayIdx = d.getDay();
-    const MIZO_DAYS_SHORT = ["Pathianni","Thawhtan","Thawhleh","Nilai","Ninga","Zirtawp","Inrin"];
     const h = parseHour24(aHun);
     let dayLabel = MIZO_DAYS[dayIdx] || "";
     if (h !== null) {
@@ -1154,7 +1153,6 @@
     }
     return `Ni ${p[2]} ${MONTH_TITLE[p[1] - 1]}, ${p[0]} (${dayLabel})`;
   }
-
 
   /* ---------- LANGUAGE APPLICATION ---------- */
   function applyLanguage() {
@@ -1625,14 +1623,18 @@
     if (defaultOpenIdx === -1) defaultOpenIdx = 0;
 
     MONTHS.forEach((mName, mIdx) => {
-      const mKey = `${viewYear}-${String(mIdx + 1).padStart(2, "0")}`, monthProgs = yData.programList.filter(p => p.date.startsWith(mKey));
+      const mKey = `${viewYear}-${String(mIdx + 1).padStart(2, "0")}`;
+      const monthProgs = yData.programList.filter(p => p.date.startsWith(mKey));
       const card = document.createElement("div");
       card.className = `month-card status-${statuses[mIdx]}${mIdx !== defaultOpenIdx ? " collapsed" : ""}`;
       card.dataset.month = mKey;
       card.innerHTML = `<button type="button" class="month-head" onclick="this.parentElement.classList.toggle('collapsed')"><div class="month-head-left"><span class="month-chevron">▾</span><div class="month-title">${mIdx+1}. ${mName} ${viewYear}</div></div><div class="month-head-right"><span class="day-badge">${monthProgs.length} ${currentLang === "mz" ? "Ni" : "Days"}</span></div></button>`;
 
-      const bodyWrap = document.createElement("div"); bodyWrap.className = "month-body";
-      const dutyBar = document.createElement("div"); dutyBar.className = "duty-bar";
+      const bodyWrap = document.createElement("div");
+      bodyWrap.className = "month-body";
+
+      const dutyBar = document.createElement("div");
+      dutyBar.className = "duty-bar";
       dutyBar.innerHTML = `<button type="button" class="duty-toggle" onclick="this.nextElementSibling.classList.toggle('open')"><span>♫ Thawhlawm Khawn Tur Te &amp; Zai Hruai Tur Te</span><span>▾</span></button><div class="duty-body">${buildDutySummaryHtml(rosterMonths[mKey]) || "<em>Not assigned yet</em>"}</div>`;
       bodyWrap.appendChild(dutyBar);
 
@@ -1642,7 +1644,9 @@
         const isCancelled = /^cancelled$/i.test((p.program || "").trim());
         const colorClass = getProgramColorClass(p.program, p.programHming);
         const title = isCancelled ? (p.programHming || "Program Cancelled") : (p.programHming || p.program || t("prog_not_set"));
-        const row = document.createElement("div"); row.className = "prog-row" + (colorClass ? " " + colorClass : ""); row.dataset.date = p.date;
+        const row = document.createElement("div");
+        row.className = "prog-row" + (colorClass ? " " + colorClass : "");
+        row.dataset.date = p.date;
 
         const mizoDateStr = formatMizoDateHeader(p.date, firstRec.aHun);
         const timeVenueParts = [];
@@ -1650,11 +1654,12 @@
         if (!isCancelled && firstRec.aHmun) timeVenueParts.push(firstRec.aHmun);
         const timeVenueLine = timeVenueParts.join(" | ");
 
-
         let detailsHtml = "";
-        if (isCancelled) detailsHtml = `<div style="color:var(--red);font-weight:600;font-size:12.5px;">${esc(p.programHming || "This program has been cancelled.")}</div>`;
-        else if (!recs.length) detailsHtml = `<div style="color:#64748b;font-size:12.5px;">${esc(t("no_details"))}</div>`;
-        else {
+        if (isCancelled) {
+          detailsHtml = `<div style="color:var(--red);font-weight:600;font-size:12.5px;">${esc(p.programHming || "This program has been cancelled.")}</div>`;
+        } else if (!recs.length) {
+          detailsHtml = `<div style="color:#64748b;font-size:12.5px;">${esc(t("no_details"))}</div>`;
+        } else {
           recs.forEach((r, idx) => {
             let lines = "";
             if (recs.length > 1) {
@@ -1670,21 +1675,27 @@
           });
           detailsHtml += `<button type="button" class="wa-btn" onclick="copyForWhatsApp('${esc(p.date)}')">${esc(t("share_wa"))}</button>`;
         }
+
         if (isAnyAdmin() && viewYear >= CURRENT_YEAR) {
           detailsHtml += `<div class="admin-row-actions"><button type="button" class="btn-sm btn-edit" onclick="editProgramDate('${esc(p.date)}')">${esc(isSecyOrDev() ? t("edit_prog") : t("draft_edit"))}</button>${isSecyOrDev() ? `<button type="button" class="btn-sm btn-del" onclick="openDeleteModal('${esc(p.date)}')">${esc(t("del_cancel"))}</button>` : ""}</div>`;
         }
+
         const tagHtml = isCancelled
           ? `<div class="prog-tag-row"><span class="prog-tag pcolor-cancelled">CANCELLED</span></div>`
           : (p.program ? `<div class="prog-tag-row"><span class="prog-tag ${colorClass || 'pcolor-special'}">${esc(p.program)}</span></div>` : "");
         const hmingHtml = (!isCancelled && p.programHming)
           ? `<div class="prog-name">${esc(keepTitleWithName(p.programHming))}</div>`
           : (isCancelled ? `<div class="prog-name">${esc(title)}</div>` : (!p.program ? `<div class="prog-name">${esc(t("prog_not_set"))}</div>` : ""));
-        row.innerHTML = `<button type="button" class="prog-head" onclick="this.nextElementSibling.classList.toggle('open')"><div><div class="prog-date-top">${esc(mizoDateStr)}</div>${tagHtml}${hmingHtml}${timeVenueLine ? `<div class="prog-meta-sub">${esc(timeVenueLine)}</div>` : ""}</div><span style="color:#64748b;">▾</span></button><div class="prog-detail">${detailsHtml}</div>`;
 
+        row.innerHTML = `<button type="button" class="prog-head" onclick="this.nextElementSibling.classList.toggle('open')"><div><div class="prog-date-top">${esc(mizoDateStr)}</div>${tagHtml}${hmingHtml}${timeVenueLine ? `<div class="prog-meta-sub">${esc(timeVenueLine)}</div>` : ""}</div><span style="color:#64748b;">▾</span></button><div class="prog-detail">${detailsHtml}</div>`;
+        bodyWrap.appendChild(row);
       });
-      card.appendChild(bodyWrap); grid.appendChild(card);
+
+      card.appendChild(bodyWrap);
+      grid.appendChild(card);
     });
-    renderFullCalendarOverview(yData); renderYearNavFooter();
+    renderFullCalendarOverview(yData);
+    renderYearNavFooter();
   }
 
   function renderFullCalendarOverview(yData) {
@@ -1832,7 +1843,7 @@
     pendingPayload.slots.forEach((slot, sIdx) => { if (!slot.orderedFields.length) return; html += slot.orderedFields.map((f, fIdx) => `<div class="arrange-row"><span><strong>${esc(f.label)}:</strong> ${esc(f.value)}</span><span><button type="button" class="btn" style="padding:2px 8px;" onclick="moveField(${sIdx},${fIdx},-1)">↑</button><button type="button" class="btn" style="padding:2px 8px;" onclick="moveField(${sIdx},${fIdx},1)">↓</button></span></div>`).join(""); });
     box.innerHTML = html || "<em style='font-size:12.5px;'>No filled Word Box fields to arrange.</em>";
   }
-  function moveField(sIdx, fIdx, dir) { const arr = pendingPayload.slots[sIdx].orderedFields, t = fIdx + dir; if (t < 0 || t >= arr.length) return; [arr[fIdx], arr[t]] = [arr[t], arr[fIdx]]; renderArrangeList(); }
+  function moveField(sIdx, fIdx, dir) { const arr = pendingPayload.slots[sIdx].orderedFields, tIdx = fIdx + dir; if (tIdx < 0 || tIdx >= arr.length) return; [arr[fIdx], arr[tIdx]] = [arr[tIdx], arr[fIdx]]; renderArrangeList(); }
   async function publishProgramToYear(dateISO, slots) {
     const yData = getOrBuildLocalYear(Number(dateISO.slice(0,4))), first = slots[0] || {};
     const existingRow = yData.programList.find(p => p.date === dateISO);
@@ -2114,9 +2125,9 @@
       const progsHtml = monthProgs.map(p => {
         const recs = (yData.records || []).filter(r => r.date === p.date);
         const first = recs[0] || {};
-        const headerLine = [formatMizoDateHeader(p.date, first.aHun), first.aHun, first.aHmun].filter(Boolean).join(" • ");
+        const headerLine = [formatMizoDateHeader(p.date, first.aHun), first.aHun, first.aHmun].filter(Boolean).join(" | ");
         const body = recs.map(r => `<div class="pdf-grid">${(r.orderedFields||[]).map(f=>`<strong>${esc(f.label)}</strong><span>:</span><span>${esc(f.value)}</span>`).join("")}</div>`).join("");
-        return `<div class="pdf-prog-card"><div class="pdf-prog-title">${esc(p.programHming || p.program || "—")}</div><div class="pdf-prog-date">${esc(headerLine)}</div>${body}</div>`;
+        return `<div class="pdf-prog-card"><div class="pdf-prog-date">${esc(headerLine)}</div><div class="pdf-prog-title">${esc(p.programHming || p.program || "—")}</div>${body}</div>`;
       }).join("");
       html += `<div class="pdf-month-block"><div class="pdf-header"><h1>KTP LAWIPU VENG BRANCH</h1><h2>PROGRAM SHEET — ${mName} ${viewYear}</h2></div>${progsHtml}<div class="pdf-duty-box"><h3>Thawhlawm Khawn Tur Te &amp; Zai Hruai Tur Te</h3>${buildDutySummaryHtml((rosterData.months||{})[mKey]) || "<em>Not assigned yet.</em>"}</div></div>`;
     });
