@@ -52,7 +52,7 @@ async function sendOneSignal(payload) {
     body: JSON.stringify(Object.assign({ app_id: APP_ID }, payload))
   });
   const data = await res.json();
-  if (!res.ok) console.error("OneSignal error:", data);
+  console.log("OneSignal response:", JSON.stringify(data));
   return data;
 }
 
