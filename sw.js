@@ -1,6 +1,6 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = "ktp-calendar-shell-v13";
+const CACHE_NAME = "ktp-calendar-shell-v14";
 const SHELL_FILES = [
   "./",
   "./index.html",
