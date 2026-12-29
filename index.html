@@ -21,11 +21,17 @@
     html, body { touch-action: manipulation; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 32px; }
 
-    #splashScreen { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(circle at center, #c8b272 0%, #8e7640 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.45s ease, visibility 0.45s ease; }
+    /* Splash Screen with 3D Glossy Logo + Auto-Matched Video Background */
+    #splashScreen { position: fixed; inset: 0; z-index: 9999; background: #8e7640; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.45s ease, visibility 0.45s ease, background-color 0.3s ease; }
     #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    #splashVideo { width: 100%; max-width: 720px; height: auto; max-height: 100vh; object-fit: contain; }
-    .splash-skip { position: absolute; top: 18px; right: 18px; background: rgba(10, 29, 61, 0.55); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .splash-status { position: absolute; bottom: 26px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: #fff; background: rgba(16, 42, 84, 0.6); padding: 6px 14px; border-radius: 999px; }
+    .splash-logo-stage { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; perspective: 700px; transition: opacity 0.5s ease, transform 0.5s ease; }
+    .splash-logo-stage.fade-out { opacity: 0; transform: scale(0.92); pointer-events: none; }
+    .splash-logo-3d { width: 150px; height: 150px; object-fit: contain; filter: drop-shadow(0 16px 22px rgba(0,0,0,0.45)) drop-shadow(0 0 18px rgba(255,224,130,0.35)); animation: logoFloat3D 2.4s ease-in-out infinite; }
+    @keyframes logoFloat3D { 0%, 100% { transform: rotateY(-8deg) rotateX(4deg) translateY(0); } 50% { transform: rotateY(8deg) rotateX(-4deg) translateY(-6px); } }
+    #splashVideo { position: relative; z-index: 1; width: 100%; max-width: 720px; height: auto; max-height: 100vh; object-fit: contain; opacity: 0; transition: opacity 0.45s ease; }
+    #splashVideo.playing { opacity: 1; }
+    .splash-skip { position: absolute; top: 18px; right: 18px; z-index: 3; background: rgba(10, 29, 61, 0.55); color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .splash-status { position: absolute; bottom: 26px; z-index: 3; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: #fff; background: rgba(16, 42, 84, 0.6); padding: 6px 14px; border-radius: 999px; }
 
     .topbar { position: relative; background: linear-gradient(90deg, var(--navy-dark) 0%, var(--navy) 100%); color: #fff; border-bottom: 3px solid var(--gold); padding: 14px 18px; overflow: visible; transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease; }
     .topbar.theme-christmas { background: linear-gradient(120deg, #0b2948 0%, #143d66 55%, #164e3f 100%); border-bottom-color: #ef4444; }
@@ -161,12 +167,16 @@
     .prog-tag.pcolor-cancelled { background: #dc2626; }
 
     .prog-head { width: 100%; background: none; border: none; padding: 11px 15px; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
-    .prog-date { font-size: 12px; color: var(--muted); }
-    .prog-name { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .prog-date-top { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .prog-tag-row { margin-bottom: 4px; }
+    .prog-name { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .prog-meta-sub { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+
     .prog-detail { display: none; padding: 0 15px 13px; font-size: 13px; color: #334155; }
     .prog-detail.open { display: block; }
     .slot-box { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; margin-top: 8px; overflow: hidden; }
     .field-line { display: grid; grid-template-columns: 82px 8px 1fr; align-items: start; gap: 2px; margin-bottom: 6px; font-size: clamp(11.5px, 3.2vw, 13px); line-height: 1.4; }
+    .field-line:last-child { margin-bottom: 0; }
     .field-line strong { color: var(--navy); word-break: break-word; }
     .field-val { min-width: 0; overflow-wrap: break-word; word-break: break-word; }
     .wa-btn { margin-top: 8px; background: #16a34a; color: #fff; border: none; padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -237,12 +247,7 @@
 
     /* Vertical Live-Search Suggestion Dropdown */
     .ac-wrap { position: relative; width: 100%; }
-    .ac-list {
-      display: none; position: absolute; left: 0; right: 0; top: calc(100% + 2px);
-      background: #fff; border: 1px solid #93c5fd; border-radius: 8px;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18); max-height: 215px;
-      overflow-y: auto; z-index: 80;
-    }
+    .ac-list { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 2px); background: #fff; border: 1px solid #93c5fd; border-radius: 8px; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18); max-height: 215px; overflow-y: auto; z-index: 80; }
     .ac-list.open { display: block; }
     .ac-item { padding: 9px 11px; cursor: pointer; border-bottom: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 2px; text-align: left; }
     .ac-item:last-child { border-bottom: none; }
@@ -271,6 +276,9 @@
     .duty-side-field { margin-bottom: 10px; }
     .duty-side-field label { display: block; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
     .duty-side-field select, .duty-side-field input { padding: 6px 9px; font-size: 12.5px; }
+    .sound-check-list { display: flex; flex-direction: column; gap: 5px; background: #fff; border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px 10px; max-height: 160px; overflow-y: auto; }
+    .sound-check-item { display: flex !important; align-items: center; gap: 8px; font-size: 12.5px !important; font-weight: 600 !important; color: var(--text) !important; margin-bottom: 0 !important; cursor: pointer; }
+    .sound-check-item input[type="checkbox"] { width: 15px; height: 15px; flex-shrink: 0; }
     .duty-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12.5px; flex-wrap: wrap; }
     .link-btn { background: none; border: none; color: var(--blue-btn); font-weight: 700; cursor: pointer; font-size: 12.5px; }
 
@@ -359,7 +367,7 @@
     body.large-text .field-line, body.large-text .duty-body { font-size: 14.5px; }
     body.large-text .full-cal-item { font-size: 14px; }
 
-    /* Floating + / - Zoom Controls (Bottom-Right, shown only when Allow Zoom is ON) */
+    /* Floating + / - Zoom Controls */
     .zoom-controls { display: none; position: fixed; right: 14px; bottom: 18px; z-index: 95; flex-direction: column; gap: 6px; align-items: center; }
     .zoom-controls.show { display: flex; }
     .zoom-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: #fff; border: 2px solid var(--gold); font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3); }
@@ -371,7 +379,8 @@
     body.dark-mode .admin-nav { background: #1e293b; border-color: #334155; }
     body.dark-mode .nav-btn, body.dark-mode .pill-btn, body.dark-mode .btn, body.dark-mode .settings-gear-btn { background: #1e293b; color: #f1f5f9; border-color: #475569; }
     body.dark-mode .nav-btn.active, body.dark-mode .btn-primary, body.dark-mode .pill-install { background: #2563eb; color: #fff; border-color: #2563eb; }
-    body.dark-mode .month-head, body.dark-mode .legal-head, body.dark-mode .legal-foot, body.dark-mode .date-banner, body.dark-mode .info-meta-box, body.dark-mode .duty-card-inner, body.dark-mode .roster-toolbar, body.dark-mode .dir-row, body.dark-mode .user-row { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+    body.dark-mode .month-head, body.dark-mode .legal-head, body.dark-mode .legal-foot, body.dark-mode .date-banner, body.dark-mode .info-meta-box, body.dark-mode .duty-card-inner, body.dark-mode .roster-toolbar, body.dark-mode .dir-row, body.dark-mode .user-row, body.dark-mode .sound-check-list { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+    body.dark-mode .sound-check-item { color: #f1f5f9 !important; }
     body.dark-mode .month-card.status-progressing .month-head { background: #064e3b; }
     body.dark-mode .month-card.status-progressing .month-title { color: #a7f3d0; }
     body.dark-mode .month-card.status-upcoming-filled .month-head { background: #450a0a; }
@@ -481,6 +490,9 @@
 
   <div id="splashScreen">
     <button type="button" class="splash-skip" onclick="forceHideSplash()">Skip</button>
+    <div class="splash-logo-stage" id="splashLogoStage">
+      <img class="splash-logo-3d" src="logo.png" alt="KTP Logo" onerror="this.src='icon-192.png';" />
+    </div>
     <video id="splashVideo" autoplay muted playsinline preload="auto"><source src="splash.mp4" type="video/mp4" /></video>
     <div class="splash-status" id="splashStatus">Loading KTP Calendar...</div>
   </div>
@@ -521,7 +533,7 @@
             <span class="profile-user-role" id="profileUserRole">Admin</span>
           </div>
           <div class="profile-theme-box" id="profileThemeBox">
-            <label for="themePreviewSelect">Theme Preview</label>
+            <label for="themePreviewSelect" data-i18n="theme_preview">Theme Preview</label>
             <select id="themePreviewSelect" onchange="onThemePreviewChange(this.value)">
               <option value="auto">Auto (By Date / Program)</option>
               <option value="default">Default Navy</option>
@@ -532,19 +544,19 @@
               <option value="evangelical">Evangelical (Gold Glow)</option>
             </select>
           </div>
-          <button type="button" class="btn" style="width:100%;margin-bottom:8px;" onclick="openSettingsModal()">⚙ App Settings</button>
-          <button type="button" class="profile-logout-btn" onclick="logoutAdmin()">Log Out</button>
+          <button type="button" class="btn" style="width:100%;margin-bottom:8px;" onclick="openSettingsModal()" data-i18n="app_settings_btn">⚙ App Settings</button>
+          <button type="button" class="profile-logout-btn" onclick="logoutAdmin()" data-i18n="log_out">Log Out</button>
         </div>
       </div>
     </div>
   </header>
 
   <nav class="admin-nav" id="adminNav">
-    <button type="button" class="nav-btn active" id="tabCalendar" onclick="switchAdminView('calendar')">Full Calendar</button>
-    <button type="button" class="nav-btn" id="tabEntry" onclick="switchAdminView('entry')">Entry</button>
-    <button type="button" class="nav-btn" id="tabRoster" onclick="switchAdminView('roster')">Roster</button>
-    <button type="button" class="nav-btn" id="tabInbox" onclick="switchAdminView('inbox')">Inbox <span id="tabInboxCount"></span></button>
-    <button type="button" class="nav-btn" id="tabUsers" style="display:none;" onclick="switchAdminView('users')">Users</button>
+    <button type="button" class="nav-btn active" id="tabCalendar" onclick="switchAdminView('calendar')" data-i18n="tab_calendar">Full Calendar</button>
+    <button type="button" class="nav-btn" id="tabEntry" onclick="switchAdminView('entry')" data-i18n="tab_entry">Entry</button>
+    <button type="button" class="nav-btn" id="tabRoster" onclick="switchAdminView('roster')" data-i18n="tab_roster">Roster</button>
+    <button type="button" class="nav-btn" id="tabInbox" onclick="switchAdminView('inbox')"><span data-i18n="tab_inbox">Inbox</span> <span id="tabInboxCount"></span></button>
+    <button type="button" class="nav-btn" id="tabUsers" style="display:none;" onclick="switchAdminView('users')" data-i18n="tab_users">Users</button>
   </nav>
 
   <div class="wrap">
@@ -552,9 +564,9 @@
     <section id="viewCalendar" class="view-section show">
       <div class="cal-controls">
         <span class="year-badge-pill" id="activeYearPill">2027</span>
-        <button type="button" class="pill-btn" onclick="refreshAllData()">↻ Refresh</button>
-        <button type="button" class="pill-btn pill-install" id="installBtn" style="display:none;" onclick="handleInstallClick()">📲 Install App</button>
-        <button type="button" class="pill-btn" onclick="openPdfModal()">⬇ Download PDF</button>
+        <button type="button" class="pill-btn" onclick="refreshAllData()" data-i18n="btn_refresh">↻ Refresh</button>
+        <button type="button" class="pill-btn pill-install" id="installBtn" style="display:none;" onclick="handleInstallClick()" data-i18n="btn_install">📲 Install App</button>
+        <button type="button" class="pill-btn" onclick="openPdfModal()" data-i18n="btn_pdf">⬇ Download PDF</button>
       </div>
       <div class="landscape-banner" id="landscapeBanner">
         <span id="landscapeBannerText">Landscape mode detected — switch to PC View?</span>
@@ -565,7 +577,7 @@
         <p style="grid-column:1/-1;text-align:center;padding:40px;color:#64748b;">Loading KTP Program Calendar...</p>
       </div>
       <div class="full-cal-card" id="fullCalOverview" style="display:none;">
-        <div class="month-head" style="cursor:default;"><div class="month-title" id="fullCalTitle">2027 FULL PROGRAM CALENDAR</div><span class="day-badge">Overview</span></div>
+        <div class="month-head" style="cursor:default;"><div class="month-title" id="fullCalTitle">2027 FULL PROGRAM CALENDAR</div><span class="day-badge" data-i18n="overview">Overview</span></div>
         <div class="full-cal-grid" id="fullCalGrid"></div>
       </div>
       <div class="year-nav-footer" id="yearNavFooter"></div>
@@ -580,7 +592,7 @@
         <div class="queue-top">
           <div class="queue-header-stack">
             <div class="queue-title-row">
-              <span class="queue-title-label">📅 AUTO-DATE QUEUE :</span>
+              <span class="queue-title-label" data-i18n="auto_date_queue">📅 AUTO-DATE QUEUE :</span>
               <select id="queueMonthSelect" class="queue-month-select" onchange="jumpToQueueMonth(this.value)"></select>
               <label class="next-year-chk-label" id="nextYearToggleWrap">
                 <input type="checkbox" id="showNextYearChk" onchange="toggleShowNextYear(this.checked)" />
@@ -589,12 +601,12 @@
             </div>
             <div class="queue-swipe-row">
               <button type="button" class="month-nav-btn" title="Previous Month" onclick="stepQueueMonth(-1)">‹</button>
-              <span class="swipe-hint">(Swipe ← / →)</span>
+              <span class="swipe-hint" data-i18n="swipe_hint">(Swipe ← / →)</span>
               <button type="button" class="month-nav-btn" title="Next Month" onclick="stepQueueMonth(1)">›</button>
             </div>
           </div>
           <div class="queue-tools" id="queueToolsSecy">
-            <button type="button" class="btn-sm btn-edit" onclick="openAddDateModal()">+ Add Date Between</button>
+            <button type="button" class="btn-sm btn-edit" onclick="openAddDateModal()" data-i18n="add_date_between">+ Add Date Between</button>
           </div>
         </div>
         <div class="queue-body">
@@ -608,7 +620,7 @@
 
       <div class="entry-layout">
         <div>
-          <div class="section-heading">Program Entry Form</div>
+          <div class="section-heading" data-i18n="entry_form_title">Program Entry Form</div>
           <div class="white-card">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <label style="font-size:13px;font-weight:700;">Program Awm Zat:</label>
@@ -616,7 +628,7 @@
                 <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
                 <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
               </select>
-              <span style="font-size:12px;color:var(--muted);">(1 to 10 stacked programs on this date)</span>
+              <span style="font-size:12px;color:var(--muted);" data-i18n="slot_hint">(1 to 10 stacked programs on this date)</span>
             </div>
             <div class="date-banner">
               <div><strong id="activeDateLabel" style="font-size:14px;color:var(--navy);">📅 Select Date</strong><span id="activeDateStatus"></span></div>
@@ -626,7 +638,7 @@
             <div class="action-bar">
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn" id="skipBtn" onclick="skipCurrentDate()">⇄ Skip This Date</button>
-                <button type="button" class="btn btn-outline-red" id="btnEntryDelete" onclick="openDeleteModal(document.getElementById('entryDatePicker').value)">🗑 Delete / Cancel Date</button>
+                <button type="button" class="btn btn-outline-red" id="btnEntryDelete" onclick="openDeleteModal(document.getElementById('entryDatePicker').value)" data-i18n="btn_delete_cancel">🗑 Delete / Cancel Date</button>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-primary" id="btnEntrySubmit" onclick="openFinalPopup()">Publish Program ✓</button>
@@ -644,10 +656,10 @@
             </div>
           </div>
           <div class="white-card">
-            <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Pick from Master Roster dropdowns or swipe ← / → to schedule other months.</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:8px;" data-i18n="duty_side_hint">Pick from Master Roster dropdowns or swipe ← / → to schedule other months.</div>
             <div class="duty-card-inner" id="dutySideBody"><em style="color:var(--muted);">Loading monthly duty...</em></div>
             <div class="duty-footer">
-              <button type="button" class="btn btn-primary" style="padding:6px 12px;font-size:12px;" id="saveSideDutyBtn" onclick="saveSidebarDuty()">Save Duty</button>
+              <button type="button" class="btn btn-primary" style="padding:6px 12px;font-size:12px;" id="saveSideDutyBtn" onclick="saveSidebarDuty()" data-i18n="save_duty">Save Duty</button>
               <button type="button" class="link-btn" onclick="switchAdminView('roster')">✎ Master Roster</button>
             </div>
           </div>
@@ -661,33 +673,33 @@
         <div class="white-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
             <div class="section-heading" style="margin-bottom:0;">1. Thla Tin Duty (Master Roster)</div>
-            <button type="button" class="btn btn-primary" id="btnSaveMasterRoster" onclick="saveRoster()">Save Master Roster</button>
+            <button type="button" class="btn btn-primary" id="btnSaveMasterRoster" onclick="saveRoster()" data-i18n="save_master_roster">Save Master Roster</button>
           </div>
           <div class="roster-toolbar">
             <input type="text" id="newRoleInput" style="flex:1;min-width:180px;" placeholder="Add custom role under Zai Hruai Tur Te (e.g. Usher, Piano)" />
-            <button type="button" class="btn btn-sm btn-edit" onclick="addRosterRole()">+ Add Role</button>
-            <button type="button" class="btn btn-sm" onclick="restoreDefaultRoles()">↺ Restore Defaults</button>
+            <button type="button" class="btn btn-sm btn-edit" onclick="addRosterRole()" data-i18n="add_role">+ Add Role</button>
+            <button type="button" class="btn btn-sm" onclick="restoreDefaultRoles()" data-i18n="restore_defaults">↺ Restore Defaults</button>
           </div>
           <div id="rosterEditor"></div>
         </div>
 
         <div class="white-card">
           <div class="section-heading">2. Office Bearers &amp; Branch Committee Members</div>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;"><strong>Name</strong> (auto Tv./Nl.) | <strong>Post</strong> (Leader, Br. Comt. Member, Kohhran Aiawh) | <strong>Extra Role</strong> (Optional, e.g. Tantu, Bible Chhiar Rual Hruaitu) | <strong>Bial</strong> (Optional).</p>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;" id="committeeDesc"><strong>Name</strong> (auto Tv./Nl.) | <strong>Post</strong> (Leader, Br. Comt. Member, Kohhran Aiawh) | <strong>Extra Role</strong> (Optional, e.g. Tantu, Bible Chhiar Rual Hruaitu) | <strong>Bial</strong> (Optional).</p>
           <div id="committeeDirectoryList"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button type="button" class="btn btn-sm btn-edit" onclick="addDirectoryRow('committee')">+ Add OB / Committee Member</button>
-            <button type="button" class="btn btn-primary" onclick="saveDirectoryAndRoster()">Save Directory</button>
+            <button type="button" class="btn btn-sm btn-edit" onclick="addDirectoryRow('committee')" data-i18n="add_ob_btn">+ Add OB / Committee Member</button>
+            <button type="button" class="btn btn-primary" onclick="saveDirectoryAndRoster()" data-i18n="save_directory">Save Directory</button>
           </div>
         </div>
 
         <div class="white-card">
           <div class="section-heading">3. Member Roster</div>
-          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;"><strong>Name</strong> (auto Tv./Nl.) | <strong>Role</strong> (Optional, e.g. Tantu, Bible Chhiar Rual Hruaitu) | <strong>Bial</strong> (Optional).</p>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;" id="memberDesc"><strong>Name</strong> (auto Tv./Nl.) | <strong>Role</strong> (Optional, e.g. Tantu, Bible Chhiar Rual Hruaitu) | <strong>Bial</strong> (Optional).</p>
           <div id="memberRosterList"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button type="button" class="btn btn-sm btn-edit" onclick="addDirectoryRow('member')">+ Add Member</button>
-            <button type="button" class="btn btn-primary" onclick="saveDirectoryAndRoster()">Save Directory</button>
+            <button type="button" class="btn btn-sm btn-edit" onclick="addDirectoryRow('member')" data-i18n="add_member_btn">+ Add Member</button>
+            <button type="button" class="btn btn-primary" onclick="saveDirectoryAndRoster()" data-i18n="save_directory">Save Directory</button>
           </div>
         </div>
       </div>
@@ -699,7 +711,7 @@
         <div class="white-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
             <div class="section-heading" style="margin-bottom:0;" id="inboxHeading">Approval Inbox</div>
-            <button type="button" class="btn btn-sm" onclick="loadApprovals()">↻ Refresh Inbox</button>
+            <button type="button" class="btn btn-sm" onclick="loadApprovals()" data-i18n="refresh_inbox">↻ Refresh Inbox</button>
           </div>
           <div id="inboxList"><em style="color:var(--muted);">Loading requests...</em></div>
         </div>
@@ -711,10 +723,10 @@
       <div class="roster-panel">
         <div class="white-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-            <div class="section-heading" style="margin-bottom:0;">Developer — User &amp; Rank Management</div>
-            <button type="button" class="btn btn-sm" onclick="loadAllUsers()">↻ Refresh Users</button>
+            <div class="section-heading" style="margin-bottom:0;" data-i18n="users_heading">Developer — User &amp; Rank Management</div>
+            <button type="button" class="btn btn-sm" onclick="loadAllUsers()" data-i18n="refresh_users">↻ Refresh Users</button>
           </div>
-          <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Approve new admin signups and change ranks anytime.</p>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;" data-i18n="users_desc">Approve new admin signups and change ranks anytime.</p>
           <div id="usersList"><em style="color:var(--muted);">Loading users...</em></div>
         </div>
       </div>
@@ -778,17 +790,17 @@
 
   <div class="modal-bg" id="pdfModal">
     <div class="modal">
-      <h3 style="color:var(--navy);margin-bottom:6px;">Download Program PDF</h3>
-      <div class="field-group" style="margin-bottom:14px;"><label for="pdfMonthSelect">Select Month to Download</label><select id="pdfMonthSelect"></select></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal('pdfModal')">Cancel</button><button type="button" class="btn btn-primary" onclick="generateAndPrintPDF()">⬇ Save / Print PDF</button></div>
+      <h3 style="color:var(--navy);margin-bottom:6px;" data-i18n="pdf_title">Download Program PDF</h3>
+      <div class="field-group" style="margin-bottom:14px;"><label for="pdfMonthSelect" data-i18n="pdf_select_month">Select Month to Download</label><select id="pdfMonthSelect"></select></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal('pdfModal')" data-i18n="cancel">Cancel</button><button type="button" class="btn btn-primary" onclick="generateAndPrintPDF()" data-i18n="pdf_save">⬇ Save / Print PDF</button></div>
     </div>
   </div>
 
   <div class="modal-bg" id="loginModal">
     <div class="modal">
       <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="authTabLogin" onclick="setAuthMode('login')">Sign In</button>
-        <button type="button" class="auth-tab" id="authTabSignup" onclick="setAuthMode('signup')">Request Admin Access</button>
+        <button type="button" class="auth-tab active" id="authTabLogin" onclick="setAuthMode('login')" data-i18n="sign_in">Sign In</button>
+        <button type="button" class="auth-tab" id="authTabSignup" onclick="setAuthMode('signup')" data-i18n="request_admin">Request Admin Access</button>
       </div>
       <form id="loginForm" onsubmit="submitAuth(event)" novalidate>
         <div class="field-group" id="signupNameWrap" style="display:none;margin-bottom:10px;"><label for="authName">Full Name</label><input type="text" id="authName" placeholder="Enter your full name" /></div>
@@ -804,10 +816,10 @@
         </div>
         <div id="loginError" style="color:var(--red);font-size:12.5px;font-weight:600;min-height:18px;margin-bottom:8px;"></div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="settings-gear-btn" onclick="openSettingsModal()" title="App Settings">⚙ Settings</button>
+          <button type="button" class="settings-gear-btn" onclick="openSettingsModal()" title="App Settings" data-i18n="settings_short">⚙ Settings</button>
           <div style="display:flex;gap:8px;">
-            <button type="button" class="btn" onclick="closeModal('loginModal')">Cancel</button>
-            <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Sign In</button>
+            <button type="button" class="btn" onclick="closeModal('loginModal')" data-i18n="cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="loginSubmitBtn" data-i18n="sign_in">Sign In</button>
           </div>
         </div>
       </form>
@@ -843,12 +855,12 @@
 
   <div class="modal-bg" id="addDateModal">
     <div class="modal">
-      <h3 style="color:var(--navy);margin-bottom:6px;">Add Date Between Dates</h3>
+      <h3 style="color:var(--navy);margin-bottom:6px;" data-i18n="add_date_between">Add Date Between Dates</h3>
       <div class="field-group" style="margin-bottom:10px;"><label for="addDateInput">Date to Insert</label><input type="date" id="addDateInput" /></div>
       <div class="field-group" style="margin-bottom:10px;"><label for="addDateProg">Program (Optional)</label><input type="text" id="addDateProg" placeholder="e.g. Special Program" /></div>
       <div class="field-group" style="margin-bottom:10px;"><label for="addDateDetail">Program Hming (Optional)</label><input type="text" id="addDateDetail" placeholder="e.g. Youth Week Night" /></div>
       <div id="addDateError" style="color:var(--red);font-size:12.5px;font-weight:600;min-height:18px;margin-bottom:8px;"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal('addDateModal')">Cancel</button><button type="button" class="btn btn-primary" onclick="submitAddDate()">Insert Date</button></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal('addDateModal')" data-i18n="cancel">Cancel</button><button type="button" class="btn btn-primary" onclick="submitAddDate()">Insert Date</button></div>
     </div>
   </div>
 
@@ -878,12 +890,12 @@
   <div class="modal-bg" id="settingsModal">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <h3 style="color:var(--navy);margin:0;">⚙ App Settings</h3>
+        <h3 style="color:var(--navy);margin:0;" data-i18n="app_settings_title">⚙ App Settings</h3>
         <button type="button" class="legal-close-x" onclick="closeModal('settingsModal')" aria-label="Close">×</button>
       </div>
       <div class="setting-row">
         <div class="setting-info">
-          <div class="setting-title">🔔 Push Notifications</div>
+          <div class="setting-title" data-i18n="set_notif">🔔 Push Notifications</div>
           <div class="setting-desc" id="settingNotifStatus">Checking notification status...</div>
         </div>
         <label class="switch">
@@ -893,8 +905,8 @@
       </div>
       <div class="setting-row">
         <div class="setting-info">
-          <div class="setting-title">🌓 Program Sheet Theme</div>
-          <div class="setting-desc">Switch between Light Mode and Dark Mode.</div>
+          <div class="setting-title" data-i18n="set_theme">🌓 Program Sheet Theme</div>
+          <div class="setting-desc" data-i18n="set_theme_desc">Switch between Light Mode and Dark Mode.</div>
         </div>
         <select id="settingThemeSelect" style="width:auto;" onchange="onAppThemeChange(this.value)">
           <option value="light">Light Mode</option>
@@ -904,8 +916,8 @@
       </div>
       <div class="setting-row">
         <div class="setting-info">
-          <div class="setting-title">🔠 Text Size</div>
-          <div class="setting-desc">Make program sheet text larger for easier reading.</div>
+          <div class="setting-title" data-i18n="set_text_size">🔠 Text Size</div>
+          <div class="setting-desc" data-i18n="set_text_desc">Make program sheet text larger for easier reading.</div>
         </div>
         <select id="settingTextSize" style="width:auto;" onchange="onTextSizeChange(this.value)">
           <option value="normal">Normal</option>
@@ -914,8 +926,8 @@
       </div>
       <div class="setting-row">
         <div class="setting-info">
-          <div class="setting-title">🔍 Allow Zoom</div>
-          <div class="setting-desc">Enable pinch zoom and show + / − zoom buttons at the bottom-right corner.</div>
+          <div class="setting-title" data-i18n="set_zoom">🔍 Allow Zoom</div>
+          <div class="setting-desc" data-i18n="set_zoom_desc">Enable pinch zoom and show + / − zoom buttons at the bottom-right corner.</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="settingZoomToggle" onchange="toggleZoomSetting(this.checked)" />
@@ -924,27 +936,30 @@
       </div>
       <div class="setting-row">
         <div class="setting-info">
-          <div class="setting-title">↻ App Update / Cache</div>
-          <div class="setting-desc">Force-load the latest version if something looks outdated.</div>
+          <div class="setting-title" data-i18n="set_lang">🌐 App Language</div>
+          <div class="setting-desc" data-i18n="set_lang_desc">Switch menus between English and Mizo.</div>
         </div>
-        <button type="button" class="btn-sm btn-edit" onclick="clearAppCacheAndReload()">Refresh App</button>
+        <select id="settingLangSelect" style="width:auto;" onchange="onAppLangChange(this.value)">
+          <option value="en">English</option>
+          <option value="mz">Mizo</option>
+        </select>
       </div>
       <div class="setting-row">
         <div class="setting-info">
-          <div class="setting-title">👥 Show Active Users</div>
-          <div class="setting-desc">Live count of active members and subscribers.</div>
+          <div class="setting-title" data-i18n="set_cache">↻ App Update / Cache</div>
+          <div class="setting-desc" data-i18n="set_cache_desc">Force-load the latest version if something looks outdated.</div>
         </div>
-        <span class="coming-badge">Coming Soon</span>
+        <button type="button" class="btn-sm btn-edit" onclick="clearAppCacheAndReload()" data-i18n="btn_refresh_app">Refresh App</button>
       </div>
       <div class="setting-row">
         <div class="setting-info">
-          <div class="setting-title">🌐 App Language</div>
-          <div class="setting-desc">Switch menus between Mizo and English.</div>
+          <div class="setting-title" data-i18n="set_active_users">👥 Show Active Users</div>
+          <div class="setting-desc" data-i18n="set_active_users_desc">Live count of active members and subscribers.</div>
         </div>
         <span class="coming-badge">Coming Soon</span>
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:14px;">
-        <button type="button" class="btn btn-primary" onclick="closeModal('settingsModal')">Done</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal('settingsModal')" data-i18n="done">Done</button>
       </div>
     </div>
   </div>
@@ -979,11 +994,83 @@
   const db = getFirestore(app);
 
   const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+  const MONTH_TITLE = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const MIZO_DAYS = ["Pathianni","Thawhtanni","Thawhlehni","Nilaini","Ningani","Zirtawpni","Inrinni"];
   const COMMON_PROGRAMS = ["Thuhril Inkhawm","Bible Study","Rilru Sawi","Thupuan Inkhawm","Fellowship","Sports","Evangelical Night","Evangelical Week","Special Program","Zaipawl Hla Zir","KTP Day"];
   const DEFAULT_DUTY_ROLES = ["Keyboardist","Khuangpu","Hla Hriltu","Zai Hruaitu","Cajon","Guitar","Drums","Bass Guitar","Sound Duty"];
   const DEFAULT_VENUES = ["Biak In", "Kohhran Hall"];
   const BASE_ENTRY_FIELDS = ["Chairman", "Tantu", "Thuhriltu", "Thupui", "Bible Chhiar", "Tawngtai Rual", "Zaipawl", "Special Item"];
+
+  const I18N = {
+    en: {
+      tab_calendar: "Full Calendar", tab_entry: "Entry", tab_roster: "Roster", tab_inbox: "Inbox", tab_users: "Users",
+      btn_refresh: "↻ Refresh", btn_install: "📲 Install App", btn_pdf: "⬇ Download PDF", overview: "Overview",
+      auto_date_queue: "📅 AUTO-DATE QUEUE :", swipe_hint: "(Swipe ← / →)", add_date_between: "+ Add Date Between",
+      entry_form_title: "Program Entry Form", slot_hint: "(1 to 10 stacked programs on this date)",
+      btn_delete_cancel: "🗑 Delete / Cancel Date", duty_side_hint: "Pick from Master Roster dropdowns or swipe ← / → to schedule other months.",
+      save_duty: "Save Duty", save_master_roster: "Save Master Roster", add_role: "+ Add Role", restore_defaults: "↺ Restore Defaults",
+      add_ob_btn: "+ Add OB / Committee Member", add_member_btn: "+ Add Member", save_directory: "Save Directory",
+      refresh_inbox: "↻ Refresh Inbox", users_heading: "Developer — User & Rank Management", refresh_users: "↻ Refresh Users",
+      users_desc: "Approve new admin signups and change ranks anytime.", pdf_title: "Download Program PDF",
+      pdf_select_month: "Select Month to Download", pdf_save: "⬇ Save / Print PDF", cancel: "Cancel", done: "Done",
+      sign_in: "Sign In", request_admin: "Request Admin Access", settings_short: "⚙ Settings", app_settings_btn: "⚙ App Settings",
+      app_settings_title: "⚙ App Settings", log_out: "Log Out", theme_preview: "Theme Preview",
+      set_notif: "🔔 Push Notifications", set_theme: "🌓 Program Sheet Theme", set_theme_desc: "Switch between Light Mode and Dark Mode.",
+      set_text_size: "🔠 Text Size", set_text_desc: "Make program sheet text larger for easier reading.",
+      set_zoom: "🔍 Allow Zoom", set_zoom_desc: "Enable pinch zoom and show + / − zoom buttons at the bottom-right corner.",
+      set_lang: "🌐 App Language", set_lang_desc: "Switch menus between English and Mizo.",
+      set_cache: "↻ App Update / Cache", set_cache_desc: "Force-load the latest version if something looks outdated.",
+      btn_refresh_app: "Refresh App", set_active_users: "👥 Show Active Users", set_active_users_desc: "Live count of active members and subscribers.",
+      prog_not_set: "(Program not set)", no_details: "No details uploaded yet.", share_wa: "Share / Copy for WhatsApp",
+      edit_prog: "✎ Edit Program", draft_edit: "✎ Draft Edit", del_cancel: "🗑 Delete / Cancel",
+      dates_processed: "Dates Processed", status_active: "ACTIVE", status_filled: "✓ Filled", status_pending: "Pending", status_skipped: "Skipped",
+      publish_btn: "Publish Program ✓", submit_btn: "Submit for Approval ✉", skip_date: "⇄ Skip This Date",
+      wb_title: "▤ Word Box (All Fields Optional — Type to Search)", wb_optional: "(Optional)", wb_clear: "× Clear", wb_remove: "× Remove",
+      add_custom_field: "+ Add Custom Field / Heading (e.g. Solo, Hruaitu, Thupui Hawngtu)",
+      select_prog: "-- Select Common Program --", or_custom_prog: "OR Custom Program:", prog_detail_lbl: "Program Detail / Hming:",
+      add_name: "+ Add Name", no_requests: "No requests or submissions yet.",
+      inbox_heading_secy: "Approval Inbox (Access Requests & Program Submissions)", inbox_heading_admin: "My Submitted Programs",
+      new_role_ph: "Add custom role under Zai Hruai Tur Te (e.g. Usher, Piano)",
+      committee_desc: "<strong>Name</strong> (auto Tv./Nl.) | <strong>Post</strong> (Leader, Br. Comt. Member, Kohhran Aiawh) | <strong>Extra Role</strong> (Optional, e.g. Tantu, Bible Chhiar Rual Hruaitu) | <strong>Bial</strong> (Optional).",
+      member_desc: "<strong>Name</strong> (auto Tv./Nl.) | <strong>Role</strong> (Optional, e.g. Tantu, Bible Chhiar Rual Hruaitu) | <strong>Bial</strong> (Optional)."
+    },
+    mz: {
+      tab_calendar: "Calendar Pum", tab_entry: "Chhutluhna", tab_roster: "Roster", tab_inbox: "Bawm", tab_users: "Hmangtute",
+      btn_refresh: "↻ En Thar", btn_install: "📲 App Install", btn_pdf: "⬇ PDF Download", overview: "Tlangpui",
+      auto_date_queue: "📅 NI INDAWT SA :", swipe_hint: "(Veilam / Dinglamah thai rawh ← / →)", add_date_between: "+ A Karah Ni Belh Rawh",
+      entry_form_title: "Program Chhutluhna", slot_hint: "(He niah hian program 1 aṭanga 10 thleng a dah theih)",
+      btn_delete_cancel: "🗑 Paihthlak / Ṭhulh", duty_side_hint: "Master Roster aṭangin thlang la, thla dang en nan thai rawh ← / →.",
+      save_duty: "Duty Dah Ṭha", save_master_roster: "Master Roster Dah Ṭha", add_role: "+ Chanvo Belh", restore_defaults: "↺ A Ngaiin Dah Leh",
+      add_ob_btn: "+ OB / Committee Member Belh", add_member_btn: "+ Member Belh", save_directory: "Directory Dah Ṭha",
+      refresh_inbox: "↻ Bawm En Thar Rawh", users_heading: "Developer — Hmangtu leh Dinhmun Enkawlna", refresh_users: "↻ Hmangtute En Thar Rawh",
+      users_desc: "Admin dilna thar pawmpui leh dinhmun thlak theih reng a ni.", pdf_title: "Program PDF Download",
+      pdf_select_month: "Download tur thla thlang rawh", pdf_save: "⬇ PDF Dah Ṭha / Print", cancel: "Ṭhulh", done: "Zo",
+      sign_in: "Luhna (Sign In)", request_admin: "Admin Dilna", settings_short: "⚙ Settings", app_settings_btn: "⚙ App Settings",
+      app_settings_title: "⚙ App Settings", log_out: "Chhuahna (Log Out)", theme_preview: "Theme Enchhinna",
+      set_notif: "🔔 Push Notifications", set_theme: "🌓 Program Sheet Theme", set_theme_desc: "Light Mode leh Dark Mode thlakna.",
+      set_text_size: "🔠 Hawrawp Len Zawng", set_text_desc: "Chhiar awlsam nan hawrawp tihlenna.",
+      set_zoom: "🔍 Allow Zoom", set_zoom_desc: "Kut pahniha tihlen leh + / − zoom button tihlan nan.",
+      set_lang: "🌐 App Ṭawng (Language)", set_lang_desc: "English leh Mizo ṭawng thlakna.",
+      set_cache: "↻ App Update / Cache", set_cache_desc: "Update thar ber a lan loh chuan hmet rawh.",
+      btn_refresh_app: "App En Thar", set_active_users: "👥 Show Active Users", set_active_users_desc: "App hmangtu zat lan tirna.",
+      prog_not_set: "(Program dah a la ni lo)", no_details: "Program kimchang dah a la ni lo.", share_wa: "WhatsApp-a Thawn / Copy",
+      edit_prog: "✎ Program Siampui", draft_edit: "✎ Draft Siampui", del_cancel: "🗑 Paihthlak / Ṭhulh",
+      dates_processed: "Ni Chhut Tawh Zat", status_active: "HMAN MEK", status_filled: "✓ Dah Tawh", status_pending: "Nghah Mek", status_skipped: "Kan Tawh",
+      publish_btn: "Program Tilang Rawh ✓", submit_btn: "Pawmpui Tur A Thawn ✉", skip_date: "⇄ He Ni Hi Kan Rawh",
+      wb_title: "▤ Word Box (Duh Chuan Dah Theih Vek — Zawn Nan Chhu Rawh)", wb_optional: "(Duh chuan)", wb_clear: "× Thai Bo", wb_remove: "× Paih",
+      add_custom_field: "+ Chanvo / Thupui Dang Belh Rawh (entirnan: Solo, Hruaitu, Thupui Hawngtu)",
+      select_prog: "-- Program Tlanglawn Thlang Rawh --", or_custom_prog: "EMAW Program Dang:", prog_detail_lbl: "Program Hming / Sawifiahna:",
+      add_name: "+ Hming Belh", no_requests: "Dilna emaw program thehluh emaw a la awm lo.",
+      inbox_heading_secy: "Pawmpui Ngai Bawm (Admin Dilna leh Program Thehluh)", inbox_heading_admin: "Ka Program Thehluh Te",
+      new_role_ph: "Zai Hruai Tur Te hnuaiah chanvo dang belh rawh (entirnan: Usher, Piano)",
+      committee_desc: "<strong>Hming</strong> (Tv./Nl. in-belh sa) | <strong>Nihna</strong> (Leader, Br. Comt. Member, Kohhran Aiawh) | <strong>Chanvo Dang</strong> (Duh chuan, entirnan: Tantu, Bible Chhiar Rual Hruaitu) | <strong>Bial</strong> (Duh chuan).",
+      member_desc: "<strong>Hming</strong> (Tv./Nl. in-belh sa) | <strong>Chanvo</strong> (Duh chuan, entirnan: Tantu, Bible Chhiar Rual Hruaitu) | <strong>Bial</strong> (Duh chuan)."
+    }
+  };
+
+  let currentLang = localStorage.getItem("ktp_lang") || "en";
+  function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key; }
 
   const MIZO_SURNAMES = new Set([
     "hlawndo","renthlei","guite","sailo","chawngthu","chhangte","pachuau","fanai","hmar","ralte",
@@ -1040,6 +1127,69 @@
   const isDev = () => currentUser && currentUser.role === "developer";
   const isSecyOrDev = () => currentUser && (currentUser.role === "developer" || currentUser.role === "secretary");
   const isAnyAdmin = () => currentUser && ["developer","secretary","admin"].includes(currentUser.role);
+
+  /* ---------- MIZO DATE & TIME-OF-DAY FORMATTER ---------- */
+  function parseHour24(aHun) {
+    const s = String(aHun || "").trim();
+    const m = s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
+    if (!m) return null;
+    let h = parseInt(m[1], 10);
+    const ap = (m[3] || "").toLowerCase();
+    if (ap === "pm" && h < 12) h += 12;
+    else if (ap === "am" && h === 12) h = 0;
+    return h;
+  }
+
+    function formatMizoDateHeader(iso, aHun) {
+    if (!iso) return "";
+    const p = iso.split("-").map(Number);
+    const d = new Date(p[0], p[1] - 1, p[2]);
+    const dayIdx = d.getDay();
+    const MIZO_DAYS_SHORT = ["Pathianni","Thawhtan","Thawhleh","Nilai","Ninga","Zirtawp","Inrin"];
+    const h = parseHour24(aHun);
+    let dayLabel = MIZO_DAYS[dayIdx] || "";
+    if (h !== null) {
+      if (h >= 17) dayLabel = `${MIZO_DAYS_SHORT[dayIdx]} Zan`;
+      else if (h >= 12) dayLabel = `${MIZO_DAYS_SHORT[dayIdx]} Chawhnu`;
+    }
+    return `Ni ${p[2]} ${MONTH_TITLE[p[1] - 1]}, ${p[0]} (${dayLabel})`;
+  }
+
+
+  /* ---------- LANGUAGE APPLICATION ---------- */
+  function applyLanguage() {
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (k) el.textContent = t(k);
+    });
+    const newRoleInp = document.getElementById("newRoleInput");
+    if (newRoleInp) newRoleInp.placeholder = t("new_role_ph");
+    const cDesc = document.getElementById("committeeDesc");
+    if (cDesc) cDesc.innerHTML = t("committee_desc");
+    const mDesc = document.getElementById("memberDesc");
+    if (mDesc) mDesc.innerHTML = t("member_desc");
+    const subBtn = document.getElementById("btnEntrySubmit");
+    if (subBtn) subBtn.textContent = isSecyOrDev() ? t("publish_btn") : t("submit_btn");
+    const nextY = CURRENT_YEAR + 1;
+    const nyLbl = document.getElementById("showNextYearLabel");
+    if (nyLbl) nyLbl.textContent = currentLang === "mz" ? `+ ${nextY} Tilang Rawh` : `+ Show ${nextY}`;
+    const langSel = document.getElementById("settingLangSelect");
+    if (langSel) langSel.value = currentLang;
+
+    if (dataLoadedOnce) {
+      renderCalendar();
+      if (isAnyAdmin() && currentAdminTab === "entry") onDateChange();
+      if (isAnyAdmin() && currentAdminTab === "roster") { renderRosterEditor(); renderDirectoryEditors(); }
+      if (isAnyAdmin() && currentAdminTab === "inbox") renderInboxList();
+    }
+  }
+
+  function onAppLangChange(val) {
+    currentLang = val === "mz" ? "mz" : "en";
+    localStorage.setItem("ktp_lang", currentLang);
+    applyLanguage();
+    showToast(currentLang === "mz" ? "Ṭawng: Mizo" : "Language: English");
+  }
 
   /* ---------- SMART MIZO NAME FORMATTER & FLEXIBLE SEARCH ---------- */
   function formatMizoName(raw) {
@@ -1176,7 +1326,26 @@
   }
   (function initSplash() {
     const vid = document.getElementById("splashVideo");
+    const logoStage = document.getElementById("splashLogoStage");
+    const screen = document.getElementById("splashScreen");
     if (!vid) { splashVideoDone = true; return; }
+
+    function matchVideoBgColor() {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 4; c.height = 4;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(vid, 0, 0, 4, 4);
+        const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+        if (screen && (r + g + b) > 0) screen.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+      } catch (_) {}
+    }
+
+    vid.addEventListener("playing", () => {
+      matchVideoBgColor();
+      vid.classList.add("playing");
+      if (logoStage) logoStage.classList.add("fade-out");
+    });
     vid.addEventListener("ended", () => { splashVideoDone = true; tryHideSplash(); });
     vid.addEventListener("error", () => { splashVideoDone = true; tryHideSplash(); });
     setTimeout(() => { splashVideoDone = true; tryHideSplash(); }, 7000);
@@ -1221,7 +1390,9 @@
       if (!yearsCache[CURRENT_YEAR]) yearsCache[CURRENT_YEAR] = getOrBuildLocalYear(CURRENT_YEAR);
       dataLoadedOnce = true;
       if (isSecyOrDev()) await runRollingArchiveCleanup();
-      renderCalendar(); applyHeaderTheme(); checkOrientationLayout();
+      applyLanguage();
+      applyHeaderTheme();
+      checkOrientationLayout();
       if (isAnyAdmin() && currentAdminTab === "entry") { initQueueMonthDropdown(); initNextQueueDate(); }
       splashDataReady = true; tryHideSplash();
     } catch (err) {
@@ -1278,7 +1449,7 @@
     document.getElementById("btnEntryDelete").style.display = isSecyOrDev() ? "inline-block" : "none";
     document.getElementById("saveSideDutyBtn").style.display = isSecyOrDev() ? "inline-block" : "none";
     document.getElementById("btnSaveMasterRoster").style.display = isSecyOrDev() ? "inline-block" : "none";
-    document.getElementById("btnEntrySubmit").textContent = isSecyOrDev() ? "Publish Program ✓" : "Submit for Approval ✉";
+    document.getElementById("btnEntrySubmit").textContent = isSecyOrDev() ? t("publish_btn") : t("submit_btn");
     renderProfileButton(); renderCalendar();
     if (!loggedIn) switchAdminView("calendar");
   }
@@ -1312,7 +1483,7 @@
     document.getElementById("authTabLogin").classList.toggle("active", mode === "login");
     document.getElementById("authTabSignup").classList.toggle("active", mode === "signup");
     document.getElementById("signupNameWrap").style.display = mode === "signup" ? "flex" : "none";
-    document.getElementById("loginSubmitBtn").textContent = mode === "signup" ? "Request Access" : "Sign In";
+    document.getElementById("loginSubmitBtn").textContent = mode === "signup" ? t("request_admin") : t("sign_in");
     document.getElementById("loginError").textContent = "";
     togglePasswordVisibility(true);
   }
@@ -1342,7 +1513,7 @@
       }
       document.getElementById("authPass").value = "";
     } catch (err) { errEl.textContent = err.message.replace("Firebase: ", ""); }
-    finally { btn.disabled = false; btn.textContent = authMode === "signup" ? "Request Access" : "Sign In"; }
+    finally { btn.disabled = false; btn.textContent = authMode === "signup" ? t("request_admin") : t("sign_in"); }
   }
   function togglePasswordVisibility(forceHide) {
     const inp = document.getElementById("authPass"), btn = document.getElementById("togglePassBtn");
@@ -1458,7 +1629,7 @@
       const card = document.createElement("div");
       card.className = `month-card status-${statuses[mIdx]}${mIdx !== defaultOpenIdx ? " collapsed" : ""}`;
       card.dataset.month = mKey;
-      card.innerHTML = `<button type="button" class="month-head" onclick="this.parentElement.classList.toggle('collapsed')"><div class="month-head-left"><span class="month-chevron">▾</span><div class="month-title">${mIdx+1}. ${mName} ${viewYear}</div></div><div class="month-head-right"><span class="day-badge">${monthProgs.length} Days</span></div></button>`;
+      card.innerHTML = `<button type="button" class="month-head" onclick="this.parentElement.classList.toggle('collapsed')"><div class="month-head-left"><span class="month-chevron">▾</span><div class="month-title">${mIdx+1}. ${mName} ${viewYear}</div></div><div class="month-head-right"><span class="day-badge">${monthProgs.length} ${currentLang === "mz" ? "Ni" : "Days"}</span></div></button>`;
 
       const bodyWrap = document.createElement("div"); bodyWrap.className = "month-body";
       const dutyBar = document.createElement("div"); dutyBar.className = "duty-bar";
@@ -1467,32 +1638,49 @@
 
       monthProgs.forEach(p => {
         const recs = (yData.records || []).filter(r => r.date === p.date).sort((a, b) => a.programOrder - b.programOrder);
+        const firstRec = recs[0] || {};
         const isCancelled = /^cancelled$/i.test((p.program || "").trim());
         const colorClass = getProgramColorClass(p.program, p.programHming);
-        const title = isCancelled ? (p.programHming || "Program Cancelled") : (p.programHming || p.program || "(Program not set)");
+        const title = isCancelled ? (p.programHming || "Program Cancelled") : (p.programHming || p.program || t("prog_not_set"));
         const row = document.createElement("div"); row.className = "prog-row" + (colorClass ? " " + colorClass : ""); row.dataset.date = p.date;
+
+        const mizoDateStr = formatMizoDateHeader(p.date, firstRec.aHun);
+        const timeVenueParts = [];
+        if (!isCancelled && firstRec.aHun) timeVenueParts.push(firstRec.aHun);
+        if (!isCancelled && firstRec.aHmun) timeVenueParts.push(firstRec.aHmun);
+        const timeVenueLine = timeVenueParts.join(" | ");
+
 
         let detailsHtml = "";
         if (isCancelled) detailsHtml = `<div style="color:var(--red);font-weight:600;font-size:12.5px;">${esc(p.programHming || "This program has been cancelled.")}</div>`;
-        else if (!recs.length) detailsHtml = `<div style="color:#64748b;font-size:12.5px;">No details uploaded yet.</div>`;
+        else if (!recs.length) detailsHtml = `<div style="color:#64748b;font-size:12.5px;">${esc(t("no_details"))}</div>`;
         else {
           recs.forEach((r, idx) => {
             let lines = "";
-            if (r.aHun) lines += `<div class="field-line"><strong>A Hun</strong><span>:</span><span class="field-val">${esc(r.aHun)}</span></div>`;
-            if (r.aHmun) lines += `<div class="field-line"><strong>A Hmun</strong><span>:</span><span class="field-val">${esc(r.aHmun)}</span></div>`;
-            if (r.program) lines += `<div class="field-line"><strong>Program</strong><span>:</span><span class="field-val">${esc(r.program)}</span></div>`;
-            if (r.programHming) lines += `<div class="field-line"><strong>Hming</strong><span>:</span><span class="field-val">${esc(keepTitleWithName(r.programHming))}</span></div>`;
-            (r.orderedFields || []).forEach(f => { if (f.value) lines += `<div class="field-line"><strong>${esc(f.label)}</strong><span>:</span><span class="field-val">${esc(keepTitleWithName(f.value))}</span></div>`; });
-            detailsHtml += `<div class="slot-box">${recs.length > 1 ? `<div style="font-size:11px;font-weight:800;color:#2563eb;margin-bottom:4px;">PROGRAM ${idx+1}</div>` : ""}${lines}</div>`;
+            if (recs.length > 1) {
+              if (r.aHun) lines += `<div class="field-line"><strong>A Hun</strong><span>:</span><span class="field-val">${esc(r.aHun)}</span></div>`;
+              if (r.aHmun) lines += `<div class="field-line"><strong>A Hmun</strong><span>:</span><span class="field-val">${esc(r.aHmun)}</span></div>`;
+            }
+            (r.orderedFields || []).forEach(f => {
+              if (f.value) lines += `<div class="field-line"><strong>${esc(f.label)}</strong><span>:</span><span class="field-val">${esc(keepTitleWithName(f.value))}</span></div>`;
+            });
+            if (lines) {
+              detailsHtml += `<div class="slot-box">${recs.length > 1 ? `<div style="font-size:11px;font-weight:800;color:#2563eb;margin-bottom:4px;">PROGRAM ${idx+1}${r.program ? " — " + esc(r.program) : ""}</div>` : ""}${lines}</div>`;
+            }
           });
-          detailsHtml += `<button type="button" class="wa-btn" onclick="copyForWhatsApp('${esc(p.date)}')">Share / Copy for WhatsApp</button>`;
+          detailsHtml += `<button type="button" class="wa-btn" onclick="copyForWhatsApp('${esc(p.date)}')">${esc(t("share_wa"))}</button>`;
         }
         if (isAnyAdmin() && viewYear >= CURRENT_YEAR) {
-          detailsHtml += `<div class="admin-row-actions"><button type="button" class="btn-sm btn-edit" onclick="editProgramDate('${esc(p.date)}')">✎ ${isSecyOrDev() ? "Edit Program" : "Draft Edit"}</button>${isSecyOrDev() ? `<button type="button" class="btn-sm btn-del" onclick="openDeleteModal('${esc(p.date)}')">🗑 Delete / Cancel</button>` : ""}</div>`;
+          detailsHtml += `<div class="admin-row-actions"><button type="button" class="btn-sm btn-edit" onclick="editProgramDate('${esc(p.date)}')">${esc(isSecyOrDev() ? t("edit_prog") : t("draft_edit"))}</button>${isSecyOrDev() ? `<button type="button" class="btn-sm btn-del" onclick="openDeleteModal('${esc(p.date)}')">${esc(t("del_cancel"))}</button>` : ""}</div>`;
         }
-        const tagHtml = isCancelled ? `<span class="prog-tag pcolor-cancelled">CANCELLED</span>` : (colorClass && p.program ? `<span class="prog-tag ${colorClass}">${esc(p.program)}</span>` : "");
-        row.innerHTML = `<button type="button" class="prog-head" onclick="this.nextElementSibling.classList.toggle('open')"><div><div class="prog-date">${formatNiceDate(p.date)} (${esc(p.dayName)})</div><div class="prog-name">${tagHtml}<span>${esc(keepTitleWithName(title))}</span></div></div><span style="color:#64748b;">▾</span></button><div class="prog-detail">${detailsHtml}</div>`;
-        bodyWrap.appendChild(row);
+        const tagHtml = isCancelled
+          ? `<div class="prog-tag-row"><span class="prog-tag pcolor-cancelled">CANCELLED</span></div>`
+          : (p.program ? `<div class="prog-tag-row"><span class="prog-tag ${colorClass || 'pcolor-special'}">${esc(p.program)}</span></div>` : "");
+        const hmingHtml = (!isCancelled && p.programHming)
+          ? `<div class="prog-name">${esc(keepTitleWithName(p.programHming))}</div>`
+          : (isCancelled ? `<div class="prog-name">${esc(title)}</div>` : (!p.program ? `<div class="prog-name">${esc(t("prog_not_set"))}</div>` : ""));
+        row.innerHTML = `<button type="button" class="prog-head" onclick="this.nextElementSibling.classList.toggle('open')"><div><div class="prog-date-top">${esc(mizoDateStr)}</div>${tagHtml}${hmingHtml}${timeVenueLine ? `<div class="prog-meta-sub">${esc(timeVenueLine)}</div>` : ""}</div><span style="color:#64748b;">▾</span></button><div class="prog-detail">${detailsHtml}</div>`;
+
       });
       card.appendChild(bodyWrap); grid.appendChild(card);
     });
@@ -1523,7 +1711,7 @@
   /* ---------- ENTRY FORM & QUEUE ---------- */
   function initQueueMonthDropdown() {
     const sel = document.getElementById("queueMonthSelect"), nextY = CURRENT_YEAR + 1;
-    document.getElementById("showNextYearLabel").textContent = `+ Show ${nextY}`;
+    document.getElementById("showNextYearLabel").textContent = currentLang === "mz" ? `+ ${nextY} Tilang Rawh` : `+ Show ${nextY}`;
     document.getElementById("showNextYearChk").checked = showNextYearInQueue;
     let opts = MONTHS.map((m, i) => `<option value="${CURRENT_YEAR}-${String(i+1).padStart(2,"0")}">${m} ${CURRENT_YEAR}</option>`).join("");
     if (showNextYearInQueue) opts += MONTHS.map((m, i) => `<option value="${nextY}-${String(i+1).padStart(2,"0")}">${m} ${nextY}</option>`).join("");
@@ -1560,9 +1748,9 @@
     const y = Number(dateISO.slice(0,4));
     if (y === CURRENT_YEAR + 1 && !showNextYearInQueue) { showNextYearInQueue = true; initQueueMonthDropdown(); }
     const yData = getOrBuildLocalYear(y);
-    document.getElementById("activeDateLabel").textContent = `📅 Date: ${formatNiceDate(dateISO)}`;
-    document.getElementById("skipBtn").textContent = `⇄ Skip This Date (${formatShortDate(dateISO)})`;
     const existing = (yData.records || []).filter(r => r.date === dateISO).sort((a, b) => a.programOrder - b.programOrder);
+    document.getElementById("activeDateLabel").textContent = `📅 ${formatMizoDateHeader(dateISO, existing[0] ? existing[0].aHun : "7:00 PM")}`;
+    document.getElementById("skipBtn").textContent = `${t("skip_date")} (${formatShortDate(dateISO)})`;
     const progRow = yData.programList.find(p => p.date === dateISO), isCancelled = progRow && /^cancelled$/i.test((progRow.program || "").trim());
     document.getElementById("activeDateStatus").innerHTML = isCancelled ? `<span class="edit-status cancelled">Cancelled</span>` : existing.length > 0 ? `<span class="edit-status">Editing Existing</span>` : "";
     renderQueueBar(dateISO, yData); activeDutySidebarMonth = dateISO.slice(0, 7); renderDutySidebar(activeDutySidebarMonth);
@@ -1574,11 +1762,11 @@
     if (sel && Array.from(sel.options).some(o => o.value === mKey)) sel.value = mKey;
     const monthItems = yData.programList.filter(p => p.date.startsWith(mKey)), skipped = new Set(yData.skippedDates || []);
     const filledCount = monthItems.filter(p => p.program || p.programHming).length;
-    document.getElementById("queueProgressLabel").textContent = `Dates Processed: ${filledCount} / ${monthItems.length}`;
+    document.getElementById("queueProgressLabel").textContent = `${t("dates_processed")}: ${filledCount} / ${monthItems.length}`;
     document.getElementById("queueProgressFill").style.width = (monthItems.length ? Math.round((filledCount / monthItems.length) * 100) : 0) + "%";
     document.getElementById("queueStepper").innerHTML = monthItems.map((p, idx) => {
       const isCancelled = /^cancelled$/i.test((p.program || "").trim()), isFilled = !isCancelled && !!(p.program || p.programHming), isActive = p.date === activeDateISO;
-      const statusTxt = isActive ? "ACTIVE" : isCancelled ? "Cancelled" : isFilled ? "✓ Filled" : skipped.has(p.date) ? "Skipped" : "Pending";
+      const statusTxt = isActive ? t("status_active") : isCancelled ? "Cancelled" : isFilled ? t("status_filled") : skipped.has(p.date) ? t("status_skipped") : t("status_pending");
       return `${idx > 0 ? '<span style="color:#94a3b8;">→</span>' : ''}<div class="step-item ${isActive?'active':''} ${isFilled?'filled':''} ${isCancelled?'cancelled':''}" onclick="document.getElementById('entryDatePicker').value='${esc(p.date)}';onDateChange();"><div class="step-date">${formatShortDate(p.date)}</div><div class="step-sub">${statusTxt}</div></div>`;
     }).join("");
   }
@@ -1597,7 +1785,7 @@
   }
   function onSlotCountChange() { const newCount = Number(document.getElementById("slotCount").value) || 1; lastSlotCount = newCount; renderSlotForms(readSlotsFromDOM().slice(0, newCount), true); }
   function buildWordBoxFieldHtml(label, value, isCustom) {
-    return `<div class="field-group"><div class="wb-label-row"><label>${esc(label)}:${isCustom ? ' <span class="wb-tag-extra">(Extra)</span>' : ""}</label><button type="button" class="wb-clear-btn" onclick="removeOrClearField(this, ${isCustom?"true":"false"})">${isCustom ? "× Remove" : "× Clear"}</button></div><div class="ac-wrap"><input type="text" class="wb-input" autocomplete="off" data-label="${esc(label)}" data-custom="${isCustom?"1":"0"}" value="${esc(value)}" placeholder="(Optional)" onfocus="openAcDropdown(this)" oninput="openAcDropdown(this)" /><div class="ac-list"></div></div></div>`;
+    return `<div class="field-group"><div class="wb-label-row"><label>${esc(label)}:${isCustom ? ' <span class="wb-tag-extra">(Extra)</span>' : ""}</label><button type="button" class="wb-clear-btn" onclick="removeOrClearField(this, ${isCustom?"true":"false"})">${isCustom ? esc(t("wb_remove")) : esc(t("wb_clear"))}</button></div><div class="ac-wrap"><input type="text" class="wb-input" autocomplete="off" data-label="${esc(label)}" data-custom="${isCustom?"1":"0"}" value="${esc(value)}" placeholder="${esc(t("wb_optional"))}" onfocus="openAcDropdown(this)" oninput="openAcDropdown(this)" /><div class="ac-list"></div></div></div>`;
   }
   function removeOrClearField(btn, isCustom) { const grp = btn.closest(".field-group"); if (!grp) return; if (isCustom) grp.remove(); else grp.querySelector(".wb-input").value = ""; }
   function renderSlotForms(slotsInput, fromDOM) {
@@ -1605,7 +1793,7 @@
     container.innerHTML = ""; const baseLower = new Set(BASE_ENTRY_FIELDS.map(f => f.toLowerCase()));
     for (let i = 0; i < count; i++) {
       const rec = (slotsInput && slotsInput[i]) || null, card = document.createElement("div"); card.className = "slot-card"; card.dataset.slot = i;
-      const progOptions = `<option value="">-- Select Common Program --</option>` + COMMON_PROGRAMS.map(cp => `<option value="${esc(cp)}" ${rec && rec.program === cp ? "selected" : ""}>${esc(cp)}</option>`).join("");
+      const progOptions = `<option value="">${esc(t("select_prog"))}</option>` + COMMON_PROGRAMS.map(cp => `<option value="${esc(cp)}" ${rec && rec.program === cp ? "selected" : ""}>${esc(cp)}</option>`).join("");
       const isCustomProg = rec && rec.program && !COMMON_PROGRAMS.includes(rec.program);
       const recVenue = (rec && rec.aHmun) ? rec.aHmun : "Biak In", isDefaultVenue = DEFAULT_VENUES.includes(recVenue);
       const venueOptions = DEFAULT_VENUES.map(v => `<option value="${esc(v)}" ${recVenue === v ? "selected" : ""}>${esc(v)}</option>`).join("") + `<option value="__other__" ${!isDefaultVenue ? "selected" : ""}>Other (Custom)</option>`;
@@ -1616,7 +1804,7 @@
         BASE_ENTRY_FIELDS.forEach(f => { const hit = valMap[f.toLowerCase()]; wordBoxHtml += buildWordBoxFieldHtml(f, hit ? hit.value : "", false); });
         if (rec && Array.isArray(rec.orderedFields)) rec.orderedFields.forEach(f => { if (!baseLower.has(f.label.toLowerCase()) && f.value) wordBoxHtml += buildWordBoxFieldHtml(f.label, f.value, true); });
       }
-      card.innerHTML = `${count > 1 ? `<div class="slot-header"><div style="font-weight:800;color:var(--blue-btn);">Program ${i+1}</div></div>` : ""}<div class="form-grid"><div class="field-group"><label>A Hun (Time):</label><input type="text" class="f-hun" value="${esc(rec && rec.aHun ? rec.aHun : '7:00 PM')}" /></div><div class="field-group"><label>A Hmun (Venue):</label><select class="f-hmun-dd" onchange="onVenueSelectChange(this)">${venueOptions}</select><input type="text" class="f-hmun-custom" style="display:${isDefaultVenue?'none':'block'};margin-top:4px;" value="${esc(!isDefaultVenue?recVenue:'')}" placeholder="Enter custom venue" /></div><div class="field-group"><label>Program:</label><select class="f-prog-dd">${progOptions}</select></div><div class="field-group"><label>OR Custom Program:</label><input type="text" class="f-prog-custom" value="${esc(isCustomProg ? rec.program : '')}" placeholder="e.g. Joint Group Night" /></div></div><div class="field-group" style="margin-top:10px;"><label>Program Detail / Hming:</label><input type="text" class="f-hming" value="${esc(rec ? rec.programHming : '')}" placeholder="e.g. Thuhril Inkhawm - Speaker Name" /></div><div class="word-box"><div class="word-box-title">▤ Word Box (All Fields Optional — Type to Search)</div><div class="form-grid">${wordBoxHtml}</div><button type="button" class="btn btn-dashed" onclick="addCustomField(${i})">+ Add Custom Field / Heading (e.g. Solo, Hruaitu, Thupui Hawngtu)</button></div>`;
+      card.innerHTML = `${count > 1 ? `<div class="slot-header"><div style="font-weight:800;color:var(--blue-btn);">Program ${i+1}</div></div>` : ""}<div class="form-grid"><div class="field-group"><label>A Hun:</label><input type="text" class="f-hun" value="${esc(rec && rec.aHun ? rec.aHun : '7:00 PM')}" /></div><div class="field-group"><label>A Hmun:</label><select class="f-hmun-dd" onchange="onVenueSelectChange(this)">${venueOptions}</select><input type="text" class="f-hmun-custom" style="display:${isDefaultVenue?'none':'block'};margin-top:4px;" value="${esc(!isDefaultVenue?recVenue:'')}" placeholder="Enter custom venue" /></div><div class="field-group"><label>Program:</label><select class="f-prog-dd">${progOptions}</select></div><div class="field-group"><label>${esc(t("or_custom_prog"))}</label><input type="text" class="f-prog-custom" value="${esc(isCustomProg ? rec.program : '')}" placeholder="e.g. Joint Group Night" /></div></div><div class="field-group" style="margin-top:10px;"><label>${esc(t("prog_detail_lbl"))}</label><input type="text" class="f-hming" value="${esc(rec ? rec.programHming : '')}" placeholder="e.g. Thuhril Inkhawm - Speaker Name" /></div><div class="word-box"><div class="word-box-title">${esc(t("wb_title"))}</div><div class="form-grid">${wordBoxHtml}</div><button type="button" class="btn btn-dashed" onclick="addCustomField(${i})">${esc(t("add_custom_field"))}</button></div>`;
       container.appendChild(card);
     }
   }
@@ -1680,17 +1868,17 @@
   }
   function renderInboxList() {
     const el = document.getElementById("inboxList");
-    document.getElementById("inboxHeading").textContent = isSecyOrDev() ? "Approval Inbox (Access Requests & Program Submissions)" : "My Submitted Programs";
+    document.getElementById("inboxHeading").textContent = isSecyOrDev() ? t("inbox_heading_secy") : t("inbox_heading_admin");
     let html = "";
     if (isDev() && pendingUsersList.length > 0) {
       html += `<div style="font-size:12.5px;font-weight:800;color:var(--navy);text-transform:uppercase;margin-bottom:8px;">New Admin Access Requests (${pendingUsersList.length})</div>`;
       html += pendingUsersList.map(u => `<div class="inbox-card pending"><div class="inbox-meta"><div><strong>👤 ${esc(u.name || "Unnamed")}</strong> — <span style="color:var(--muted);">${esc(u.username || u.email || "")}</span></div><span class="status-pill pending">Access Request</span></div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;"><button type="button" class="btn btn-success" onclick="approveAccessRequest('${u.uid}', 'admin')">✓ Approve as Admin</button><button type="button" class="btn btn-primary" onclick="approveAccessRequest('${u.uid}', 'secretary')">✓ Approve as Secretary</button></div></div>`).join("") + `<hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />`;
     }
-    if (!approvalsList.length && !pendingUsersList.length) { el.innerHTML = `<em style="color:var(--muted);">No requests or submissions yet.</em>`; return; }
+    if (!approvalsList.length && !pendingUsersList.length) { el.innerHTML = `<em style="color:var(--muted);">${esc(t("no_requests"))}</em>`; return; }
     html += approvalsList.map(req => {
       const slotsHtml = (req.slots || []).map((s, idx) => `<div class="slot-box" style="margin-top:6px;">${req.slots.length > 1 ? `<div style="font-size:11px;font-weight:800;color:var(--blue-btn);">PROGRAM ${idx+1}</div>` : ""}<div><strong>${esc(s.programHming || s.program || "Program")}</strong> (${esc(s.aHun || "")} • ${esc(s.aHmun || "")})</div>${(s.orderedFields || []).map(f => `<div style="font-size:12.5px;"><strong>${esc(f.label)}:</strong> ${esc(f.value)}</div>`).join("")}</div>`).join("");
       const actionsHtml = (isSecyOrDev() && req.status === "pending") ? `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;"><button type="button" class="btn btn-success" onclick="decideApproval('${req.id}', 'approved')">✓ Accept &amp; Publish</button><button type="button" class="btn btn-danger" onclick="decideApproval('${req.id}', 'denied')">✕ Deny</button></div>` : (req.reason ? `<div style="margin-top:8px;font-size:12px;color:var(--red);"><strong>Note:</strong> ${esc(req.reason)}</div>` : "");
-      return `<div class="inbox-card ${esc(req.status)}"><div class="inbox-meta"><div><strong>📅 ${formatNiceDate(req.date)}</strong> — Submitted by <strong>${esc(req.submittedByName)}</strong></div><span class="status-pill ${esc(req.status)}">${esc(req.status)}</span></div>${slotsHtml}${actionsHtml}</div>`;
+      return `<div class="inbox-card ${esc(req.status)}"><div class="inbox-meta"><div><strong>📅 ${formatMizoDateHeader(req.date, (req.slots && req.slots[0]) ? req.slots[0].aHun : "")}</strong> — Submitted by <strong>${esc(req.submittedByName)}</strong></div><span class="status-pill ${esc(req.status)}">${esc(req.status)}</span></div>${slotsHtml}${actionsHtml}</div>`;
     }).join("");
     el.innerHTML = html;
   }
@@ -1720,7 +1908,7 @@
     yData.programList.push({ date: dateISO, dayName: DAY_NAMES[new Date(p[0], p[1]-1, p[2]).getDay()], program: document.getElementById("addDateProg").value.trim(), programHming: document.getElementById("addDateDetail").value.trim() });
     try { await saveYearDoc(yData); closeModal("addDateModal"); renderCalendar(); document.getElementById("entryDatePicker").value = dateISO; onDateChange(); showToast("Added " + formatShortDate(dateISO)); } catch (err) { document.getElementById("addDateError").textContent = err.message; }
   }
-  function openDeleteModal(dateISO) { if (!dateISO) return; pendingDeleteDate = dateISO; document.getElementById("delDateTitle").textContent = formatNiceDate(dateISO); document.getElementById("delCancelReason").value = ""; document.getElementById("deleteModal").classList.add("open"); }
+  function openDeleteModal(dateISO) { if (!dateISO) return; pendingDeleteDate = dateISO; document.getElementById("delDateTitle").textContent = formatMizoDateHeader(dateISO, ""); document.getElementById("delCancelReason").value = ""; document.getElementById("deleteModal").classList.add("open"); }
   async function confirmDeleteDate(mode) {
     const dateISO = pendingDeleteDate, yData = getOrBuildLocalYear(Number(dateISO.slice(0,4))), reason = document.getElementById("delCancelReason").value.trim();
     if (mode === "delete_row") { yData.programList = yData.programList.filter(p => p.date !== dateISO); yData.records = (yData.records || []).filter(r => r.date !== dateISO); }
@@ -1736,7 +1924,7 @@
     initNextQueueDate();
   }
 
-  /* ---------- ROSTER & DUTY SIDEBAR ---------- */
+  /* ---------- ROSTER & DUTY SIDEBAR (WITH MULTI-SELECT SOUND DUTY CHECKBOXES) ---------- */
   function getActiveDutyRoles() { return (rosterData.activeRoles && rosterData.activeRoles.length) ? rosterData.activeRoles : DEFAULT_DUTY_ROLES.slice(); }
   function stepDutySidebarMonth(delta) {
     const p = activeDutySidebarMonth.split("-").map(Number), d = new Date(p[0], p[1] - 1 + delta, 1);
@@ -1751,17 +1939,35 @@
     let tkOpts = `<option value="">-- Select Thawhlawm Group --</option>` + groups.map(g => { const sig = g.members.join(" | "); return `<option value="${esc(sig)}" ${sig === curGroupSig ? "selected" : ""}>${g.label}: ${esc(g.members[0])}</option>`; }).join("");
     let html = `<div class="duty-side-field"><label>Thawhlawm Khawn Tur Te</label><select id="sideTkSelect">${tkOpts}</select></div><div style="font-size:11.5px;font-weight:800;color:var(--navy);text-transform:uppercase;margin:10px 0 6px;">Zai Hruai Tur Te</div>`;
     getActiveDutyRoles().forEach(role => {
-      const curVal = ((mDuty.roles && mDuty.roles[role] && mDuty.roles[role].names) || []).filter(Boolean).join(", ");
-      const poolNames = ((pool.roles && pool.roles[role] && pool.roles[role].names) || []).filter(Boolean);
-      if (curVal && !poolNames.includes(curVal)) poolNames.unshift(curVal);
-      html += `<div class="duty-side-field"><label>${esc(role)}</label><select class="side-role-select" data-role="${esc(role)}"><option value="">-- None --</option>${poolNames.map(n => `<option value="${esc(n)}" ${n===curVal?"selected":""}>${esc(n)}</option>`).join("")}</select></div>`;
+      const curNames = ((mDuty.roles && mDuty.roles[role] && mDuty.roles[role].names) || []).filter(Boolean);
+      const poolNames = ((pool.roles && pool.roles[role] && pool.roles[role].names) || []).filter(Boolean).slice();
+
+      if (role.toLowerCase() === "sound duty") {
+        curNames.forEach(n => { if (!poolNames.includes(n)) poolNames.push(n); });
+        const chkHtml = poolNames.length
+          ? poolNames.map(n => `<label class="sound-check-item"><input type="checkbox" class="side-sound-chk" data-role="${esc(role)}" value="${esc(n)}" ${curNames.includes(n) ? "checked" : ""} /><span>${esc(n)}</span></label>`).join("")
+          : `<em style="font-size:11.5px;color:var(--muted);">Add Sound Duty names in Master Roster first.</em>`;
+        html += `<div class="duty-side-field"><label>${esc(role)} (Select 2–3)</label><div class="sound-check-list">${chkHtml}</div></div>`;
+      } else {
+        const curVal = curNames.join(", ");
+        if (curVal && !poolNames.includes(curVal)) poolNames.unshift(curVal);
+        html += `<div class="duty-side-field"><label>${esc(role)}</label><select class="side-role-select" data-role="${esc(role)}"><option value="">-- None --</option>${poolNames.map(n => `<option value="${esc(n)}" ${n===curVal?"selected":""}>${esc(n)}</option>`).join("")}</select></div>`;
+      }
     });
     document.getElementById("dutySideBody").innerHTML = html;
   }
   async function saveSidebarDuty() {
     if (!isSecyOrDev()) return;
     const tkVal = document.getElementById("sideTkSelect").value, tkMembers = tkVal ? tkVal.split(" | ") : [], roles = {};
-    document.querySelectorAll(".side-role-select").forEach(sel => { const names = sel.value ? sel.value.split(",").map(s => s.trim()).filter(Boolean) : []; roles[sel.dataset.role] = { enabled: names.length > 0, names }; });
+    document.querySelectorAll(".side-role-select").forEach(sel => {
+      const names = sel.value ? sel.value.split(",").map(s => s.trim()).filter(Boolean) : [];
+      roles[sel.dataset.role] = { enabled: names.length > 0, names };
+    });
+    const soundRole = getActiveDutyRoles().find(r => r.toLowerCase() === "sound duty");
+    if (soundRole) {
+      const checkedSound = Array.from(document.querySelectorAll(".side-sound-chk:checked")).map(c => c.value);
+      roles[soundRole] = { enabled: checkedSound.length > 0, names: checkedSound };
+    }
     if (!rosterData.months) rosterData.months = {};
     rosterData.months[activeDutySidebarMonth] = { thawhlawmEnabled: tkMembers.length > 0, thawhlawmGroups: tkMembers.length ? [tkMembers] : [], roles };
     try { await setDoc(doc(db, "config", "roster"), serializeRosterForFirestore(rosterData)); renderCalendar(); showToast("Monthly Duty Saved!"); } catch (err) { showToast("Error: " + err.message); }
@@ -1770,17 +1976,17 @@
     const store = rosterData.masterPool || { thawhlawmEnabled: true, thawhlawmGroups: [["","","",""]], roles: {} }, ed = document.getElementById("rosterEditor");
     ed.innerHTML = ""; const groupsArr = (store.thawhlawmGroups && store.thawhlawmGroups.length) ? store.thawhlawmGroups : [["","","",""]];
     const tDiv = document.createElement("div"); tDiv.className = "roster-role";
-    tDiv.innerHTML = `<label><input type="checkbox" id="tkCheck" ${store.thawhlawmEnabled!==false?"checked":""} /> Thawhlawm Khawn Tur Te</label><div class="roster-sub"><div id="tkGroupsWrap">${groupsArr.map((g, gi) => `<div class="tk-group-box"><div class="tk-group-head"><span>Group ${gi+1}</span><button type="button" class="wb-clear-btn" onclick="this.closest('.tk-group-box').remove()">× Remove</button></div><div class="form-grid">${[0,1,2,3].map(ni => `<input type="text" class="tk-name" value="${esc((g&&g[ni])||'')}" placeholder="Member ${ni+1}" />`).join("")}</div></div>`).join("")}</div><button type="button" class="btn" style="margin-top:8px;align-self:flex-start;" onclick="addTKGroup()">+ Add New Group</button></div>`;
+    tDiv.innerHTML = `<label><input type="checkbox" id="tkCheck" ${store.thawhlawmEnabled!==false?"checked":""} /> Thawhlawm Khawn Tur Te</label><div class="roster-sub"><div id="tkGroupsWrap">${groupsArr.map((g, gi) => `<div class="tk-group-box"><div class="tk-group-head"><span>Group ${gi+1}</span><button type="button" class="wb-clear-btn" onclick="this.closest('.tk-group-box').remove()">${esc(t("wb_remove"))}</button></div><div class="form-grid">${[0,1,2,3].map(ni => `<input type="text" class="tk-name" value="${esc((g&&g[ni])||'')}" placeholder="Member ${ni+1}" />`).join("")}</div></div>`).join("")}</div><button type="button" class="btn" style="margin-top:8px;align-self:flex-start;" onclick="addTKGroup()">+ Add New Group</button></div>`;
     ed.appendChild(tDiv);
     const zai = document.createElement("div"); zai.className = "roster-subheading-banner"; zai.textContent = "♫ Zai Hruai Tur Te"; ed.appendChild(zai);
     getActiveDutyRoles().forEach((role) => {
       const rState = (store.roles && store.roles[role]) || { enabled: true, names: [""] }, rDiv = document.createElement("div"); rDiv.className = "roster-role";
       const namesHtml = ((rState.names && rState.names.length) ? rState.names : [""]).map((n, idx) => `<div class="name-row"><input type="text" class="role-name-input" value="${esc(n)}" placeholder="${idx+1}. Name" /><button type="button" class="wb-clear-btn" onclick="this.closest('.name-row').remove()">×</button></div>`).join("");
-      rDiv.innerHTML = `<div class="roster-role-head"><label><input type="checkbox" class="role-check" data-role="${esc(role)}" ${rState.enabled?"checked":""} /> ${esc(role)}</label><button type="button" class="wb-clear-btn" onclick="removeRosterRole('${esc(role)}')">× Remove Role</button></div><div class="roster-sub"><div class="role-names-list" style="display:flex;flex-direction:column;gap:6px;">${namesHtml}</div><button type="button" class="btn" style="align-self:flex-start;" onclick="addRoleName(this)">+ Add Name</button></div>`;
+      rDiv.innerHTML = `<div class="roster-role-head"><label><input type="checkbox" class="role-check" data-role="${esc(role)}" ${rState.enabled?"checked":""} /> ${esc(role)}</label><button type="button" class="wb-clear-btn" onclick="removeRosterRole('${esc(role)}')">× Remove Role</button></div><div class="roster-sub"><div class="role-names-list" style="display:flex;flex-direction:column;gap:6px;">${namesHtml}</div><button type="button" class="btn" style="align-self:flex-start;" onclick="addRoleName(this)">${esc(t("add_name"))}</button></div>`;
       ed.appendChild(rDiv);
     });
   }
-  function addTKGroup() { const wrap = document.getElementById("tkGroupsWrap"), div = document.createElement("div"); div.className = "tk-group-box"; div.innerHTML = `<div class="tk-group-head"><span>Group ${wrap.children.length+1}</span><button type="button" class="wb-clear-btn" onclick="this.closest('.tk-group-box').remove()">× Remove</button></div><div class="form-grid">${[0,1,2,3].map(ni => `<input type="text" class="tk-name" placeholder="Member ${ni+1}" />`).join("")}</div>`; wrap.appendChild(div); }
+  function addTKGroup() { const wrap = document.getElementById("tkGroupsWrap"), div = document.createElement("div"); div.className = "tk-group-box"; div.innerHTML = `<div class="tk-group-head"><span>Group ${wrap.children.length+1}</span><button type="button" class="wb-clear-btn" onclick="this.closest('.tk-group-box').remove()">${esc(t("wb_remove"))}</button></div><div class="form-grid">${[0,1,2,3].map(ni => `<input type="text" class="tk-name" placeholder="Member ${ni+1}" />`).join("")}</div>`; wrap.appendChild(div); }
   function addRoleName(btn) { const list = btn.closest(".roster-sub").querySelector(".role-names-list"), row = document.createElement("div"); row.className = "name-row"; row.innerHTML = `<input type="text" class="role-name-input" placeholder="Name" /><button type="button" class="wb-clear-btn" onclick="this.closest('.name-row').remove()">×</button>`; list.appendChild(row); }
   async function saveRoster() {
     if (!isSecyOrDev()) return;
@@ -1796,17 +2002,17 @@
 
   function renderDirectoryEditors() {
     const dir = rosterData.memberDirectory || [];
-    const buildCommitteeRow = (m) => `<div class="dir-row committee-row" data-group="committee"><input type="text" class="dir-name" value="${esc(m.name||'')}" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-post" value="${esc(m.designation||'')}" placeholder="Post (Leader / Br. Comt. Member)" /><input type="text" class="dir-roles" value="${esc(m.roles||'')}" placeholder="Extra Role (Optional)" /><input type="text" class="dir-bial" value="${esc(m.bial||'')}" placeholder="Bial (Opt.)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">×</button></div>`;
+    const buildCommitteeRow = (m) => `<div class="dir-row committee-row" data-group="committee"><input type="text" class="dir-name" value="${esc(m.name||'')}" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-post" value="${esc(m.designation||'')}" placeholder="Post (Leader / Br. Comt. Member)" /><input type="text" class="dir-roles" value="${esc(m.roles||'')}" placeholder="${currentLang==='mz'?'Chanvo Dang (Duh chuan)':'Extra Role (Optional)'}" /><input type="text" class="dir-bial" value="${esc(m.bial||'')}" placeholder="Bial (Opt.)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">×</button></div>`;
     const buildMemberRow = (m) => `<div class="dir-row" data-group="member"><input type="text" class="dir-name" value="${esc(m.name||'')}" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-roles" value="${esc(m.roles || m.designation || '')}" placeholder="Role (e.g. Tantu, Bible Chhiar)" /><input type="text" class="dir-bial" value="${esc(m.bial||'')}" placeholder="Bial (Opt.)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">×</button></div>`;
     document.getElementById("committeeDirectoryList").innerHTML = dir.filter(m => (m.group||"committee")==="committee").map(buildCommitteeRow).join("");
     document.getElementById("memberRosterList").innerHTML = dir.filter(m => m.group==="member").map(buildMemberRow).join("");
   }
   function addDirectoryRow(group) {
-    const t = document.getElementById(group === "committee" ? "committeeDirectoryList" : "memberRosterList"), div = document.createElement("div");
+    const tEl = document.getElementById(group === "committee" ? "committeeDirectoryList" : "memberRosterList"), div = document.createElement("div");
     div.innerHTML = group === "committee"
-      ? `<div class="dir-row committee-row" data-group="committee"><input type="text" class="dir-name" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-post" placeholder="Post (Leader / Br. Comt. Member)" /><input type="text" class="dir-roles" placeholder="Extra Role (Optional)" /><input type="text" class="dir-bial" placeholder="Bial (Opt.)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">×</button></div>`
+      ? `<div class="dir-row committee-row" data-group="committee"><input type="text" class="dir-name" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-post" placeholder="Post (Leader / Br. Comt. Member)" /><input type="text" class="dir-roles" placeholder="${currentLang==='mz'?'Chanvo Dang (Duh chuan)':'Extra Role (Optional)'}" /><input type="text" class="dir-bial" placeholder="Bial (Opt.)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">×</button></div>`
       : `<div class="dir-row" data-group="member"><input type="text" class="dir-name" placeholder="Name (auto Tv./Nl.)" /><input type="text" class="dir-roles" placeholder="Role (e.g. Tantu, Bible Chhiar)" /><input type="text" class="dir-bial" placeholder="Bial (Opt.)" /><button type="button" class="wb-clear-btn" onclick="this.closest('.dir-row').remove()">×</button></div>`;
-    t.appendChild(div.firstElementChild);
+    tEl.appendChild(div.firstElementChild);
   }
   async function saveDirectoryAndRoster() {
     if (!isSecyOrDev()) return;
@@ -1828,16 +2034,10 @@
     const allowed = localStorage.getItem("ktp_allow_zoom") === "1";
     const vp = document.getElementById("viewportMeta");
     if (vp) {
-      vp.setAttribute(
-        "content",
-        allowed
-          ? "width=device-width, initial-scale=1.0, minimum-scale=0.8, maximum-scale=2.0, user-scalable=yes"
-          : "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-      );
+      vp.setAttribute("content", allowed ? "width=device-width, initial-scale=1.0, minimum-scale=0.8, maximum-scale=2.0, user-scalable=yes" : "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no");
     }
     const ctrl = document.getElementById("zoomControls");
     if (ctrl) ctrl.classList.toggle("show", allowed);
-
     let level = allowed ? parseFloat(localStorage.getItem("ktp_zoom_level") || "1") : 1;
     if (isNaN(level)) level = 1;
     level = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(level * 10) / 10));
@@ -1845,27 +2045,9 @@
     const pct = document.getElementById("zoomPctLabel");
     if (pct) pct.textContent = Math.round(level * 100) + "%";
   }
-
-  function toggleZoomSetting(allow) {
-    localStorage.setItem("ktp_allow_zoom", allow ? "1" : "0");
-    if (!allow) localStorage.setItem("ktp_zoom_level", "1");
-    applyZoomSetting();
-    showToast(allow ? "Zoom enabled (+ / − buttons active)" : "Zoom locked to 100%");
-  }
-
-  function stepAppZoom(delta) {
-    let cur = parseFloat(localStorage.getItem("ktp_zoom_level") || "1");
-    if (isNaN(cur)) cur = 1;
-    const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round((cur + delta) * 10) / 10));
-    localStorage.setItem("ktp_zoom_level", String(next));
-    applyZoomSetting();
-  }
-
-  function resetAppZoom() {
-    localStorage.setItem("ktp_zoom_level", "1");
-    applyZoomSetting();
-    showToast("Zoom reset to 100%");
-  }
+  function toggleZoomSetting(allow) { localStorage.setItem("ktp_allow_zoom", allow ? "1" : "0"); if (!allow) localStorage.setItem("ktp_zoom_level", "1"); applyZoomSetting(); showToast(allow ? "Zoom enabled (+ / − buttons active)" : "Zoom locked to 100%"); }
+  function stepAppZoom(delta) { let cur = parseFloat(localStorage.getItem("ktp_zoom_level") || "1"); if (isNaN(cur)) cur = 1; const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round((cur + delta) * 10) / 10)); localStorage.setItem("ktp_zoom_level", String(next)); applyZoomSetting(); }
+  function resetAppZoom() { localStorage.setItem("ktp_zoom_level", "1"); applyZoomSetting(); showToast("Zoom reset to 100%"); }
 
   function applyAppAppearance() {
     const theme = localStorage.getItem("ktp_ui_theme") || "light";
@@ -1883,6 +2065,7 @@
     const themeSel = document.getElementById("settingThemeSelect"); if (themeSel) themeSel.value = localStorage.getItem("ktp_ui_theme") || "light";
     const textSel = document.getElementById("settingTextSize"); if (textSel) textSel.value = localStorage.getItem("ktp_text_size") || "normal";
     const zoomChk = document.getElementById("settingZoomToggle"); if (zoomChk) zoomChk.checked = localStorage.getItem("ktp_allow_zoom") === "1";
+    const langSel = document.getElementById("settingLangSelect"); if (langSel) langSel.value = currentLang;
     const chk = document.getElementById("settingNotifToggle"), statusEl = document.getElementById("settingNotifStatus");
     if (!chk || !statusEl) return;
     if (!("Notification" in window)) { chk.checked = false; chk.disabled = true; statusEl.textContent = "Not supported here (on iPhone, Add to Home Screen first)."; return; }
@@ -1930,8 +2113,10 @@
       const mName = MONTHS[Number(mKey.slice(5,7)) - 1], monthProgs = yData.programList.filter(p => p.date.startsWith(mKey));
       const progsHtml = monthProgs.map(p => {
         const recs = (yData.records || []).filter(r => r.date === p.date);
-        const body = recs.map(r => `<div class="pdf-grid">${r.aHun?`<strong>A Hun</strong><span>:</span><span>${esc(r.aHun)}</span>`:""}${r.aHmun?`<strong>A Hmun</strong><span>:</span><span>${esc(r.aHmun)}</span>`:""}${(r.orderedFields||[]).map(f=>`<strong>${esc(f.label)}</strong><span>:</span><span>${esc(f.value)}</span>`).join("")}</div>`).join("");
-        return `<div class="pdf-prog-card"><div class="pdf-prog-date">${formatNiceDate(p.date)} (${esc(p.dayName)})</div><div class="pdf-prog-title">${esc(p.programHming || p.program || "—")}</div>${body}</div>`;
+        const first = recs[0] || {};
+        const headerLine = [formatMizoDateHeader(p.date, first.aHun), first.aHun, first.aHmun].filter(Boolean).join(" • ");
+        const body = recs.map(r => `<div class="pdf-grid">${(r.orderedFields||[]).map(f=>`<strong>${esc(f.label)}</strong><span>:</span><span>${esc(f.value)}</span>`).join("")}</div>`).join("");
+        return `<div class="pdf-prog-card"><div class="pdf-prog-title">${esc(p.programHming || p.program || "—")}</div><div class="pdf-prog-date">${esc(headerLine)}</div>${body}</div>`;
       }).join("");
       html += `<div class="pdf-month-block"><div class="pdf-header"><h1>KTP LAWIPU VENG BRANCH</h1><h2>PROGRAM SHEET — ${mName} ${viewYear}</h2></div>${progsHtml}<div class="pdf-duty-box"><h3>Thawhlawm Khawn Tur Te &amp; Zai Hruai Tur Te</h3>${buildDutySummaryHtml((rosterData.months||{})[mKey]) || "<em>Not assigned yet.</em>"}</div></div>`;
     });
@@ -1939,7 +2124,7 @@
   }
   function copyForWhatsApp(dateISO) {
     const recs = (getOrBuildLocalYear(Number(dateISO.slice(0,4))).records || []).filter(r => r.date === dateISO); if (!recs.length) return;
-    let text = `*KTP LAWIPU VENG BRANCH*\n📅 ${formatNiceDate(dateISO)}\n`;
+    let text = `*KTP LAWIPU VENG BRANCH*\n📅 ${formatMizoDateHeader(dateISO, recs[0].aHun)}\n`;
     recs.forEach((r, i) => {
       if (recs.length > 1) text += `\n*Program ${i+1}*\n`;
       if (r.aHun) text += `⏰ A Hun: ${r.aHun}\n`; if (r.aHmun) text += `📍 A Hmun: ${r.aHmun}\n`;
@@ -1961,7 +2146,7 @@
     if (roleRows) out += `<div style="margin-top:6px;"><strong>Zai Hruai Tur Te:</strong></div><div class="duty-roles-grid">${roleRows}</div>`;
     return out;
   }
-  function keepTitleWithName(t) { return String(t||"").replace(/\b(Tv\.|Nl\.|Pu\.?|Pi\.?|Upa|Rev\.)\s+([A-Z]\.\s*)?(\S+)/g, m => m.replace(/\s+/g, "\u00A0")); }
+  function keepTitleWithName(tStr) { return String(tStr||"").replace(/\b(Tv\.|Nl\.|Pu\.?|Pi\.?|Upa|Rev\.)\s+([A-Z]\.\s*)?(\S+)/g, m => m.replace(/\s+/g, "\u00A0")); }
   function getProgramColorClass(prog, hming) {
     const p = String(prog||"").trim(); if (/^cancelled$/i.test(p)) return "pcolor-cancelled";
     const c = (p + " " + String(hming||"")).toLowerCase();
@@ -1997,9 +2182,8 @@
   if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById("installBtn").style.display = "inline-block"; });
 
-  function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; setTimeout(() => { t.style.display = "none"; }, 2800); }
+  function showToast(msg) { const tEl = document.getElementById("toast"); tEl.textContent = msg; tEl.style.display = "block"; setTimeout(() => { tEl.style.display = "none"; }, 2800); }
   function closeModal(id) { document.getElementById(id).classList.remove("open"); if (id === "loginModal") togglePasswordVisibility(true); }
-  function formatNiceDate(iso) { const p = iso.split("-").map(Number); return `${p[2]} ${["January","February","March","April","May","June","July","August","September","October","November","December"][p[1]-1]} ${p[0]}`; }
   function formatShortDate(iso) { const p = iso.split("-").map(Number); return `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][p[1]-1]} ${p[2]}`; }
   function esc(str) { return String(str||"").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
 
@@ -2017,10 +2201,11 @@
     addDirectoryRow, saveDirectoryAndRoster, loadApprovals, approveAccessRequest, decideApproval,
     loadAllUsers, changeUserRole, setAuthMode, submitAuth, togglePasswordVisibility, closeModal,
     openAcDropdown, pickAcItem, openSettingsModal, toggleNotificationSetting, onAppThemeChange,
-    onTextSizeChange, clearAppCacheAndReload, toggleZoomSetting, stepAppZoom, resetAppZoom
+    onTextSizeChange, onAppLangChange, clearAppCacheAndReload, toggleZoomSetting, stepAppZoom, resetAppZoom
   });
 
   applyAppAppearance();
+  applyLanguage();
   applyHeaderTheme();
   loadAllYearsAndRoster();
 </script>
