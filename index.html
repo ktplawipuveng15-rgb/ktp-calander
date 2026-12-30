@@ -1581,21 +1581,31 @@
     document.getElementById("customNotiAudience").value = "all";
     document.getElementById("customNotiModal").classList.add("open");
   }
-  async function submitCustomNoti() {
+    async function submitCustomNoti() {
     const title = document.getElementById("customNotiTitle").value.trim(), message = document.getElementById("customNotiMsg").value.trim();
     const audience = document.getElementById("customNotiAudience").value;
     if (!title || !message) return showToast("Enter both Title and Message");
     const btn = document.getElementById("btnSendCustomNoti"); btn.disabled = true; btn.textContent = "Sending...";
     try {
+      const res = await fetch("https://ktp-noti-relay.ktplawipuveng15.workers.dev", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, message, audience })
+      });
+      const data = await res.json();
+      if (!res.ok || data.errors) {
+        throw new Error((data.errors && data.errors[0]) || data.error || "Failed to send notification");
+      }
       await addDoc(collection(db, "custom_notifications"), {
         title, message, audience, sentByUid: currentUser.uid, sentByName: currentUser.name, sentByRole: currentUser.role,
-        status: "queued", createdAt: new Date().toISOString()
+        status: "sent", sentAt: new Date().toISOString(), createdAt: new Date().toISOString()
       });
       closeModal("customNotiModal");
-      showToast("Custom Notification queued for dispatch!");
+      showToast("Notification sent!");
     } catch (err) { showToast("Error: " + err.message); }
     finally { btn.disabled = false; btn.textContent = "📢 Send Notice"; }
   }
+
 
   /* ---------- THEMES & SPORTS BALLS ---------- */
   function getEasterDate(year) {
