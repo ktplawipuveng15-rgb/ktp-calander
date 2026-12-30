@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" id="viewportMeta" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KTP Lawipu Veng Branch — Program Calendar</title>
+  <title>KTP Lawipu Veng Branch — Programme Calendar</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#102a54" />
   <link rel="apple-touch-icon" href="icon-180.png" />
@@ -451,6 +451,89 @@
       const m = document.getElementById("notifPromptModal"); if (m) m.classList.remove("open");
     }
   </script>
+    <!-- ...existing head tags... -->
+
+  <style>
+    /* Seamless bronze-gold background matched to splash.mp4 */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(
+        ellipse at 50% 45%,
+        #a89457 0%,
+        #7e6839 48%,
+        #5c4824 100%
+      ) !important;
+    }
+
+    /* Phone view: full width + feathered top & bottom edges */
+    #splashVideo {
+      width: 100% !important;
+      height: auto !important;
+      max-height: 100%;
+      display: block;
+      object-fit: contain !important;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        black 22%,
+        black 78%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        black 22%,
+        black 78%,
+        transparent 100%
+      );
+    }
+
+    /* PC / Landscape view: fills the entire screen naturally */
+    @media (min-aspect-ratio: 4/3) {
+      #splashVideo {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+    }
+
+    /* 3D Embossed Logo (no white circle) */
+    #splashLogoStage {
+      background: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+
+    .splash-logo-3d {
+      background: transparent !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      filter:
+        drop-shadow(0 1px 0 #f7e29c)
+        drop-shadow(0 3px 0 #8a6623)
+        drop-shadow(0 6px 0 #523a10)
+        drop-shadow(0 14px 20px rgba(0, 0, 0, 0.7));
+    }
+
+    /* Warm bronze-gold glass look for Skip & Loading pills */
+    .splash-skip,
+    .splash-status {
+      background: rgba(45, 34, 15, 0.55) !important;
+      border: 1px solid rgba(232, 205, 132, 0.45) !important;
+      color: #f7ebd0 !important;
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+
 </head>
 <body>
 
