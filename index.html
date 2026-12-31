@@ -420,10 +420,36 @@
     }
   </style>
 
-  <!-- OneSignal Web Push -->
+  <!-- ================= ONESIGNAL & NOTIF PREFS START ================= -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+    /* --- Installed App Check & Prefs --- */
+    function isInstalledApp() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+    function getNotifPrefs() {
+      return {
+        program: localStorage.getItem("ktp_notif_program") !== "0",
+        role: localStorage.getItem("ktp_notif_role") === "1",
+        custom: localStorage.getItem("ktp_notif_custom") !== "0"
+      };
+    }
+    function pushNotifPrefsToOneSignal() {
+      const p = getNotifPrefs();
+      window.OneSignalDeferred.push(async (OneSignal) => {
+        try {
+          OneSignal.User.addTags({
+            notif_program: p.program ? "1" : "0",
+            notif_role: p.role ? "1" : "0",
+            notif_custom: p.custom ? "1" : "0"
+          });
+        } catch (_) {}
+      });
+    }
+
+    /* --- OneSignal SDK Init (Auto-Prompt Only When Installed) --- */
     OneSignalDeferred.push(async function(OneSignal) {
       await OneSignal.init({
         appId: "f79a0545-61f9-411f-b93b-2db5371cdf01",
@@ -432,25 +458,36 @@
         notifyButton: { enable: false }
       });
       try { OneSignal.User.addTag("role", localStorage.getItem("ktp_os_role") || "guest"); } catch (_) {}
-      setTimeout(() => {
-        const supported = OneSignal.Notifications.isPushSupported();
-        const alreadyGranted = OneSignal.Notifications.permission;
-        const dismissed = localStorage.getItem("ktp_notif_dismissed") === "1";
-        if (supported && !alreadyGranted && !dismissed) {
-          const modal = document.getElementById("notifPromptModal");
-          if (modal) modal.classList.add("open");
-        }
-      }, 2500);
+      pushNotifPrefsToOneSignal();
+
+      if (isInstalledApp()) {
+        setTimeout(() => {
+          const supported = OneSignal.Notifications.isPushSupported();
+          const alreadyGranted = OneSignal.Notifications.permission;
+          const dismissed = localStorage.getItem("ktp_notif_dismissed") === "1";
+          if (supported && !alreadyGranted && !dismissed) {
+            const modal = document.getElementById("notifPromptModal");
+            if (modal) modal.classList.add("open");
+          }
+        }, 2500);
+      }
     });
+
+    /* --- Installed App Prompt Buttons --- */
     function acceptNotifPrompt() {
       const m = document.getElementById("notifPromptModal"); if (m) m.classList.remove("open");
-      window.OneSignalDeferred.push(async (OneSignal) => { await OneSignal.Notifications.requestPermission(); });
+      window.OneSignalDeferred.push(async (OneSignal) => {
+        await OneSignal.Notifications.requestPermission();
+        pushNotifPrefsToOneSignal();
+      });
     }
     function declineNotifPrompt() {
       localStorage.setItem("ktp_notif_dismissed", "1");
       const m = document.getElementById("notifPromptModal"); if (m) m.classList.remove("open");
     }
   </script>
+  <!-- ================= ONESIGNAL & NOTIF PREFS END ================= -->
+
     <!-- ...existing head tags... -->
 
    <style>
@@ -996,6 +1033,9 @@
     </div>
   </div>
 
+  <!-- ================= NOTIFICATION MODALS & APP SETTINGS START ================= -->
+
+  <!-- --- PWA Allow Notification Modal (Guests & Members) --- -->
   <div class="modal-bg" id="notifPromptModal">
     <div class="modal">
       <h3 style="color:var(--navy);margin-bottom:8px;">🔔 Allow Notification?</h3>
@@ -1007,7 +1047,36 @@
     </div>
   </div>
 
-  <!-- App Settings Modal -->
+  <!-- --- Sign-In Role Reminder Modal (Signed-In Members Only) --- -->
+  <div class="modal-bg" id="roleNotifModal">
+    <div class="modal">
+      <h3 style="color:var(--navy);margin-bottom:6px;">🔔 I chanvo hriattirna i dawng thin duh em?</h3>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:12px;">
+        Do you want to receive custom role reminders? (1st of every month &amp; the day before your assigned role).
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveRoleNotifChoice('all')">Yes (All Notices)</button>
+        <button type="button" class="btn" style="flex:1;" onclick="saveRoleNotifChoice('program_only')">No (Program Only)</button>
+      </div>
+      <button type="button" class="link-btn" style="margin-bottom:8px;" onclick="document.getElementById('roleNotifCustomBox').style.display = document.getElementById('roleNotifCustomBox').style.display === 'none' ? 'block' : 'none'">
+        ⚙ Customise Notifications ▾
+      </button>
+      <div id="roleNotifCustomBox" style="display:none;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px;font-size:13px;">
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;cursor:pointer;">
+          <input type="checkbox" id="rnChkProgram" checked /> <span><strong>Program Notices</strong> (Sun 10 AM &amp; Mon 12 PM)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;cursor:pointer;">
+          <input type="checkbox" id="rnChkRole" checked /> <span><strong>Role Reminders</strong> (1st of Month &amp; Day Before)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;">
+          <input type="checkbox" id="rnChkCustom" checked /> <span><strong>Custom Announcements</strong> (Hnatlang / Urgent)</span>
+        </label>
+        <button type="button" class="btn btn-success" style="width:100%;" onclick="saveRoleNotifChoice('custom')">Save Custom Choice</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- --- App Settings Modal --- -->
   <div class="modal-bg" id="settingsModal">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -1036,6 +1105,23 @@
           <div class="setting-desc" id="settingNotifStatus">Checking notification status...</div>
         </div>
         <label class="switch"><input type="checkbox" id="settingNotifToggle" onchange="toggleNotificationSetting(this.checked)" /><span class="slider"></span></label>
+      </div>
+      <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div class="setting-title">Notification Preferences</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-sm btn-edit" onclick="applyNotifPreset('all')">All Notices</button>
+          <button type="button" class="btn-sm" onclick="applyNotifPreset('program_only')">Program Only</button>
+          <button type="button" class="btn-sm" id="btnPresetRoleOnly" onclick="applyNotifPreset('role_only')">Role Only</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="setNotifProgram" onchange="onNotifPrefChange()" /> <span>Program Notices (Sun 10 AM &amp; Mon Noon)</span>
+        </label>
+        <label id="setNotifRoleWrap" style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="setNotifRole" onchange="onNotifPrefChange()" /> <span>Role Reminders (1st of Month &amp; Day Before)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="setNotifCustom" onchange="onNotifPrefChange()" /> <span>Custom Announcements (Hnatlang / Urgent)</span>
+        </label>
       </div>
       <div class="setting-row">
         <div class="setting-info">
@@ -1081,6 +1167,8 @@
       <div style="display:flex;justify-content:flex-end;margin-top:14px;"><button type="button" class="btn btn-primary" onclick="closeModal('settingsModal')" data-i18n="done">Done</button></div>
     </div>
   </div>
+  <!-- ================= NOTIFICATION MODALS & APP SETTINGS END ================= -->
+
 
   <div class="zoom-controls" id="zoomControls">
     <button type="button" class="zoom-btn" onclick="stepAppZoom(0.1)">+</button>
@@ -1457,6 +1545,7 @@
     });
   }
 
+  /* ================= AUTH STATE & SIGN-IN ROLE PROMPT START ================= */
   onAuthStateChanged(auth, async (fbUser) => {
     if (!fbUser) { currentUser = null; viewAsRole = "developer"; syncOneSignalTags(null); applyRoleUI(); return; }
     try {
@@ -1471,11 +1560,18 @@
         currentUser = { uid: fbUser.uid, email: fbUser.email, username: d.username || "", name: d.name || fbUser.email, role: normalizeRole(d.role), bial: d.bial || "", contact: d.contact || "" };
       }
       syncOneSignalTags(currentUser);
+      if (localStorage.getItem("ktp_role_notif_asked_" + fbUser.uid) !== "1") {
+        setTimeout(() => {
+          const rm = document.getElementById("roleNotifModal");
+          if (rm) rm.classList.add("open");
+        }, 1200);
+      }
       applyRoleUI();
       if (canViewInbox()) await loadApprovals();
       if (canManageUsers()) await loadAllUsers();
     } catch (err) { showToast("Auth error: " + err.message); }
   });
+  /* ================= AUTH STATE & SIGN-IN ROLE PROMPT END ================= */
 
   function applyRoleUI() {
     const effRole = getEffectiveRole();
@@ -2288,6 +2384,9 @@
     document.body.classList.toggle("large-text", (localStorage.getItem("ktp_text_size") || "normal") === "large");
     applyZoomSetting();
   }
+  /* ================= SETTINGS & NOTIF PREFS LOGIC START ================= */
+
+  /* --- Open Settings Modal --- */
   function openSettingsModal() {
     closeModal("loginModal"); const dd = document.getElementById("profileDropdown"); if (dd) dd.classList.remove("open");
     document.getElementById("settingThemeSelect").value = localStorage.getItem("ktp_ui_theme") || "light";
@@ -2296,11 +2395,22 @@
     document.getElementById("settingLangSelect").value = currentLang;
     document.getElementById("settingViewAsSelect").value = viewAsRole;
     document.getElementById("settingViewAsRow").style.display = isRealDev() ? "flex" : "none";
+
+    const np = getNotifPrefs();
+    document.getElementById("setNotifProgram").checked = np.program;
+    document.getElementById("setNotifRole").checked = np.role;
+    document.getElementById("setNotifCustom").checked = np.custom;
+    const showRoleOpt = !!currentUser;
+    document.getElementById("setNotifRoleWrap").style.display = showRoleOpt ? "flex" : "none";
+    document.getElementById("btnPresetRoleOnly").style.display = showRoleOpt ? "inline-block" : "none";
+
     const chk = document.getElementById("settingNotifToggle"), st = document.getElementById("settingNotifStatus");
     if (!("Notification" in window)) { chk.checked = false; chk.disabled = true; st.textContent = "Not supported here."; }
     else { window.OneSignalDeferred.push(async (OneSignal) => { const p = Notification.permission, o = OneSignal.User.PushSubscription.optedIn; chk.checked = (p === "granted" && o); st.textContent = p === "denied" ? "Blocked in browser settings." : (chk.checked ? "On — Receiving reminders." : "Off"); }); }
     document.getElementById("settingsModal").classList.add("open");
   }
+
+  /* --- Toggle Push Notification --- */
   function toggleNotificationSetting(wantOn) {
     window.OneSignalDeferred.push(async (OneSignal) => {
       if (wantOn) { localStorage.removeItem("ktp_notif_dismissed"); if (Notification.permission !== "granted") await OneSignal.Notifications.requestPermission(); if (Notification.permission === "granted") await OneSignal.User.PushSubscription.optIn(); }
@@ -2308,6 +2418,42 @@
       openSettingsModal();
     });
   }
+
+  /* --- Sign-In Role Reminder & Settings Checkboxes --- */
+  function saveRoleNotifChoice(mode) {
+    let prog = true, role = true, cust = true;
+    if (mode === "program_only") { prog = true; role = false; cust = true; }
+    else if (mode === "custom") {
+      prog = document.getElementById("rnChkProgram").checked;
+      role = document.getElementById("rnChkRole").checked;
+      cust = document.getElementById("rnChkCustom").checked;
+    }
+    localStorage.setItem("ktp_notif_program", prog ? "1" : "0");
+    localStorage.setItem("ktp_notif_role", role ? "1" : "0");
+    localStorage.setItem("ktp_notif_custom", cust ? "1" : "0");
+    if (currentUser) localStorage.setItem("ktp_role_notif_asked_" + currentUser.uid, "1");
+    closeModal("roleNotifModal");
+    window.OneSignalDeferred.push(async (OneSignal) => {
+      if (Notification.permission !== "granted") await OneSignal.Notifications.requestPermission();
+      pushNotifPrefsToOneSignal();
+    });
+    showToast("Notification preferences saved!");
+  }
+  function applyNotifPreset(preset) {
+    document.getElementById("setNotifProgram").checked = (preset === "all" || preset === "program_only");
+    document.getElementById("setNotifRole").checked = (preset === "all" || preset === "role_only");
+    document.getElementById("setNotifCustom").checked = true;
+    onNotifPrefChange();
+  }
+  function onNotifPrefChange() {
+    localStorage.setItem("ktp_notif_program", document.getElementById("setNotifProgram").checked ? "1" : "0");
+    localStorage.setItem("ktp_notif_role", document.getElementById("setNotifRole").checked ? "1" : "0");
+    localStorage.setItem("ktp_notif_custom", document.getElementById("setNotifCustom").checked ? "1" : "0");
+    pushNotifPrefsToOneSignal();
+    showToast("Preferences updated");
+  }
+  /* ================= SETTINGS & NOTIF PREFS LOGIC END ================= */
+
   function onAppThemeChange(val) { localStorage.setItem("ktp_ui_theme", val); applyAppAppearance(); }
   function onTextSizeChange(val) { localStorage.setItem("ktp_text_size", val); applyAppAppearance(); }
   async function clearAppCacheAndReload() { try { if ("caches" in window) { const k = await caches.keys(); await Promise.all(k.map(c => caches.delete(c))); } } catch (_) {} window.location.reload(); }
@@ -2391,6 +2537,7 @@
   function formatShortDate(iso) { const p = iso.split("-").map(Number); return `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][p[1]-1]} ${p[2]}`; }
   function esc(str) { return String(str||"").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
 
+      /* ================= WINDOW EXPORTS START ================= */
   Object.assign(window, {
     forceHideSplash, spawnBouncingBall, onProfileBtnClick, onThemePreviewChange, logoutAdmin, setViewAsRole,
     switchAdminView, refreshAllData: loadAllYearsAndRoster, openPdfModal, generateAndPrintPDF,
@@ -2406,9 +2553,15 @@
     clearEditingDraft, loadAllUsers, changeUserRole, transferBranchSecretary, openCustomNotiModal, submitCustomNoti,
     submitAuth, togglePasswordVisibility, closeModal, openAcDropdown, pickAcItem, openRegNameDropdown, pickRegName,
     openSettingsModal, toggleNotificationSetting, onAppThemeChange, onTextSizeChange, onAppLangChange,
-    clearAppCacheAndReload, toggleZoomSetting, stepAppZoom, resetAppZoom
+    clearAppCacheAndReload, toggleZoomSetting, stepAppZoom, resetAppZoom,
+    saveRoleNotifChoice, applyNotifPreset, onNotifPrefChange
   });
+  /* ================= WINDOW EXPORTS END ================= */
+```[cite: 2]
 
+---
+
+Once you commit those 4 blocks, upload **`scripts/notify.js`** next and we'll update the automated Sunday 10 AM, Monday 12 PM, and 1st-of-the-month Role Reminders using the same barrier-marker format.
   applyAppAppearance();
   applyLanguage();
   applyHeaderTheme();
