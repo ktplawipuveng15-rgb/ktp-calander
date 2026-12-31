@@ -1,206 +1,41 @@
-/* ================= SETUP & HELPERS START ================= */
-const admin = require("firebase-admin");
+name: KTP Push Notifications
 
-const APP_ID = process.env.ONESIGNAL_APP_ID;
-const API_KEY = process.env.ONESIGNAL_REST_API_KEY;
-const SERVICE_ACCOUNT = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || "{}");
+on:
+  schedule:
+    - cron: '30 4 * * 0'
+    - cron: '30 6 * * 1'
+    - cron: '30 1 * * *'
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Test Mode (program_sun, program_mon, role_12h, role_monthly)'
+        required: true
+        default: 'program_sun'
 
-admin.initializeApp({ credential: admin.credential.cert(SERVICE_ACCOUNT) });
-const db = admin.firestore();
-
-function getISTDate(offsetDays = 0) {
-  const now = new Date();
-  const ist = new Date(now.getTime() + 5.5 * 60 * 60 * 1000 + offsetDays * 86400000);
-  const y = ist.getUTCFullYear();
-  const m = String(ist.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(ist.getUTCDate()).padStart(2, "0");
-  return { iso: `${y}-${m}-${d}`, year: y, monthKey: `${y}-${m}`, day: ist.getUTCDate(), dow: ist.getUTCDay() };
-}
-
-function norm(str) {
-  return String(str || "").toLowerCase().replace(/[.,()\-]/g, " ").replace(/\s+/g, " ").trim();
-}
-function stripTitle(str) {
-  return norm(str).replace(/^(tv|nl|pu|pi|t upa|upa|rev|pastor|pro pastor|dr|prof)\s+/, "").trim();
-}
-
-async function sendOneSignal({ title, message, filters }) {
-  const res = await fetch("https://api.onesignal.com/notifications", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Key ${API_KEY}`
-    },
-    body: JSON.stringify({
-      app_id: APP_ID,
-      headings: { en: title },
-      contents: { en: message },
-      filters
-    })
-  });
-  const data = await res.json();
-  console.log("OneSignal response:", JSON.stringify(data));
-  return data;
-}
-
-async function getYearData(year) {
-  const snap = await db.collection("years").doc(String(year)).get();
-  return snap.exists ? snap.data() : { programList: [], records: [] };
-}
-
-async function getRegisteredUsers() {
-  const snap = await db.collection("users").get();
-  const list = [];
-  snap.forEach((doc) => {
-    const d = doc.data();
-    if (d.name) list.push({ name: d.name, tag: norm(d.name), core: stripTitle(d.name) });
-  });
-  return list;
-}
-/* ================= SETUP & HELPERS END ================= */
-
-
-/* ================= PROGRAM REMINDERS (SUN 10 AM & MON 12 PM) START ================= */
-async function runProgramReminder(offsetDays, label) {
-  const target = getISTDate(offsetDays);
-  const yData = await getYearData(target.year);
-  const progRow = (yData.programList || []).find((p) => p.date === target.iso);
-
-  if (!progRow || /^cancelled$/i.test(String(progRow.program || "").trim())) {
-    console.log(`No active program on ${target.iso}. Skipping.`);
-    return;
-  }
-
-  const recs = (yData.records || []).filter((r) => r.date === target.iso);
-  const first = recs[0] || {};
-  const titleText = progRow.programHming || progRow.program || "KTP Inkhawm";
-  const timeVenue = [first.aHun || "7:00 PM", first.aHmun || "Biak In"].filter(Boolean).join(" • ");
-
-  await sendOneSignal({
-    title: `📅 KTP Program (${label})`,
-    message: `${titleText} (${timeVenue})`,
-    filters: [{ field: "tag", key: "notif_program", relation: "!=", value: "0" }]
-  });
-}
-/* ================= PROGRAM REMINDERS END ================= */
-
-
-/* ================= 12-HOUR ROLE REMINDER (DAILY 7 AM) START ================= */
-async function runRole12hReminder() {
-  const today = getISTDate(0);
-  const yData = await getYearData(today.year);
-  const progRow = (yData.programList || []).find((p) => p.date === today.iso);
-
-  if (!progRow || /^cancelled$/i.test(String(progRow.program || "").trim())) {
-    console.log(`No active program today (${today.iso}).`);
-    return;
-  }
-
-  const recs = (yData.records || []).filter((r) => r.date === today.iso);
-  const users = await getRegisteredUsers();
-
-  for (const user of users) {
-    if (!user.core) continue;
-    const hitRoles = [];
-    for (const r of recs) {
-      for (const f of (r.orderedFields || [])) {
-        if (f.value && stripTitle(f.value).includes(user.core)) hitRoles.push(f.label);
-      }
-    }
-    if (hitRoles.length > 0) {
-      const first = recs[0] || {};
-      await sendOneSignal({
-        title: `🔔 Vawiin I Chanvo (${hitRoles.join(", ")})`,
-        message: `Vawiin ${first.aHun || "7:00 PM"} (${first.aHmun || "Biak In"}) ah ${hitRoles.join(", ")} i ni e.`,
-        filters: [
-          { field: "tag", key: "member_name", relation: "=", value: user.tag },
-          { operator: "AND" },
-          { field: "tag", key: "notif_role", relation: "=", value: "1" }
-        ]
-      });
-    }
-  }
-}
-/* ================= 12-HOUR ROLE REMINDER END ================= */
-
-
-/* ================= MONTHLY ROLE REMINDER (1ST OF MONTH / EARLY MONDAY) START ================= */
-async function runMonthlyRoleReminder() {
-  const today = getISTDate(0);
-  const in7Days = getISTDate(7);
-
-  // Send if today is the 1st (and NOT Monday), OR if 7 days from now is the 1st AND it's a Monday
-  let targetMonthKey = null;
-  if (today.day === 1 && today.dow !== 1) targetMonthKey = today.monthKey;
-  else if (in7Days.day === 1 && in7Days.dow === 1) targetMonthKey = in7Days.monthKey;
-
-  if (!targetMonthKey) {
-    console.log("Not a monthly role reminder day. Skipping.");
-    return;
-  }
-
-  const targetYear = Number(targetMonthKey.slice(0, 4));
-  const [yData, rosterSnap, users] = await Promise.all([
-    getYearData(targetYear),
-    db.collection("config").doc("roster").get(),
-    getRegisteredUsers()
-  ]);
-
-  const mDuty = (rosterSnap.exists && rosterSnap.data().months && rosterSnap.data().months[targetMonthKey]) || {};
-  const monthRecs = (yData.records || []).filter((r) => String(r.date || "").startsWith(targetMonthKey));
-
-  for (const user of users) {
-    if (!user.core) continue;
-    const duties = [];
-
-    // Check Monthly Roster (Thawhlawm & Zai Hruai)
-    if (mDuty.thawhlawmEnabled && (mDuty.thawhlawmGroups || []).some((g) => ((g && g.members) || g || []).some((n) => stripTitle(n).includes(user.core)))) {
-      duties.push("Thawhlawm Khawntu");
-    }
-    for (const [roleName, roleObj] of Object.entries(mDuty.roles || {})) {
-      if (roleObj && roleObj.enabled && (roleObj.names || []).some((n) => stripTitle(n).includes(user.core))) {
-        duties.push(roleName);
-      }
-    }
-
-    // Check Weekly Program Roles for the month
-    for (const r of monthRecs) {
-      for (const f of (r.orderedFields || [])) {
-        if (f.value && stripTitle(f.value).includes(user.core)) {
-          duties.push(`${f.label} (${r.date.slice(8, 10)})`);
-        }
-      }
-    }
-
-    if (duties.length > 0) {
-      await sendOneSignal({
-        title: `📋 ${targetMonthKey} I Chanvo Te`,
-        message: `He thla chhunga i chanvo te: ${duties.join(", ")}.`,
-        filters: [
-          { field: "tag", key: "member_name", relation: "=", value: user.tag },
-          { operator: "AND" },
-          { field: "tag", key: "notif_role", relation: "=", value: "1" }
-        ]
-      });
-    }
-  }
-}
-/* ================= MONTHLY ROLE REMINDER END ================= */
-
-
-/* ================= MAIN RUNNER START ================= */
-(async () => {
-  const mode = process.argv[2] || "program_sun";
-  console.log("Running KTP notify mode:", mode);
-  try {
-    if (mode === "program_sun") await runProgramReminder(1, "Naktuk Thawhtan");
-    else if (mode === "program_mon") await runProgramReminder(0, "Zanin");
-    else if (mode === "role_12h") await runRole12hReminder();
-    else if (mode === "role_monthly") await runMonthlyRoleReminder();
-    else console.log("Unknown mode:", mode);
-  } catch (err) {
-    console.error("Notify error:", err);
-    process.exit(1);
-  }
-})();
-/* ================= MAIN RUNNER END ================= */
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install firebase-admin
+      - name: Run Notification Script
+        env:
+          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            node scripts/notify.js "${{ github.event.inputs.mode }}"
+          elif [ "${{ github.event.schedule }}" = "30 4 * * 0" ]; then
+            node scripts/notify.js program_sun
+          elif [ "${{ github.event.schedule }}" = "30 6 * * 1" ]; then
+            node scripts/notify.js program_mon
+          elif [ "${{ github.event.schedule }}" = "30 1 * * *" ]; then
+            node scripts/notify.js role_12h
+          elif [ "${{ github.event.schedule }}" = "30 3 * * *" ]; then
+            node scripts/notify.js role_monthly
+          fi
