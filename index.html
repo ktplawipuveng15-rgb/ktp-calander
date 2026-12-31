@@ -300,13 +300,15 @@
     .inbox-card.pending { border-left: 4px solid #f59e0b; }
     .inbox-card.priority { border-left: 5px solid #2563eb; background: #f8faff; }
     .inbox-card.approved { border-left: 4px solid #16a34a; opacity: 0.85; }
-    .inbox-card.denied, .inbox-card.cancelled { border-left: 4px solid #dc2626; opacity: 0.8; }
+    .inbox-card.edited { border-left: 4px solid #2563eb; opacity: 0.92; }     
+    .inbox-card.rejected, .inbox-card.denied, .inbox-card.cancelled { border-left: 4px solid #dc2626; opacity: 0.8; }
     .inbox-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
     .status-pill { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }
     .status-pill.pending { background: #fef3c7; color: #b45309; }
     .status-pill.priority { background: #2563eb; color: #fff; }
     .status-pill.approved { background: #dcfce7; color: #166534; }
-    .status-pill.denied, .status-pill.cancelled { background: #fee2e2; color: #991b1b; }
+    .status-pill.edited { background: #dbeafe; color: #1d4ed8; }     
+    .status-pill.rejected, .status-pill.denied, .status-pill.cancelled { background: #fee2e2; color: #991b1b; }
 
     .user-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; background: #f8fafc; }
     .user-row.pending-user { background: #fffbeb; border-color: #fde047; }
@@ -392,6 +394,7 @@
     body.dark-mode .slot-box, body.dark-mode .modal, body.dark-mode .profile-dropdown, body.dark-mode .word-box, body.dark-mode .roster-role, body.dark-mode .inbox-card, body.dark-mode .ac-list { background: #1e293b; color: #f1f5f9; border-color: #334155; }
     body.dark-mode .inbox-card.priority { background: #172554; }
     body.dark-mode .prog-detail, body.dark-mode .legal-scroll, body.dark-mode .info-modal-body { color: #cbd5e1; }
+    body.dark-mode .legal-head h3, body.dark-mode .legal-scroll h4, body.dark-mode .modal h3 { color: #93c5fd !important; }
     body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background: #0f172a; color: #f1f5f9; border-color: #475569; }
     body.dark-mode .full-cal-item:hover, body.dark-mode .ac-item:hover { background: #334155; }
     body.dark-mode .queue-title-label, body.dark-mode .field-group label, body.dark-mode .word-box-title, body.dark-mode .duty-side-field label { color: #e2e8f0; }
@@ -851,60 +854,44 @@
     </section>
   </div>
 
+  <!-- ================= FOOTER & LEGAL MODALS START ================= -->
   <footer class="app-footer">
     <div><strong>KTP Lawipu Veng Branch — Program Calendar</strong></div>
     <div>Created in 2026 • Active from 2027 • Developed by <strong>Lalchhuanawma</strong></div>
     <div class="footer-links">
-      <button type="button" class="footer-link-btn" onclick="document.getElementById('aboutModal').classList.add('open')">About Us</button>
+      <button type="button" class="footer-link-btn" data-i18n="about_us" onclick="document.getElementById('aboutModal').classList.add('open')">About Us</button>
       <span>•</span>
-      <button type="button" class="footer-link-btn" onclick="document.getElementById('termsModal').classList.add('open')">Terms &amp; Conditions</button>
+      <button type="button" class="footer-link-btn" data-i18n="terms_cond" onclick="document.getElementById('termsModal').classList.add('open')">Terms &amp; Conditions</button>
       <span>•</span>
-      <button type="button" class="footer-link-btn" onclick="document.getElementById('privacyModal').classList.add('open')">Privacy Policy</button>
+      <button type="button" class="footer-link-btn" data-i18n="privacy_pol" onclick="document.getElementById('privacyModal').classList.add('open')">Privacy Policy</button>
     </div>
   </footer>
 
   <!-- Modals -->
   <div class="modal-bg" id="aboutModal">
     <div class="modal">
-      <h3 style="color:var(--navy);margin-bottom:8px;">About Us</h3>
-      <div class="info-modal-body">
-        <p>The <strong>KTP Lawipu Veng Branch Program Calendar</strong> helps branch members view weekly programs, monthly duties, and personal reminders easily on any device.</p>
-        <div class="info-meta-box"><div><strong>Organization:</strong> Kristian Thalai Pawl, Lawipu Veng Branch</div><div><strong>Developer:</strong> Lalchhuanawma (2026)</div></div>
-      </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:12px;"><button type="button" class="btn btn-primary" onclick="closeModal('aboutModal')">Close</button></div>
+      <h3 style="color:var(--navy);margin-bottom:8px;" data-i18n="about_us">About Us</h3>
+      <div class="info-modal-body" id="aboutModalBody"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;"><button type="button" class="btn btn-primary" data-i18n="close_btn" onclick="closeModal('aboutModal')">Close</button></div>
     </div>
   </div>
 
   <div class="modal-bg" id="termsModal">
     <div class="modal modal-legal">
-      <div class="legal-head"><h3>Terms &amp; Conditions</h3><button type="button" class="legal-close-x" onclick="closeModal('termsModal')">×</button></div>
-      <div class="legal-scroll">
-        <div class="info-meta-box"><div><strong>Developer:</strong> Lalchhuanawma • lalchhuanawmachhuana@gmail.com • 9774460946</div></div>
-        <h4>1. Free Use</h4><p>Provided free of charge to KTP Lawipu Veng Branch for internal scheduling. Source code ownership remains with the Developer.</p>
-        <h4>2. Accuracy</h4><p>Official Branch Committee announcements take precedence in case of conflict.</p>
-      </div>
-      <div class="legal-foot"><button type="button" class="btn btn-primary" onclick="closeModal('termsModal')">I Understand</button></div>
+      <div class="legal-head"><h3 data-i18n="terms_cond">Terms &amp; Conditions</h3><button type="button" class="legal-close-x" onclick="closeModal('termsModal')">×</button></div>
+      <div class="legal-scroll" id="termsModalBody"></div>
+      <div class="legal-foot"><button type="button" class="btn btn-primary" data-i18n="i_understand" onclick="closeModal('termsModal')">I Understand</button></div>
     </div>
   </div>
 
   <div class="modal-bg" id="privacyModal">
     <div class="modal modal-legal">
-      <div class="legal-head"><h3>Privacy Policy</h3><button type="button" class="legal-close-x" onclick="closeModal('privacyModal')">×</button></div>
-      <div class="legal-scroll">
-        <div class="info-meta-box"><div><strong>Developer:</strong> Lalchhuanawma • lalchhuanawmachhuana@gmail.com</div></div>
-        <h4>1. Data Handled</h4><p>Stores Branch program dates, duties, and optional Member profiles (Name, Contact, Upa Bial) in Google Firebase Firestore. Push notifications are delivered via OneSignal.</p>
-      </div>
-      <div class="legal-foot"><button type="button" class="btn btn-primary" onclick="closeModal('privacyModal')">Close</button></div>
+      <div class="legal-head"><h3 data-i18n="privacy_pol">Privacy Policy</h3><button type="button" class="legal-close-x" onclick="closeModal('privacyModal')">×</button></div>
+      <div class="legal-scroll" id="privacyModalBody"></div>
+      <div class="legal-foot"><button type="button" class="btn btn-primary" data-i18n="close_btn" onclick="closeModal('privacyModal')">Close</button></div>
     </div>
   </div>
-
-  <div class="modal-bg" id="pdfModal">
-    <div class="modal">
-      <h3 style="color:var(--navy);margin-bottom:6px;" data-i18n="pdf_title">Download Program PDF</h3>
-      <div class="field-group" style="margin-bottom:14px;"><label for="pdfMonthSelect" data-i18n="pdf_select_month">Select Month to Download</label><select id="pdfMonthSelect"></select></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" class="btn" onclick="closeModal('pdfModal')" data-i18n="cancel">Cancel</button><button type="button" class="btn btn-primary" onclick="generateAndPrintPDF()" data-i18n="pdf_save">⬇ Save / Print PDF</button></div>
-    </div>
-  </div>
+  <!-- ================= FOOTER & LEGAL MODALS END ================= -->
 
   <!-- SMART SIGN-IN / AUTO-REGISTER MODAL -->
   <div class="modal-bg" id="loginModal">
@@ -1218,7 +1205,7 @@
     guest: "Guest"
   };
 
-  const I18N = {
+    const I18N = {
     en: {
       tab_calendar: "Full Calendar", tab_entry: "Entry", tab_roster: "Roster", tab_inbox: "Inbox", tab_users: "Users",
       btn_refresh: "↻ Refresh", btn_install: "📲 Install App", btn_pdf: "⬇ Download PDF", overview: "Overview",
@@ -1243,7 +1230,9 @@
       wb_title: "▤ Word Box (All Fields Optional — Type to Search)", wb_optional: "(Optional)", wb_clear: "× Clear", wb_remove: "× Remove",
       add_custom_field: "+ Add Custom Field / Heading (e.g. Solo, Hruaitu, Thupui Hawngtu)",
       select_prog: "-- Select Common Program --", or_custom_prog: "OR Custom Program:", prog_detail_lbl: "Program Detail / Hming:",
-      add_name: "+ Add Name", no_requests: "No requests or submissions yet."
+      add_name: "+ Add Name", no_requests: "No requests or submissions yet.",
+      about_us: "About Us", terms_cond: "Terms & Conditions", privacy_pol: "Privacy Policy",
+      close_btn: "Close", i_understand: "I Understand"
     },
     mz: {
       tab_calendar: "Calendar Pum", tab_entry: "Chhutluhna", tab_roster: "Roster", tab_inbox: "Bawm", tab_users: "Hmangtute",
@@ -1269,9 +1258,12 @@
       wb_title: "▤ Word Box (Duh Chuan Dah Theih Vek — Zawn Nan Chhu Rawh)", wb_optional: "(Duh chuan)", wb_clear: "× Thai Bo", wb_remove: "× Paih",
       add_custom_field: "+ Chanvo / Thupui Dang Belh Rawh (entirnan: Solo, Hruaitu)",
       select_prog: "-- Program Tlanglawn Thlang Rawh --", or_custom_prog: "EMAW Program Dang:", prog_detail_lbl: "Program Hming / Sawifiahna:",
-      add_name: "+ Hming Belh", no_requests: "Dilna emaw program thehluh emaw a la awm lo."
+      add_name: "+ Hming Belh", no_requests: "Dilna emaw program thehluh emaw a la awm lo.",
+      about_us: "Kan Chanchin", terms_cond: "Dan leh Hrai (Terms)", privacy_pol: "Privacy Policy",
+      close_btn: "Khâr Rawh", i_understand: "Ka Hrethiam E"
     }
   };
+
 
   let currentLang = localStorage.getItem("ktp_lang") || "en";
   const t = (k) => (I18N[currentLang] && I18N[currentLang][k]) || I18N.en[k] || k;
@@ -1355,7 +1347,7 @@
     return `Ni ${p[2]} ${MONTH_TITLE[p[1] - 1]}, ${p[0]} (${dayLabel})`;
   }
 
-  /* ---------- LANGUAGE ---------- */
+    /* ================= LANGUAGE & LEGAL CONTENT START ================= */
   function applyLanguage() {
     document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.getAttribute("data-i18n"); if (k) el.textContent = t(k); });
     const subBtn = document.getElementById("btnEntrySubmit");
@@ -1364,6 +1356,7 @@
     if (nyLbl) nyLbl.textContent = currentLang === "mz" ? `+ ${CURRENT_YEAR + 1} Tilang Rawh` : `+ Show ${CURRENT_YEAR + 1}`;
     const langSel = document.getElementById("settingLangSelect");
     if (langSel) langSel.value = currentLang;
+    renderLegalContent();
     if (dataLoadedOnce) {
       renderCalendar();
       if (canUseEntry() && currentAdminTab === "entry") onDateChange();
@@ -1371,7 +1364,42 @@
       if (canViewInbox() && currentAdminTab === "inbox") renderInboxList();
     }
   }
+
+  function renderLegalContent() {
+    const isMz = currentLang === "mz";
+    const aboutEl = document.getElementById("aboutModalBody");
+    const termsEl = document.getElementById("termsModalBody");
+    const privEl = document.getElementById("privacyModalBody");
+
+    if (aboutEl) {
+      aboutEl.innerHTML = isMz
+        ? `<p><strong>KTP Lawipu Veng Branch Program Calendar</strong> hi Branch member-te tan chawlhkar tin inkhawm program, thla tin duty, leh mahni chanvo hriattirna awlsam taka en theihna tura siam a ni.</p>
+           <div class="info-meta-box"><div><strong>Pawl:</strong> Kristian Ṭhalai Pawl, Lawipu Veng Branch</div><div><strong>Siamtu (Developer):</strong> Lalchhuanawma (2026)</div></div>`
+        : `<p>The <strong>KTP Lawipu Veng Branch Program Calendar</strong> helps branch members view weekly programs, monthly duties, and personal reminders easily on any device.</p>
+           <div class="info-meta-box"><div><strong>Organization:</strong> Kristian Thalai Pawl, Lawipu Veng Branch</div><div><strong>Developer:</strong> Lalchhuanawma (2026)</div></div>`;
+    }
+
+    if (termsEl) {
+      termsEl.innerHTML = isMz
+        ? `<div class="info-meta-box"><div><strong>Siamtu:</strong> Lalchhuanawma • lalchhuanawmachhuana@gmail.com • 9774460946</div></div>
+           <h4>1. A Thlawna Hman Theih</h4><p>He app hi KTP Lawipu Veng Branch-in program leh duty inruahman nan a thlawna hman tura pek a ni. Source code neitu erawh Developer a ni reng ang.</p>
+           <h4>2. Program Dikna</h4><p>Program leh hun inthlak a awm palhin Branch Committee thuchhuah official chu a dik zawk leh pawm tur a ni ang.</p>`
+        : `<div class="info-meta-box"><div><strong>Developer:</strong> Lalchhuanawma • lalchhuanawmachhuana@gmail.com • 9774460946</div></div>
+           <h4>1. Free Use</h4><p>Provided free of charge to KTP Lawipu Veng Branch for internal scheduling. Source code ownership remains with the Developer.</p>
+           <h4>2. Accuracy</h4><p>Official Branch Committee announcements take precedence in case of conflict.</p>`;
+    }
+
+    if (privEl) {
+      privEl.innerHTML = isMz
+        ? `<div class="info-meta-box"><div><strong>Siamtu:</strong> Lalchhuanawma • lalchhuanawmachhuana@gmail.com</div></div>
+           <h4>1. Data Vawn Ṭhatte</h4><p>Branch program, thla tin duty, leh member in-register-te hming, phone number, leh Upa Bial-te chu Google Firebase Firestore-ah him taka vawn ṭhat a ni. Push notification thawn nan OneSignal hman a ni.</p>`
+        : `<div class="info-meta-box"><div><strong>Developer:</strong> Lalchhuanawma • lalchhuanawmachhuana@gmail.com</div></div>
+           <h4>1. Data Handled</h4><p>Stores Branch program dates, duties, and optional Member profiles (Name, Contact, Upa Bial) in Google Firebase Firestore. Push notifications are delivered via OneSignal.</p>`;
+    }
+  }
+
   function onAppLangChange(val) { currentLang = val === "mz" ? "mz" : "en"; localStorage.setItem("ktp_lang", currentLang); applyLanguage(); showToast(currentLang === "mz" ? "Ṭawng: Mizo" : "Language: English"); }
+  /* ================= LANGUAGE & LEGAL CONTENT END ================= */
 
   /* ---------- SMART MIZO NAME FORMATTER & SEARCH ---------- */
   function formatMizoName(raw) {
@@ -2060,12 +2088,45 @@
     yData.skippedDates = (yData.skippedDates || []).filter(d => d !== dateISO);
     await saveYearDoc(yData);
   }
+   /* ================= APPROVAL INBOX & AUTO-CLEANUP START ================= */
+  const INBOX_24H_MS = 24 * 60 * 60 * 1000;
+  const INBOX_7D_MS = 7 * INBOX_24H_MS;
+
+  function computeEditedKeys(oldSlots, newSlots) {
+    const keys = [];
+    (newSlots || []).forEach((ns, idx) => {
+      const os = (oldSlots && oldSlots[idx]) || {};
+      if (String(os.programHming || os.program || "") !== String(ns.programHming || ns.program || "")) keys.push(`${idx}:title`);
+      if (String(os.aHun || "") !== String(ns.aHun || "")) keys.push(`${idx}:aHun`);
+      if (String(os.aHmun || "") !== String(ns.aHmun || "")) keys.push(`${idx}:aHmun`);
+      const oldMap = {};
+      (os.orderedFields || []).forEach(f => { oldMap[f.label] = String(f.value || ""); });
+      (ns.orderedFields || []).forEach(f => {
+        if (oldMap[f.label] !== String(f.value || "")) keys.push(`${idx}:field:${f.label}`);
+      });
+    });
+    return keys;
+  }
+
   async function confirmUpload() {
     const btn = document.getElementById("confirmUploadBtn"); btn.disabled = true; btn.textContent = "Saving...";
     try {
       if (canPublishLive()) {
         await publishProgramToYear(pendingPayload.date, pendingPayload.slots);
-        if (editingDraftId) { await updateDoc(doc(db, "pending_approvals", editingDraftId), { status: "approved", slots: pendingPayload.slots }); clearEditingDraft(); await loadApprovals(); }
+        if (editingDraftId) {
+          const orig = approvalsList.find(a => a.id === editingDraftId);
+          const editedKeys = orig ? computeEditedKeys(orig.slots || [], pendingPayload.slots) : [];
+          const newStatus = editedKeys.length > 0 ? "edited" : "approved";
+          await updateDoc(doc(db, "pending_approvals", editingDraftId), {
+            status: newStatus,
+            slots: pendingPayload.slots,
+            editedKeys,
+            decidedAt: new Date().toISOString(),
+            decidedByName: currentUser.name
+          });
+          clearEditingDraft();
+          await loadApprovals();
+        }
         closeModal("finalModal"); renderCalendar(); applyHeaderTheme(); onDateChange(); showToast("Published " + formatShortDate(pendingPayload.date) + "!");
       } else {
         const effRole = getEffectiveRole();
@@ -2088,12 +2149,43 @@
     finally { btn.disabled = false; btn.textContent = canPublishLive() ? "Publish Live" : "Send to Inbox"; }
   }
 
-  /* ---------- PRIORITIZED APPROVAL INBOX ---------- */
   async function loadApprovals() {
     if (!canViewInbox() || !currentUser) return;
     try {
       const q = canPublishLive() ? collection(db, "pending_approvals") : query(collection(db, "pending_approvals"), where("submittedByUid", "==", currentUser.uid));
-      const snap = await getDocs(q); approvalsList = []; snap.forEach(s => approvalsList.push(Object.assign({ id: s.id }, s.data())));
+      const snap = await getDocs(q);
+      const now = Date.now();
+      approvalsList = [];
+
+      for (const s of snap.docs) {
+        const d = Object.assign({ id: s.id }, s.data());
+        const isPending = d.status === "pending";
+
+        if (!isPending) {
+          const decidedMs = Date.parse(d.decidedAt || d.updatedAt || d.createdAt || "") || now;
+          const viewedMs = d.senderViewedAt ? Date.parse(d.senderViewedAt) : null;
+          const expiredAfterView = viewedMs && (now - viewedMs >= INBOX_24H_MS);
+          const expired7Days = (now - decidedMs >= INBOX_7D_MS);
+          const expiredCancelled = (d.status === "cancelled" && now - decidedMs >= INBOX_24H_MS);
+
+          // Auto-delete from Firestore to save space
+          if (expiredAfterView || expired7Days || expiredCancelled) {
+            deleteDoc(doc(db, "pending_approvals", s.id)).catch(() => {});
+            continue;
+          }
+
+          // Program Secretary - Developer: hide decided drafts 24 hrs after decision
+          if (canPublishLive() && (now - decidedMs >= INBOX_24H_MS)) continue;
+
+          // Drafter: start 24-hr countdown the first time they open the Inbox tab
+          if (currentAdminTab === "inbox" && d.submittedByUid === currentUser.uid && !d.senderViewedAt) {
+            d.senderViewedAt = new Date().toISOString();
+            updateDoc(doc(db, "pending_approvals", s.id), { senderViewedAt: d.senderViewedAt }).catch(() => {});
+          }
+        }
+        approvalsList.push(d);
+      }
+
       approvalsList.sort((a, b) => {
         if (a.status === "pending" && b.status !== "pending") return -1;
         if (b.status === "pending" && a.status !== "pending") return 1;
@@ -2102,6 +2194,7 @@
         if (pa !== pb) return pa - pb;
         return (b.createdAt || "").localeCompare(a.createdAt || "");
       });
+
       const pendingCount = canPublishLive() ? approvalsList.filter(a => a.status === "pending").length : 0;
       const badge = document.getElementById("inboxBadge"); badge.textContent = pendingCount; badge.classList.toggle("show", pendingCount > 0);
       document.getElementById("tabInboxCount").textContent = pendingCount > 0 ? `(${pendingCount})` : "";
@@ -2114,14 +2207,19 @@
     document.getElementById("inboxHeading").textContent = canPublishLive() ? "Approval Inbox (Programme Member Priority)" : "My Submitted Drafts";
     if (!approvalsList.length) { el.innerHTML = `<em style="color:var(--muted);">${esc(t("no_requests"))}</em>`; return; }
 
+    const statusLabels = { pending: "PENDING", approved: "ACCEPTED", edited: "EDITED", rejected: "REJECTED", denied: "REJECTED", cancelled: "CANCELLED" };
+
     el.innerHTML = approvalsList.map(req => {
       const isPrio = (req.priority === 1 || req.submittedByRole === "programme_member") && req.status === "pending";
       const isOwner = currentUser && req.submittedByUid === currentUser.uid;
+      const edSet = new Set(req.editedKeys || []);
+      const ul = (key, text) => edSet.has(key) ? `<u style="text-decoration-thickness:2px;text-underline-offset:2px;">${esc(text)}</u>` : esc(text);
+
       let bodyHtml = "";
       if (req.type === "duty_month") {
         bodyHtml = `<div class="slot-box" style="margin-top:6px;"><strong>Monthly Duty Draft (${esc(req.monthKey)})</strong><div style="margin-top:4px;">${buildDutySummaryHtml(req.dutyPayload) || "<em>Empty</em>"}</div></div>`;
       } else {
-        bodyHtml = (req.slots || []).map((s, idx) => `<div class="slot-box" style="margin-top:6px;">${req.slots.length > 1 ? `<div style="font-size:11px;font-weight:800;color:var(--blue-btn);">PROGRAM ${idx+1}</div>` : ""}<div><strong>${esc(s.programHming || s.program || "Program")}</strong> (${esc(s.aHun || "")} • ${esc(s.aHmun || "")})</div>${(s.orderedFields || []).map(f => `<div style="font-size:12.5px;"><strong>${esc(f.label)}:</strong> ${esc(f.value)}</div>`).join("")}</div>`).join("");
+        bodyHtml = (req.slots || []).map((s, idx) => `<div class="slot-box" style="margin-top:6px;">${req.slots.length > 1 ? `<div style="font-size:11px;font-weight:800;color:var(--blue-btn);">PROGRAM ${idx+1}</div>` : ""}<div><strong>${ul(`${idx}:title`, s.programHming || s.program || "Program")}</strong> (${ul(`${idx}:aHun`, s.aHun || "")} • ${ul(`${idx}:aHmun`, s.aHmun || "")})</div>${(s.orderedFields || []).map(f => `<div style="font-size:12.5px;"><strong>${esc(f.label)}:</strong> ${ul(`${idx}:field:${f.label}`, f.value)}</div>`).join("")}</div>`).join("");
       }
 
       let actionsHtml = "";
@@ -2130,7 +2228,7 @@
         if (canPublishLive()) {
           btns.push(`<button type="button" class="btn btn-success" onclick="decideApproval('${req.id}', 'approved')">✓ Accept &amp; Publish</button>`);
           if (req.type !== "duty_month") btns.push(`<button type="button" class="btn btn-edit" onclick="loadDraftIntoEntry('${req.id}')">✎ Edit &amp; Publish</button>`);
-          btns.push(`<button type="button" class="btn btn-danger" onclick="decideApproval('${req.id}', 'denied')">✕ Deny</button>`);
+          btns.push(`<button type="button" class="btn btn-danger" onclick="decideApproval('${req.id}', 'rejected')">✕ Reject</button>`);
         }
         if (isOwner) {
           if (!canPublishLive() && req.type !== "duty_month") btns.push(`<button type="button" class="btn btn-edit" onclick="loadDraftIntoEntry('${req.id}')">✎ Edit Draft</button>`);
@@ -2138,11 +2236,11 @@
         }
         if (btns.length) actionsHtml = `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">${btns.join("")}</div>`;
       } else if (req.reason) {
-        actionsHtml = `<div style="margin-top:8px;font-size:12px;color:var(--red);"><strong>Note:</strong> ${esc(req.reason)}</div>`;
+        actionsHtml = `<div style="margin-top:8px;font-size:12px;color:var(--red);"><strong>Reason:</strong> ${esc(req.reason)}</div>`;
       }
 
       const titleLabel = req.type === "duty_month" ? `♫ Monthly Duty (${req.monthKey})` : `📅 ${formatMizoDateHeader(req.date, (req.slots && req.slots[0]) ? req.slots[0].aHun : "")}`;
-      return `<div class="inbox-card ${esc(req.status)} ${isPrio ? "priority" : ""}"><div class="inbox-meta"><div><strong>${esc(titleLabel)}</strong> — By <strong>${esc(req.submittedByName)}</strong> <span style="font-size:11px;color:var(--muted);">(${esc(ROLE_LABELS[req.submittedByRole] || req.submittedByRole || "Admin")})</span></div><div style="display:flex;gap:6px;align-items:center;">${isPrio ? `<span class="status-pill priority">PRIORITY</span>` : ""}<span class="status-pill ${esc(req.status)}">${esc(req.status)}</span></div></div>${bodyHtml}${actionsHtml}</div>`;
+      return `<div class="inbox-card ${esc(req.status)} ${isPrio ? "priority" : ""}"><div class="inbox-meta"><div><strong>${esc(titleLabel)}</strong> — By <strong>${esc(req.submittedByName)}</strong> <span style="font-size:11px;color:var(--muted);">(${esc(ROLE_LABELS[req.submittedByRole] || req.submittedByRole || "Admin")})</span></div><div style="display:flex;gap:6px;align-items:center;">${isPrio ? `<span class="status-pill priority">PRIORITY</span>` : ""}<span class="status-pill ${esc(req.status)}">${esc(statusLabels[req.status] || req.status)}</span></div></div>${bodyHtml}${actionsHtml}</div>`;
     }).join("");
   }
 
@@ -2158,13 +2256,13 @@
   }
   async function cancelOwnDraft(reqId) {
     if (!confirm("Cancel and withdraw this draft?")) return;
-    try { await updateDoc(doc(db, "pending_approvals", reqId), { status: "cancelled" }); await loadApprovals(); showToast("Draft cancelled."); }
+    try { await updateDoc(doc(db, "pending_approvals", reqId), { status: "cancelled", decidedAt: new Date().toISOString() }); await loadApprovals(); showToast("Draft cancelled."); }
     catch (err) { showToast("Error: " + err.message); }
   }
   async function decideApproval(reqId, decision) {
     if (!canPublishLive()) return;
     const req = approvalsList.find(a => a.id === reqId); if (!req) return;
-    const reason = decision === "denied" ? (prompt("Optional reason for denying:") || "") : "";
+    const reason = decision === "rejected" ? (prompt("Optional reason for rejecting (leave blank to skip):") || "").trim() : "";
     try {
       if (decision === "approved") {
         if (req.type === "duty_month") {
@@ -2176,10 +2274,12 @@
         }
         renderCalendar(); applyHeaderTheme();
       }
-      await updateDoc(doc(db, "pending_approvals", reqId), { status: decision, reason });
-      await loadApprovals(); showToast(decision === "approved" ? "Approved & Published!" : "Submission Denied");
+      await updateDoc(doc(db, "pending_approvals", reqId), { status: decision, reason, decidedAt: new Date().toISOString(), decidedByName: currentUser.name });
+      await loadApprovals(); showToast(decision === "approved" ? "Accepted & Published!" : "Draft Rejected");
     } catch (err) { showToast("Error: " + err.message); }
   }
+  /* ================= APPROVAL INBOX & AUTO-CLEANUP END ================= */
+
 
   /* ---------- USER & RANK MANAGEMENT (WITH 2-PERSON BRANCH SECY CAP & TRANSFER) ---------- */
   async function loadAllUsers() {
